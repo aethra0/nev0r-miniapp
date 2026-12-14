@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>nev0r.</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#000; --card:#141414; --card2:#1c1c1e; --text:#fff;
+    --muted:#8e8e93; --border:rgba(255,255,255,.07); --green:#30d158;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Display",sans-serif;
+    padding:16px 16px 96px;
+  }
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.5px}
+  .logo{width:28px;height:28px;border-radius:8px;background:#fff;color:#000;display:grid;place-items:center;font-weight:900}
+  .online{font-size:11px;font-weight:700;color:var(--green);background:rgba(48,209,88,.12);padding:4px 8px;border-radius:999px}
+  .hero{border-radius:24px;padding:18px;background:linear-gradient(160deg,#1b1b1f,#0b0b0d);border:1px solid var(--border);margin-bottom:16px}
+  .hero small{display:block;color:var(--muted);font-size:11px;letter-spacing:.8px;margin-bottom:6px}
+  .hero h1{margin:0 0 6px;font-size:22px}
+  .hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:14px;min-height:108px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+  .card .ico{font-size:22px;margin-bottom:8px}
+  .card h3{margin:0 0 4px;font-size:15px}
+  .card p{margin:0;color:var(--muted);font-size:12px;line-height:1.35}
+  .wide{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:14px;margin-bottom:10px;cursor:pointer}
+  .wide .ico{width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:20px}
+  .wide .meta{flex:1}
+  .wide h3{margin:0 0 2px;font-size:15px}
+  .wide p{margin:0;color:var(--muted);font-size:12px}
+  .screen{display:none}
+  .screen.active{display:block}
+  .back{color:var(--muted);font-size:13px;margin-bottom:12px;cursor:pointer}
+  h2{font-size:20px;margin:0 0 12px}
+  textarea,input{
+    width:100%;background:var(--card2);border:1px solid var(--border);
+    color:#fff;border-radius:16px;padding:14px;font-size:15px;outline:none;margin-bottom:10px
+  }
+  textarea{min-height:110px;resize:vertical}
+  .btn{
+    width:100%;background:#fff;color:#000;border:0;border-radius:16px;
+    padding:14px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px
+  }
+  .btn.secondary{background:var(--card2);color:#fff;border:1px solid var(--border)}
+  .nav{
+    position:fixed;left:16px;right:16px;bottom:16px;height:64px;
+    background:rgba(28,28,30,.94);backdrop-filter:blur(20px);
+    border:1px solid var(--border);border-radius:999px;
+    display:flex;align-items:center;justify-content:space-around;padding:0 8px
+  }
+  .nav button{background:transparent;border:0;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 14px;border-radius:999px}
+  .nav button.active{background:#2c2c2e;color:#fff}
+  .nav button span{font-size:18px;line-height:1}
+  .muted{color:var(--muted);font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand"><div class="logo">n</div>nev0r.</div>
+  <div class="online">ONLINE</div>
+</div>
+
+<!-- ГЛАВНАЯ -->
+<div id="home" class="screen active">
+  <div class="hero">
+    <small>PERSONAL DIGITAL ASSISTANT</small>
+    <h1>Всё под контролем.</h1>
+    <p>Персональный помощник для связи, заявок и управления взаимодействием.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card" onclick="go('support')">
+      <div class="ico">💬</div>
+      <div><h3>Поддержка</h3><p>Связь с администратором</p></div>
+    </div>
+    <div class="card" onclick="go('profile')">
+      <div class="ico">👤</div>
+      <div><h3>Профиль</h3><p>Личная информация</p></div>
+    </div>
+    <div class="card" onclick="go('order')">
+      <div class="ico">📝</div>
+      <div><h3>Заявка</h3><p>Отправка запросов</p></div>
+    </div>
+    <div class="card" onclick="go('ai')">
+      <div class="ico">✦</div>
+      <div><h3>NEVOR AI</h3><p>Умный помощник</p></div>
+    </div>
+  </div>
+
+  <div class="wide" onclick="go('docs')">
+    <div class="ico">📄</div>
+    <div class="meta"><h3>Документы</h3><p>Политика и соглашение</p></div>
+    <div>→</div>
+  </div>
+  <div class="wide" onclick="go('settings')">
+    <div class="ico">⚙️</div>
+    <div class="meta"><h3>Интерфейс</h3><p>Персональные настройки</p></div>
+    <div>→</div>
+  </div>
+</div>
+
+<!-- ПОДДЕРЖКА -->
+<div id="support" class="screen">
+  <div class="back" onclick="go('home')">← Назад</div>
+  <h2>Поддержка</h2>
+  <p class="muted">Опиши вопрос — сообщение уйдёт администратору.</p>
+  <textarea id="supportText" placeholder="Текст обращения..."></textarea>
+  <button class="btn" onclick="sendSupport()">Отправить</button>
+</div>
+
+<!-- ЗАЯВКА -->
+<div id="order" class="screen">
+  <div class="back" onclick="go('home')">← Назад</div>
+  <h2>Заявка</h2>
+  <input id="orderName" placeholder="Как к тебе обращаться">
+  <input id="orderContact" placeholder="Контакт: телефон, email или @username">
+  <textarea id="orderDesc" placeholder="Опиши задачу"></textarea>
+  <button class="btn" onclick="sendOrder()">Отправить заявку</button>
+</div>
+
+<!-- AI -->
+<div id="ai" class="screen">
+  <div class="back" onclick="go('home')">← Назад</div>
+  <h2>NEVOR AI</h2>
+  <p class="muted">Напиши вопрос — бот ответит в чате.</p>
+  <textarea id="aiPrompt" placeholder="Твой вопрос..."></textarea>
+  <button class="btn" onclick="sendAi()">Спросить</button>
+</div>
+
+<!-- ПРОФИЛЬ -->
+<div id="profile" class="screen">
+  <div class="back" onclick="go('home')">← Назад</div>
+  <h2>Профиль</h2>
+  <div class="wide"><div class="ico">🆔</div><div class="meta"><h3>ID</h3><p id="pId">—</p></div></div>
+  <div class="wide"><div class="ico">👤</div><div class="meta"><h3>Имя</h3><p id="pName">—</p></div></div>
+  <div class="wide"><div class="ico">✈️</div><div class="meta"><h3>Username</h3><p id="pUser">—</p></div></div>
+</div>
+
+<!-- ДОКУМЕНТЫ -->
+<div id="docs" class="screen">
+  <div class="back" onclick="go('home')">← Назад</div>
+  <h2>Документы</h2>
+  <div class="wide" onclick="sendAction({type:'docs',doc:'policy'})"><div class="ico">📄</div><div class="meta"><h3>Политика</h3><p>Конфиденциальность</p></div><div>→</div></div>
+  <div class="wide" onclick="sendAction({type:'docs',doc:'terms'})"><div class="ico">📃</div><div class="meta"><h3>Соглашение</h3><p>Правила использования</p></div><div>→</div></div>
+</div>
+
+<!-- НАСТРОЙКИ -->
+<div id="settings" class="screen">
+  <div class="back" onclick="go('home')">← Назад</div>
+  <h2>Интерфейс</h2>
+  <p class="muted">Раздел в разработке. Здесь появятся темы, уведомления и персональные настройки.</p>
+</div>
+
+<nav class="nav">
+  <button class="active" onclick="go('home')"><span>⌂</span>Главная</button>
+  <button onclick="go('ai')"><span>✦</span>AI</button>
+  <button onclick="go('profile')"><span>👤</span>Профиль</button>
+</nav>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+try { tg.setHeaderColor('#000000'); tg.setBackgroundColor('#000000'); } catch(e) {}
+
+const u = tg.initDataUnsafe?.user || {};
+document.getElementById('pId').textContent = u.id || '—';
+document.getElementById('pName').textContent = [u.first_name, u.last_name].filter(Boolean).join(' ') || '—';
+document.getElementById('pUser').textContent = u.username ? '@' + u.username : '—';
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function sendAction(payload){
+  if (!tg.sendData) {
+    alert('Telegram WebApp API недоступен');
+    return;
+  }
+  tg.sendData(JSON.stringify(payload));
+  tg.close();
+}
+
+function sendSupport(){
+  const text = document.getElementById('supportText').value.trim();
+  if (!text) return alert('Напиши текст обращения');
+  sendAction({type:'support', text});
+}
+function sendOrder(){
+  const name = document.getElementById('orderName').value.trim();
+  const contact = document.getElementById('orderContact').value.trim();
+  const desc = document.getElementById('orderDesc').value.trim();
+  if (!name || !contact || !desc) return alert('Заполни все поля');
+  sendAction({type:'order', name, contact, desc});
+}
+function sendAi(){
+  const prompt = document.getElementById('aiPrompt').value.trim();
+  if (!prompt) return alert('Напиши вопрос');
+  sendAction({type:'ai', prompt});
+}
+</script>
+</body>
+</html>
