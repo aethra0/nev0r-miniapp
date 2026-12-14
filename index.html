@@ -39,9 +39,9 @@
   .bg-vignette{
     position:fixed;inset:0;z-index:0;pointer-events:none;
     background:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255,255,255,.06), transparent 60%),
-      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(255,255,255,.03), transparent 60%),
-      linear-gradient(180deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,.45) 100%);
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255,255,255,.07), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(255,255,255,.035), transparent 60%),
+      linear-gradient(180deg, rgba(0,0,0,.06) 0%, rgba(0,0,0,.28) 100%);
   }
 
   .app{
@@ -104,7 +104,8 @@
     font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--muted);
     margin-bottom:12px;
   }
-  .eyebrow-line{width:18px;height:1px;background:rgba(255,255,255,.28)}
+  .eyebrow-line{width:18px;height:1px;background:rgba(255,255,255,.28);animation:linePulse 2.8s ease-in-out infinite}
+  @keyframes linePulse{0%,100%{width:18px;opacity:.45}50%{width:28px;opacity:1}}
   .hero h1{
     margin:0 0 10px;
     font-size:34px;line-height:1.02;letter-spacing:-1.4px;font-weight:800;
@@ -123,6 +124,11 @@
     padding:10px 12px;border-radius:14px;
     background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
     color:#d4d4d8;font-size:12px;font-weight:600;
+    animation:badgeFloat 4.8s ease-in-out infinite;
+  }
+  @keyframes badgeFloat{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-4px)}
   }
 
   /* Section title */
@@ -160,15 +166,16 @@
   }
   .card:hover::before{opacity:1}
   .card:hover{
-    transform:translateY(-3px);
-    border-color:rgba(255,255,255,.16);
-    box-shadow:0 18px 40px rgba(0,0,0,.28);
+    transform:translateY(-5px) scale(1.01);
+    border-color:rgba(255,255,255,.20);
+    box-shadow:0 22px 48px rgba(0,0,0,.34);
   }
-  .card:active{transform:scale(.985)}
+  .card:active{transform:translateY(-1px) scale(.975);transition-duration:.1s}
   .card .ico{
     width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.06);
     border:1px solid rgba(255,255,255,.06);
     display:grid;place-items:center;font-size:19px;margin-bottom:14px;
+    transition:transform .28s cubic-bezier(.16,1,.3,1), border-color .22s ease, background .22s ease;
   }
   .card h3{margin:0 0 5px;font-size:16px;font-weight:700;letter-spacing:-.3px}
   .card p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
@@ -176,7 +183,8 @@
     position:absolute;top:16px;right:16px;
     color:#555;font-size:16px;transition:transform .2s ease, color .2s ease;
   }
-  .card:hover .card-arrow{transform:translate(2px,-2px);color:#aaa}
+  .card:hover .card-arrow{transform:translate(3px,-3px);color:#ddd;opacity:1}
+  .card:hover .ico{transform:scale(1.1) rotate(-5deg);border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.09)}
 
   /* List / rows */
   .list{display:flex;flex-direction:column;gap:10px}
@@ -202,23 +210,47 @@
   /* Screens */
   .screen{display:none}
   .screen.active{display:block}
+  .screen.entering.enter-forward{
+    animation:screenInForward .56s cubic-bezier(.16,1,.3,1) both;
+  }
+  .screen.entering.enter-back{
+    animation:screenInBack .56s cubic-bezier(.16,1,.3,1) both;
+  }
+  .screen.leaving.leave-forward{
+    animation:screenOutForward .26s cubic-bezier(.4,0,1,1) both;
+  }
+  .screen.leaving.leave-back{
+    animation:screenOutBack .26s cubic-bezier(.4,0,1,1) both;
+  }
+  /* fallback */
   .screen.entering{
-    animation:screenIn .42s cubic-bezier(.16,1,.3,1) both;
+    animation:screenInForward .56s cubic-bezier(.16,1,.3,1) both;
   }
   .screen.leaving{
-    animation:screenOut .22s ease-in both;
+    animation:screenOutForward .26s cubic-bezier(.4,0,1,1) both;
   }
-  @keyframes screenIn{
-    from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(4px)}
-    to{opacity:1;transform:none;filter:blur(0)}
+  @keyframes screenInForward{
+    0%{opacity:0;transform:translateY(34px) scale(.96) rotateX(2.5deg);filter:blur(7px)}
+    60%{opacity:1;filter:blur(0)}
+    100%{opacity:1;transform:none;filter:blur(0)}
   }
-  @keyframes screenOut{
+  @keyframes screenInBack{
+    0%{opacity:0;transform:translateY(-28px) scale(.96) rotateX(-2deg);filter:blur(7px)}
+    60%{opacity:1;filter:blur(0)}
+    100%{opacity:1;transform:none;filter:blur(0)}
+  }
+  @keyframes screenOutForward{
     from{opacity:1;transform:none;filter:blur(0)}
-    to{opacity:0;transform:translateY(-8px) scale(.992);filter:blur(2px)}
+    to{opacity:0;transform:translateY(-22px) scale(.955);filter:blur(6px)}
+  }
+  @keyframes screenOutBack{
+    from{opacity:1;transform:none;filter:blur(0)}
+    to{opacity:0;transform:translateY(22px) scale(.955);filter:blur(6px)}
   }
   @keyframes fadeUp{
-    from{opacity:0;transform:translateY(16px)}
-    to{opacity:1;transform:none}
+    0%{opacity:0;transform:translateY(22px) scale(.98)}
+    70%{opacity:1}
+    100%{opacity:1;transform:none}
   }
   @keyframes fadeDown{
     from{opacity:0;transform:translateY(-10px)}
@@ -287,7 +319,7 @@
     position:relative;overflow:hidden;
   }
   .btn:hover{transform:translateY(-1px)}
-  .btn:active{transform:scale(.985)}
+  .btn:active{transform:scale(.965);transition-duration:.1s}
   .btn-primary{
     background:#fff;color:#000;width:100%;
     box-shadow:0 8px 24px rgba(255,255,255,.08);
@@ -352,7 +384,8 @@
   .nav button .n-ico{font-size:18px;line-height:1;transition:transform .25s cubic-bezier(.16,1,.3,1)}
   .nav button:hover .n-ico{transform:translateY(-2px)}
   .nav button.active{background:rgba(255,255,255,.1);color:#fff}
-  .nav button.active .n-ico{transform:translateY(-1px)}
+  .nav button.active .n-ico{transform:translateY(-2px) scale(1.08)}
+  .nav button:active{transform:scale(.92);transition-duration:.1s}
   .nav-indicator{
     position:absolute;bottom:7px;width:4px;height:4px;border-radius:50%;background:#fff;
     opacity:0;transform:scale(0);transition:all .25s cubic-bezier(.16,1,.3,1);
@@ -367,14 +400,14 @@
   }
 
   /* Stagger children when screen enters */
-  .stagger > *{opacity:0;transform:translateY(14px)}
-  .screen.entering .stagger > *{animation:fadeUp .55s cubic-bezier(.16,1,.3,1) forwards}
-  .screen.entering .stagger > *:nth-child(1){animation-delay:.03s}
-  .screen.entering .stagger > *:nth-child(2){animation-delay:.08s}
-  .screen.entering .stagger > *:nth-child(3){animation-delay:.13s}
-  .screen.entering .stagger > *:nth-child(4){animation-delay:.18s}
-  .screen.entering .stagger > *:nth-child(5){animation-delay:.23s}
-  .screen.entering .stagger > *:nth-child(6){animation-delay:.28s}
+  .stagger > *{opacity:0;transform:translateY(22px) scale(.985)}
+  .screen.entering .stagger > *{animation:fadeUp .62s cubic-bezier(.16,1,.3,1) forwards}
+  .screen.entering .stagger > *:nth-child(1){animation-delay:.04s}
+  .screen.entering .stagger > *:nth-child(2){animation-delay:.10s}
+  .screen.entering .stagger > *:nth-child(3){animation-delay:.16s}
+  .screen.entering .stagger > *:nth-child(4){animation-delay:.22s}
+  .screen.entering .stagger > *:nth-child(5){animation-delay:.28s}
+  .screen.entering .stagger > *:nth-child(6){animation-delay:.34s}
 
   @media (max-width:360px){
     .hero h1{font-size:30px}
@@ -691,8 +724,18 @@ const sky = document.getElementById('sky');
 const ctx = sky.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 let particles = [];
-let skyImpulse = {x: 0, y: 0};
-let targetDrift = {x: 0, y: 0};
+let t = 0;
+let driftPhase = Math.random() * Math.PI * 2;
+
+const cam = {
+  x: 0, y: 0,
+  vx: 0, vy: 0,
+  rot: 0, vrot: 0,
+  scale: 1, vscale: 0
+};
+let zoomWave = 0;
+let zoomPhase = 0;
+let glowBoost = 0;
 
 function resizeSky() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -706,58 +749,113 @@ function resizeSky() {
 }
 
 function makeParticles() {
-  const count = Math.max(42, Math.min(90, Math.floor((W * H) / 14000)));
+  const margin = 140;
+  const count = Math.max(62, Math.min(130, Math.floor((W * H) / 9500)));
   particles = [];
   for (let i = 0; i < count; i++) {
     particles.push({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      vx: (Math.random() - 0.5) * 0.25,
-      vy: (Math.random() - 0.5) * 0.25,
-      r: Math.random() * 1.7 + 0.4,
-      a: Math.random() * 0.5 + 0.25
+      x: Math.random() * (W + margin * 2) - margin,
+      y: Math.random() * (H + margin * 2) - margin,
+      vx: (Math.random() - 0.5) * 0.42,
+      vy: (Math.random() - 0.5) * 0.42,
+      r: Math.random() * 1.9 + 0.55,
+      a: Math.random() * 0.42 + 0.30,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.004 + Math.random() * 0.008
     });
   }
 }
 
 function nudgeSky(direction) {
-  // direction: 1 = forward/down, -1 = back/up
-  skyImpulse.x += (Math.random() - 0.5) * 1.2;
-  skyImpulse.y += direction * 2.2;
-  targetDrift.x += (Math.random() - 0.5) * 0.25;
-  targetDrift.y += direction * 0.18;
+  const dir = direction || 1;
+  // Noticeable pan impulse on section transition
+  cam.vx += (Math.random() - 0.5) * 6.0;
+  cam.vy += dir * 5.2;
+  // Visible rotation kick
+  cam.vrot += dir * (0.012 + Math.random() * 0.010);
+  // Zoom wave: oscillates in/out (приближение/отдаление) then settles
+  zoomWave = 1.35;
+  zoomPhase = Math.PI * 0.18;
+  cam.vscale += dir * -0.012;
+  // brief glow boost
+  glowBoost = 1.0;
 }
 
 function drawSky() {
+  t += 1;
+  const time = t * 0.01;
+  const margin = 140;
+
+  // Ambient "living" motion (always on, quiet)
+  const ambientX = Math.sin(time * 0.22 + driftPhase) * 0.22 + Math.cos(time * 0.13) * 0.10;
+  const ambientY = Math.cos(time * 0.18 + driftPhase) * 0.18 + Math.sin(time * 0.11) * 0.08;
+  const ambientRot = Math.sin(time * 0.16) * 0.0045 + Math.cos(time * 0.09) * 0.0025;
+  const ambientScale = 1 + Math.sin(time * 0.20) * 0.010 + Math.cos(time * 0.14) * 0.006;
+
+  // Camera follows ambient target + impulses
+  const targetCamX = ambientX * 22;
+  const targetCamY = ambientY * 22;
+  const targetCamRot = ambientRot;
+  const targetCamScale = ambientScale + zoomWave * Math.sin(zoomPhase) * 0.055;
+
+  cam.x += (targetCamX - cam.x) * 0.018 + cam.vx;
+  cam.y += (targetCamY - cam.y) * 0.018 + cam.vy;
+  cam.rot += (targetCamRot - cam.rot) * 0.025 + cam.vrot;
+  cam.scale += (targetCamScale - cam.scale) * 0.055 + cam.vscale;
+
+  // Damping
+  cam.vx *= 0.905;
+  cam.vy *= 0.905;
+  cam.vrot *= 0.905;
+  cam.vscale *= 0.86;
+  zoomWave *= 0.942;
+  zoomPhase += 0.115;
+  const boost = glowBoost;
+  glowBoost *= 0.94;
+
+  // Base clear
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
 
-  // soft ambient glow
-  const g = ctx.createRadialGradient(W * 0.75, H * 0.2, 0, W * 0.75, H * 0.2, Math.max(W, H) * 0.5);
-  g.addColorStop(0, 'rgba(255,255,255,0.04)');
+  // Soft ambient glow (static layer, does not rotate)
+  const gx = W * (0.72 + Math.sin(time * 0.06) * 0.04);
+  const gy = H * (0.22 + Math.cos(time * 0.05) * 0.03);
+  const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(W, H) * 0.58);
+  g.addColorStop(0, 'rgba(255,255,255,0.055)');
   g.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
-  // update particles
+  const g2x = W * (0.25 + Math.cos(time * 0.04) * 0.03);
+  const g2y = H * (0.78 + Math.sin(time * 0.045) * 0.03);
+  const g2 = ctx.createRadialGradient(g2x, g2y, 0, g2x, g2y, Math.max(W, H) * 0.38);
+  g2.addColorStop(0, 'rgba(255,255,255,0.025)');
+  g2.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g2;
+  ctx.fillRect(0, 0, W, H);
+
+  // Apply camera transform for the web (pan/rotate/zoom)
+  ctx.save();
+  ctx.translate(W / 2 + cam.x, H / 2 + cam.y);
+  ctx.rotate(cam.rot);
+  ctx.scale(cam.scale, cam.scale);
+  ctx.translate(-W / 2, -H / 2);
+
+  // Update particles (own life, independent)
   for (let i = 0; i < particles.length; i++) {
     const p = particles[i];
-    p.x += p.vx + skyImpulse.x * 0.12 + targetDrift.x;
-    p.y += p.vy + skyImpulse.y * 0.12 + targetDrift.y;
+    p.x += p.vx + Math.sin(time * p.speed * 60 + p.phase) * 0.14;
+    p.y += p.vy + Math.cos(time * p.speed * 55 + p.phase * 1.3) * 0.14;
 
-    if (p.x < -20) p.x = W + 20;
-    if (p.x > W + 20) p.x = -20;
-    if (p.y < -20) p.y = H + 20;
-    if (p.y > H + 20) p.y = -20;
+    if (p.x < -margin) p.x = W + margin;
+    if (p.x > W + margin) p.x = -margin;
+    if (p.y < -margin) p.y = H + margin;
+    if (p.y > H + margin) p.y = -margin;
   }
 
-  // decay impulse
-  skyImpulse.x *= 0.92;
-  skyImpulse.y *= 0.92;
-  targetDrift.x *= 0.96;
-  targetDrift.y *= 0.96;
-
-  // lines
-  const maxDist = Math.min(150, Math.max(100, W * 0.22));
+  // Web lines
+  const maxDist = Math.min(185, Math.max(125, W * 0.26));
+  ctx.lineWidth = 1;
   for (let i = 0; i < particles.length; i++) {
     for (let j = i + 1; j < particles.length; j++) {
       const a = particles[i];
@@ -766,33 +864,39 @@ function drawSky() {
       const dy = a.y - b.y;
       const d = Math.sqrt(dx * dx + dy * dy);
       if (d < maxDist) {
-        const alpha = (1 - d / maxDist) * 0.16;
+        const alpha = (1 - d / maxDist) * (0.30 + boost * 0.18);
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
-        ctx.lineWidth = 0.8;
+        ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(4)})`;
+        ctx.lineWidth = 0.95 + boost * 0.35;
         ctx.stroke();
       }
     }
   }
 
-  // points
+  // Nodes / stars
   for (let i = 0; i < particles.length; i++) {
     const p = particles[i];
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,255,255,${p.a})`;
-    ctx.fill();
+    const twinkle = 0.78 + Math.sin(time * 1.4 + p.phase) * 0.22;
+    const alpha = Math.min(1, p.a * twinkle);
 
-    // tiny glow for some stars
-    if (p.r > 1.4) {
+    // glow
+    if (p.r > 1.2) {
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * 3.2, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255,255,255,${p.a * 0.08})`;
+      ctx.arc(p.x, p.y, p.r * (3.8 + boost * 2.2), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${(alpha * (0.10 + boost * 0.06)).toFixed(4)})`;
       ctx.fill();
     }
+
+    // core
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(4)})`;
+    ctx.fill();
   }
+
+  ctx.restore();
 
   requestAnimationFrame(drawSky);
 }
@@ -815,20 +919,20 @@ function go(id) {
 
   isTransitioning = true;
   if (from) {
-    from.classList.remove('entering');
-    from.classList.add('leaving');
+    from.classList.remove('enter-forward', 'enter-back');
+    from.classList.add('leaving', dir >= 0 ? 'leave-forward' : 'leave-back');
   }
 
   setTimeout(() => {
     if (from) {
-      from.classList.remove('active', 'leaving');
+      from.classList.remove('active', 'leaving', 'leave-forward', 'leave-back', 'entering', 'enter-forward', 'enter-back');
     }
-    to.classList.add('active', 'entering');
+    to.classList.add('active', 'entering', dir >= 0 ? 'enter-forward' : 'enter-back');
     currentScreen = id;
     updateNav(id);
     window.scrollTo({top: 0, behavior: 'smooth'});
     isTransitioning = false;
-  }, 180);
+  }, 220);
 }
 
 function updateNav(id) {
@@ -1063,5 +1167,5 @@ setTimeout(initProfile, 1000);
 
 // first paint animation is already set on home
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a10b796d3a1bba',t:'MTc5NzI5MTUzNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a10b796d3a1bba',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a122302da6c276',t:'MTc5NzI5MjQ2NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a122302da6c276',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
