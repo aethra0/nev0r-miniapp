@@ -3,210 +3,737 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>nev0r.</title>
+<title>NEV0R</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#000; --card:#141414; --card2:#1c1c1e; --text:#fff;
-    --muted:#8e8e93; --border:rgba(255,255,255,.07); --green:#30d158;
+    --bg:#080808;
+    --bg2:#101010;
+    --card:#151515;
+    --card2:#1b1b1b;
+    --card3:#202020;
+    --text:#ffffff;
+    --muted:#a1a1aa;
+    --muted2:#71717a;
+    --line:rgba(255,255,255,.08);
+    --line2:rgba(255,255,255,.14);
+    --ok:#34c759;
+    --warn:#f5a623;
+    --danger:#ff453a;
+    --radius:20px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{
-    margin:0;background:var(--bg);color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Display",sans-serif;
-    padding:16px 16px 96px;
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
+  body{min-height:100vh;padding:16px 16px 104px;}
+  button,input,textarea{font:inherit}
+  a{color:inherit}
+  .top{
+    display:flex;align-items:center;justify-content:space-between;
+    margin:4px 0 18px;
   }
-  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-  .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.5px}
-  .logo{width:28px;height:28px;border-radius:8px;background:#fff;color:#000;display:grid;place-items:center;font-weight:900}
-  .online{font-size:11px;font-weight:700;color:var(--green);background:rgba(48,209,88,.12);padding:4px 8px;border-radius:999px}
-  .hero{border-radius:24px;padding:18px;background:linear-gradient(160deg,#1b1b1f,#0b0b0d);border:1px solid var(--border);margin-bottom:16px}
-  .hero small{display:block;color:var(--muted);font-size:11px;letter-spacing:.8px;margin-bottom:6px}
-  .hero h1{margin:0 0 6px;font-size:22px}
-  .hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:14px;min-height:108px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
-  .card .ico{font-size:22px;margin-bottom:8px}
-  .card h3{margin:0 0 4px;font-size:15px}
-  .card p{margin:0;color:var(--muted);font-size:12px;line-height:1.35}
-  .wide{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:14px;margin-bottom:10px;cursor:pointer}
-  .wide .ico{width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:20px}
-  .wide .meta{flex:1}
-  .wide h3{margin:0 0 2px;font-size:15px}
-  .wide p{margin:0;color:var(--muted);font-size:12px}
-  .screen{display:none}
-  .screen.active{display:block}
-  .back{color:var(--muted);font-size:13px;margin-bottom:12px;cursor:pointer}
-  h2{font-size:20px;margin:0 0 12px}
-  textarea,input{
-    width:100%;background:var(--card2);border:1px solid var(--border);
-    color:#fff;border-radius:16px;padding:14px;font-size:15px;outline:none;margin-bottom:10px
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{
+    width:34px;height:34px;border-radius:10px;background:#fff;color:#000;
+    display:grid;place-items:center;font-weight:800;font-size:16px;letter-spacing:-.5px;
   }
-  textarea{min-height:110px;resize:vertical}
+  .brand-name{font-size:24px;font-weight:800;letter-spacing:-.8px;line-height:1}
+  .brand-sub{font-size:10px;color:var(--muted2);letter-spacing:1.4px;margin-top:4px}
+  .pill{
+    font-size:10px;font-weight:700;letter-spacing:.8px;
+    color:var(--ok);background:rgba(52,199,89,.1);
+    border:1px solid rgba(52,199,89,.18);
+    padding:7px 10px;border-radius:999px;
+  }
+  .hero{
+    background:linear-gradient(180deg,#181818 0%, #101010 100%);
+    border:1px solid var(--line);
+    border-radius:28px;padding:20px;margin-bottom:16px;
+  }
+  .eyebrow{
+    display:inline-block;
+    font-size:10px;font-weight:700;letter-spacing:1.4px;color:var(--muted);
+    margin-bottom:10px;
+  }
+  .hero h1{
+    margin:0 0 8px;
+    font-size:28px;line-height:1.08;letter-spacing:-1px;font-weight:800;
+  }
+  .hero p{
+    margin:0;color:var(--muted);font-size:14px;line-height:1.55;max-width:320px;
+  }
+  .hero-actions{display:flex;gap:10px;margin-top:16px}
   .btn{
-    width:100%;background:#fff;color:#000;border:0;border-radius:16px;
-    padding:14px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px
+    appearance:none;border:0;cursor:pointer;
+    border-radius:14px;padding:14px 16px;
+    font-size:14px;font-weight:700;
+    transition:transform .08s ease, opacity .15s ease, background .15s ease;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
   }
-  .btn.secondary{background:var(--card2);color:#fff;border:1px solid var(--border)}
+  .btn:active{transform:scale(.985)}
+  .btn-primary{background:#fff;color:#000;flex:1}
+  .btn-secondary{background:var(--card2);color:#fff;border:1px solid var(--line);flex:1}
+  .btn-ghost{background:transparent;color:#fff;border:1px solid var(--line2);width:100%}
+  .btn-block{width:100%}
+  .section-title{
+    font-size:12px;font-weight:700;letter-spacing:1.2px;color:var(--muted2);
+    margin:20px 2px 10px;
+  }
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px;
+    min-height:118px;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .card:active{transform:scale(.992)}
+  .card .ico{
+    width:38px;height:38px;border-radius:12px;background:var(--card3);
+    display:grid;place-items:center;font-size:18px;margin-bottom:12px;
+  }
+  .card h3{margin:0 0 4px;font-size:15px;font-weight:700;letter-spacing:-.2px}
+  .card p{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .row{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:18px;padding:14px 14px;
+    display:flex;align-items:center;gap:12px;cursor:pointer;
+  }
+  .row:active{transform:scale(.995)}
+  .row .ico{
+    width:42px;height:42px;border-radius:13px;background:var(--card3);
+    display:grid;place-items:center;font-size:19px;flex:0 0 auto;
+  }
+  .row .meta{flex:1;min-width:0}
+  .row h3{margin:0 0 2px;font-size:15px;font-weight:650;letter-spacing:-.2px}
+  .row p{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
+  .row .chev{color:var(--muted2);font-size:18px}
+  .screen{display:none;animation:fade .18s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:.6;transform:translateY(2px)}to{opacity:1;transform:none}}
+  .back{
+    display:inline-flex;align-items:center;gap:6px;
+    color:var(--muted);font-size:13px;font-weight:500;
+    padding:6px 0;margin-bottom:10px;cursor:pointer;
+  }
+  .page-head{margin-bottom:16px}
+  .page-head h2{
+    margin:0 0 6px;font-size:28px;line-height:1.1;letter-spacing:-.8px;font-weight:800;
+  }
+  .page-head p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+  .panel{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:22px;padding:16px;
+  }
+  .field{margin-bottom:12px}
+  .label{
+    display:block;font-size:12px;font-weight:600;color:var(--muted);
+    margin:0 0 8px 2px;
+  }
+  input,textarea{
+    width:100%;background:var(--bg2);color:var(--text);
+    border:1px solid var(--line2);border-radius:14px;
+    padding:14px 14px;font-size:15px;outline:none;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  input::placeholder,textarea::placeholder{color:#6f6f75}
+  input:focus,textarea:focus{border-color:rgba(255,255,255,.28);background:#121212}
+  textarea{min-height:130px;resize:vertical;line-height:1.5}
+  .hint{margin-top:10px;color:var(--muted2);font-size:12px;line-height:1.5}
+  .status{
+    margin-top:12px;padding:12px 14px;border-radius:14px;
+    font-size:13px;line-height:1.45;display:none;
+  }
+  .status.show{display:block}
+  .status.ok{background:rgba(52,199,89,.1);color:#9be7ae;border:1px solid rgba(52,199,89,.18)}
+  .status.err{background:rgba(255,69,58,.1);color:#ffb4ae;border:1px solid rgba(255,69,58,.18)}
+  .status.info{background:rgba(255,255,255,.06);color:#d4d4d8;border:1px solid var(--line)}
+  .profile-card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:24px;padding:18px;margin-bottom:12px;
+  }
+  .profile-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .avatar{
+    width:56px;height:56px;border-radius:18px;background:#fff;color:#000;
+    display:grid;place-items:center;font-size:22px;font-weight:800;flex:0 0 auto;
+  }
+  .profile-name{font-size:20px;font-weight:800;letter-spacing:-.4px;margin:0 0 4px}
+  .profile-sub{font-size:13px;color:var(--muted);margin:0}
+  .kv{display:flex;flex-direction:column;gap:10px}
+  .kv-row{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:12px 0;border-bottom:1px solid var(--line);
+  }
+  .kv-row:last-child{border-bottom:0;padding-bottom:0}
+  .kv-key{font-size:13px;color:var(--muted)}
+  .kv-val{font-size:14px;font-weight:600;text-align:right;word-break:break-word}
+  .ai-answer{
+    white-space:pre-wrap;line-height:1.6;font-size:14px;color:#f3f3f3;
+  }
+  .ai-answer:empty{display:none}
+  .ai-answer-wrap{margin-top:12px}
+  .divider{height:1px;background:var(--line);margin:14px 0}
+  .doc{
+    white-space:pre-wrap;line-height:1.65;font-size:14px;color:#e8e8ea;
+  }
+  .doc h3{margin:0 0 10px;font-size:18px;letter-spacing:-.3px}
+  .doc p{margin:0 0 10px}
+  .doc .muted{margin-bottom:14px}
   .nav{
-    position:fixed;left:16px;right:16px;bottom:16px;height:64px;
-    background:rgba(28,28,30,.94);backdrop-filter:blur(20px);
-    border:1px solid var(--border);border-radius:999px;
-    display:flex;align-items:center;justify-content:space-around;padding:0 8px
+    position:fixed;left:14px;right:14px;bottom:14px;height:68px;
+    background:rgba(20,20,20,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.1);border-radius:999px;
+    display:flex;align-items:center;justify-content:space-around;padding:0 8px;z-index:20;
   }
-  .nav button{background:transparent;border:0;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 14px;border-radius:999px}
-  .nav button.active{background:#2c2c2e;color:#fff}
-  .nav button span{font-size:18px;line-height:1}
-  .muted{color:var(--muted);font-size:13px;line-height:1.5}
+  .nav button{
+    background:transparent;border:0;color:#8f8f94;
+    font-size:11px;font-weight:600;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    padding:10px 14px;border-radius:999px;min-width:74px;
+  }
+  .nav button .n-ico{font-size:18px;line-height:1}
+  .nav button.active{background:#2a2a2a;color:#fff}
+  .small-note{font-size:12px;color:var(--muted2);line-height:1.5;margin-top:10px}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:7px 10px;border-radius:999px;font-size:11px;font-weight:700;
+    background:#1f1f1f;border:1px solid var(--line);color:#d4d4d8;
+  }
 </style>
 </head>
 <body>
 
-<div class="top">
-  <div class="brand"><div class="logo">n</div>nev0r.</div>
-  <div class="online">ONLINE</div>
-</div>
-
-<!-- ГЛАВНАЯ -->
-<div id="home" class="screen active">
-  <div class="hero">
-    <small>PERSONAL DIGITAL ASSISTANT</small>
-    <h1>Всё под контролем.</h1>
-    <p>Персональный помощник для связи, заявок и управления взаимодействием.</p>
+  <div class="top">
+    <div class="brand">
+      <div class="logo">n</div>
+      <div>
+        <div class="brand-name">nev0r.</div>
+        <div class="brand-sub">DIGITAL ASSISTANT</div>
+      </div>
+    </div>
+    <div class="pill">ONLINE</div>
   </div>
 
-  <div class="grid">
-    <div class="card" onclick="go('support')">
-      <div class="ico">💬</div>
-      <div><h3>Поддержка</h3><p>Связь с администратором</p></div>
+  <!-- HOME -->
+  <section id="home" class="screen active">
+    <div class="hero">
+      <div class="eyebrow">PERSONAL DIGITAL ASSISTANT</div>
+      <h1>Всё под<br>контролем.</h1>
+      <p>Заявки, поддержка и AI-помощник — в одном аккуратном интерфейсе.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="go('order')">Оставить заявку</button>
+        <button class="btn btn-secondary" onclick="go('ai')">Спросить AI</button>
+      </div>
     </div>
-    <div class="card" onclick="go('profile')">
-      <div class="ico">👤</div>
-      <div><h3>Профиль</h3><p>Личная информация</p></div>
+
+    <div class="section-title">ОСНОВНОЕ</div>
+    <div class="grid">
+      <div class="card" onclick="go('support')">
+        <div class="ico">💬</div>
+        <div>
+          <h3>Поддержка</h3>
+          <p>Связь с администратором</p>
+        </div>
+      </div>
+      <div class="card" onclick="go('profile')">
+        <div class="ico">👤</div>
+        <div>
+          <h3>Профиль</h3>
+          <p>Данные аккаунта</p>
+        </div>
+      </div>
+      <div class="card" onclick="go('order')">
+        <div class="ico">📝</div>
+        <div>
+          <h3>Заявка</h3>
+          <p>Запрос на услугу</p>
+        </div>
+      </div>
+      <div class="card" onclick="go('ai')">
+        <div class="ico">✦</div>
+        <div>
+          <h3>AI-помощник</h3>
+          <p>Быстрый ответ</p>
+        </div>
+      </div>
     </div>
-    <div class="card" onclick="go('order')">
-      <div class="ico">📝</div>
-      <div><h3>Заявка</h3><p>Отправка запросов</p></div>
+
+    <div class="section-title">СЕРВИС</div>
+    <div class="list">
+      <div class="row" onclick="go('services')">
+        <div class="ico">🛒</div>
+        <div class="meta">
+          <h3>Услуги</h3>
+          <p>Как оформить покупку или запрос</p>
+        </div>
+        <div class="chev">›</div>
+      </div>
+      <div class="row" onclick="go('docs')">
+        <div class="ico">📄</div>
+        <div class="meta">
+          <h3>Документы</h3>
+          <p>Политика и соглашение</p>
+        </div>
+        <div class="chev">›</div>
+      </div>
     </div>
-    <div class="card" onclick="go('ai')">
-      <div class="ico">✦</div>
-      <div><h3>NEVOR AI</h3><p>Умный помощник</p></div>
+  </section>
+
+  <!-- SUPPORT -->
+  <section id="support" class="screen">
+    <div class="back" onclick="go('home')">← Назад</div>
+    <div class="page-head">
+      <h2>Поддержка</h2>
+      <p>Опишите вопрос — сообщение будет передано администратору.</p>
     </div>
-  </div>
+    <div class="panel">
+      <div class="field">
+        <label class="label" for="supportText">Сообщение</label>
+        <textarea id="supportText" placeholder="Например: нужна помощь с заказом..."></textarea>
+      </div>
+      <button class="btn btn-primary btn-block" id="supportBtn" onclick="sendSupport()">Отправить</button>
+      <div class="hint">Ответ придёт в этот чат с ботом.</div>
+      <div id="supportStatus" class="status"></div>
+    </div>
+  </section>
 
-  <div class="wide" onclick="go('docs')">
-    <div class="ico">📄</div>
-    <div class="meta"><h3>Документы</h3><p>Политика и соглашение</p></div>
-    <div>→</div>
-  </div>
-  <div class="wide" onclick="go('settings')">
-    <div class="ico">⚙️</div>
-    <div class="meta"><h3>Интерфейс</h3><p>Персональные настройки</p></div>
-    <div>→</div>
-  </div>
-</div>
+  <!-- ORDER -->
+  <section id="order" class="screen">
+    <div class="back" onclick="go('home')">← Назад</div>
+    <div class="page-head">
+      <h2>Заявка</h2>
+      <p>Оставьте запрос — менеджер уточнит детали и свяжется с вами.</p>
+    </div>
+    <div class="panel">
+      <div class="field">
+        <label class="label" for="orderName">Как к вам обращаться</label>
+        <input id="orderName" placeholder="Имя">
+      </div>
+      <div class="field">
+        <label class="label" for="orderContact">Контакт</label>
+        <input id="orderContact" placeholder="Телефон, email или @username">
+      </div>
+      <div class="field">
+        <label class="label" for="orderDesc">Задача</label>
+        <textarea id="orderDesc" placeholder="Кратко опишите, что нужно"></textarea>
+      </div>
+      <button class="btn btn-primary btn-block" id="orderBtn" onclick="sendOrder()">Отправить заявку</button>
+      <div class="hint">После отправки заявка попадёт администратору, а в боте появится номер заявки.</div>
+      <div id="orderStatus" class="status"></div>
+    </div>
+  </section>
 
-<!-- ПОДДЕРЖКА -->
-<div id="support" class="screen">
-  <div class="back" onclick="go('home')">← Назад</div>
-  <h2>Поддержка</h2>
-  <p class="muted">Опиши вопрос — сообщение уйдёт администратору.</p>
-  <textarea id="supportText" placeholder="Текст обращения..."></textarea>
-  <button class="btn" onclick="sendSupport()">Отправить</button>
-</div>
+  <!-- AI -->
+  <section id="ai" class="screen">
+    <div class="back" onclick="go('home')">← Назад</div>
+    <div class="page-head">
+      <h2>AI-помощник</h2>
+      <p>Задайте вопрос. Ответ появится прямо здесь.</p>
+    </div>
+    <div class="panel">
+      <div class="field">
+        <label class="label" for="aiPrompt">Вопрос</label>
+        <textarea id="aiPrompt" placeholder="Например: помоги составить сообщение клиенту..."></textarea>
+      </div>
+      <button class="btn btn-primary btn-block" id="aiBtn" onclick="askAI()">Спросить</button>
+      <div class="hint">AI может ошибаться. Важную информацию проверяйте.</div>
+      <div id="aiStatus" class="status"></div>
+      <div class="ai-answer-wrap">
+        <div id="aiAnswer" class="ai-answer panel" style="display:none"></div>
+      </div>
+    </div>
+  </section>
 
-<!-- ЗАЯВКА -->
-<div id="order" class="screen">
-  <div class="back" onclick="go('home')">← Назад</div>
-  <h2>Заявка</h2>
-  <input id="orderName" placeholder="Как к тебе обращаться">
-  <input id="orderContact" placeholder="Контакт: телефон, email или @username">
-  <textarea id="orderDesc" placeholder="Опиши задачу"></textarea>
-  <button class="btn" onclick="sendOrder()">Отправить заявку</button>
-</div>
+  <!-- PROFILE -->
+  <section id="profile" class="screen">
+    <div class="back" onclick="go('home')">← Назад</div>
+    <div class="page-head">
+      <h2>Профиль</h2>
+      <p>Данные аккаунта Telegram.</p>
+    </div>
 
-<!-- AI -->
-<div id="ai" class="screen">
-  <div class="back" onclick="go('home')">← Назад</div>
-  <h2>NEVOR AI</h2>
-  <p class="muted">Напиши вопрос — бот ответит в чате.</p>
-  <textarea id="aiPrompt" placeholder="Твой вопрос..."></textarea>
-  <button class="btn" onclick="sendAi()">Спросить</button>
-</div>
+    <div class="profile-card">
+      <div class="profile-top">
+        <div class="avatar" id="avatar">N</div>
+        <div>
+          <p class="profile-name" id="profileName">Пользователь</p>
+          <p class="profile-sub" id="profileSub">NEV0R</p>
+        </div>
+      </div>
+      <div class="kv">
+        <div class="kv-row">
+          <div class="kv-key">ID</div>
+          <div class="kv-val" id="pId">—</div>
+        </div>
+        <div class="kv-row">
+          <div class="kv-key">Имя</div>
+          <div class="kv-val" id="pName">—</div>
+        </div>
+        <div class="kv-row">
+          <div class="kv-key">Username</div>
+          <div class="kv-val" id="pUser">—</div>
+        </div>
+        <div class="kv-row">
+          <div class="kv-key">Язык</div>
+          <div class="kv-val" id="pLang">—</div>
+        </div>
+      </div>
+    </div>
 
-<!-- ПРОФИЛЬ -->
-<div id="profile" class="screen">
-  <div class="back" onclick="go('home')">← Назад</div>
-  <h2>Профиль</h2>
-  <div class="wide"><div class="ico">🆔</div><div class="meta"><h3>ID</h3><p id="pId">—</p></div></div>
-  <div class="wide"><div class="ico">👤</div><div class="meta"><h3>Имя</h3><p id="pName">—</p></div></div>
-  <div class="wide"><div class="ico">✈️</div><div class="meta"><h3>Username</h3><p id="pUser">—</p></div></div>
-</div>
+    <div class="panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+        <div>
+          <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Полный профиль</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.5;">Баланс, заявки и статус доступны в боте.</div>
+        </div>
+        <span class="badge">В боте</span>
+      </div>
+      <button class="btn btn-ghost btn-block" onclick="openBotProfile()">Открыть профиль в боте</button>
+      <div id="profileStatus" class="status"></div>
+      <div class="small-note">Если кнопка не сработала, откройте бота и нажмите «Профиль» в меню.</div>
+    </div>
+  </section>
 
-<!-- ДОКУМЕНТЫ -->
-<div id="docs" class="screen">
-  <div class="back" onclick="go('home')">← Назад</div>
-  <h2>Документы</h2>
-  <div class="wide" onclick="sendAction({type:'docs',doc:'policy'})"><div class="ico">📄</div><div class="meta"><h3>Политика</h3><p>Конфиденциальность</p></div><div>→</div></div>
-  <div class="wide" onclick="sendAction({type:'docs',doc:'terms'})"><div class="ico">📃</div><div class="meta"><h3>Соглашение</h3><p>Правила использования</p></div><div>→</div></div>
-</div>
+  <!-- SERVICES -->
+  <section id="services" class="screen">
+    <div class="back" onclick="go('home')">← Назад</div>
+    <div class="page-head">
+      <h2>Услуги</h2>
+      <p>Оформление проходит через менеджера — просто и прозрачно.</p>
+    </div>
 
-<!-- НАСТРОЙКИ -->
-<div id="settings" class="screen">
-  <div class="back" onclick="go('home')">← Назад</div>
-  <h2>Интерфейс</h2>
-  <p class="muted">Раздел в разработке. Здесь появятся темы, уведомления и персональные настройки.</p>
-</div>
+    <div class="list">
+      <div class="row" onclick="go('order')">
+        <div class="ico">📝</div>
+        <div class="meta">
+          <h3>Оставить заявку</h3>
+          <p>Опишите задачу — менеджер ответит в чате</p>
+        </div>
+        <div class="chev">›</div>
+      </div>
+      <div class="row" onclick="go('support')">
+        <div class="ico">💬</div>
+        <div class="meta">
+          <h3>Связаться с поддержкой</h3>
+          <p>Вопрос по заказу или сервису</p>
+        </div>
+        <div class="chev">›</div>
+      </div>
+      <div class="row" onclick="openBotProfile()">
+        <div class="ico">👤</div>
+        <div class="meta">
+          <h3>Профиль и баланс</h3>
+          <p>Баланс, статус и история заявок — в боте</p>
+        </div>
+        <div class="chev">›</div>
+      </div>
+    </div>
 
-<nav class="nav">
-  <button class="active" onclick="go('home')"><span>⌂</span>Главная</button>
-  <button onclick="go('ai')"><span>✦</span>AI</button>
-  <button onclick="go('profile')"><span>👤</span>Профиль</button>
-</nav>
+    <div class="panel" style="margin-top:12px;">
+      <div style="font-size:15px;font-weight:700;margin-bottom:8px;">Как это работает</div>
+      <div style="color:var(--muted);font-size:14px;line-height:1.7;">
+        1. Вы оставляете заявку<br>
+        2. Менеджер уточняет детали и стоимость<br>
+        3. После подтверждения заказ берётся в работу
+      </div>
+    </div>
+  </section>
+
+  <!-- DOCS -->
+  <section id="docs" class="screen">
+    <div class="back" onclick="go('home')">← Назад</div>
+    <div class="page-head">
+      <h2>Документы</h2>
+      <p>Политика конфиденциальности и пользовательское соглашение.</p>
+    </div>
+
+    <div class="list" style="margin-bottom:12px;">
+      <div class="row" onclick="showDoc('policy')">
+        <div class="ico">📄</div>
+        <div class="meta">
+          <h3>Политика конфиденциальности</h3>
+          <p>Как обрабатываются данные</p>
+        </div>
+        <div class="chev">›</div>
+      </div>
+      <div class="row" onclick="showDoc('terms')">
+        <div class="ico">📃</div>
+        <div class="meta">
+          <h3>Пользовательское соглашение</h3>
+          <p>Правила использования сервиса</p>
+        </div>
+        <div class="chev">›</div>
+      </div>
+    </div>
+
+    <div id="docPanel" class="panel" style="display:none">
+      <div id="docContent" class="doc"></div>
+    </div>
+  </section>
+
+  <nav class="nav">
+    <button class="active" data-nav="home" onclick="go('home')"><span class="n-ico">⌂</span>Главная</button>
+    <button data-nav="ai" onclick="go('ai')"><span class="n-ico">✦</span>AI</button>
+    <button data-nav="profile" onclick="go('profile')"><span class="n-ico">👤</span>Профиль</button>
+  </nav>
 
 <script>
-const tg = window.Telegram.WebApp;
-tg.ready();
-tg.expand();
-try { tg.setHeaderColor('#000000'); tg.setBackgroundColor('#000000'); } catch(e) {}
-
-const u = tg.initDataUnsafe?.user || {};
-document.getElementById('pId').textContent = u.id || '—';
-document.getElementById('pName').textContent = [u.first_name, u.last_name].filter(Boolean).join(' ') || '—';
-document.getElementById('pUser').textContent = u.username ? '@' + u.username : '—';
-
-function go(id){
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  window.scrollTo(0,0);
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+try {
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    if (tg.setHeaderColor) tg.setHeaderColor('#080808');
+    if (tg.setBackgroundColor) tg.setBackgroundColor('#080808');
+  }
+} catch (e) {
+  console.log('TG init error', e);
 }
 
-function sendAction(payload){
-  if (!tg.sendData) {
-    alert('Telegram WebApp API недоступен');
+function safeUser() {
+  try {
+    return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function initProfile() {
+  const u = safeUser();
+  const first = (u.first_name || '').trim();
+  const last = (u.last_name || '').trim();
+  const fullName = [first, last].filter(Boolean).join(' ').trim();
+  const username = (u.username || '').trim();
+  const id = u.id ? String(u.id) : '—';
+  const lang = (u.language_code || '').trim();
+
+  const nameText = fullName || (username ? '@' + username : 'Пользователь');
+  const initial = (first || username || 'N').charAt(0).toUpperCase();
+
+  document.getElementById('avatar').textContent = initial;
+  document.getElementById('profileName').textContent = nameText;
+  document.getElementById('profileSub').textContent = username ? '@' + username : 'NEV0R';
+  document.getElementById('pId').textContent = id;
+  document.getElementById('pName').textContent = fullName || '—';
+  document.getElementById('pUser').textContent = username ? '@' + username : '—';
+  document.getElementById('pLang').textContent = lang ? lang.toUpperCase() : '—';
+}
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  const nav = document.querySelector('.nav button[data-nav="' + id + '"]');
+  if (nav) nav.classList.add('active');
+
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function setStatus(id, text, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'status show ' + (type || 'info');
+  el.textContent = text;
+}
+
+function clearStatus(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'status';
+  el.textContent = '';
+}
+
+function canSendData() {
+  return !!(tg && typeof tg.sendData === 'function');
+}
+
+function sendToBot(payload) {
+  if (!canSendData()) {
+    return { ok: false, reason: 'Откройте mini app через кнопку внизу чата (reply-кнопку), чтобы отправка работала.' };
+  }
+  try {
+    tg.sendData(JSON.stringify(payload));
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, reason: 'Не удалось отправить данные в бот.' };
+  }
+}
+
+async function sendSupport() {
+  const text = document.getElementById('supportText').value.trim();
+  clearStatus('supportStatus');
+  if (!text) {
+    setStatus('supportStatus', 'Напишите текст обращения.', 'err');
     return;
   }
-  tg.sendData(JSON.stringify(payload));
-  tg.close();
+  const btn = document.getElementById('supportBtn');
+  btn.disabled = true;
+  btn.style.opacity = '.7';
+
+  const res = sendToBot({type: 'support', text: text});
+  if (res.ok) {
+    setStatus('supportStatus', 'Отправлено. Ответ придёт в чат с ботом.', 'ok');
+    document.getElementById('supportText').value = '';
+    try { tg.close(); } catch(e) {}
+  } else {
+    setStatus('supportStatus', res.reason, 'err');
+    btn.disabled = false;
+    btn.style.opacity = '1';
+  }
 }
 
-function sendSupport(){
-  const text = document.getElementById('supportText').value.trim();
-  if (!text) return alert('Напиши текст обращения');
-  sendAction({type:'support', text});
-}
-function sendOrder(){
+async function sendOrder() {
   const name = document.getElementById('orderName').value.trim();
   const contact = document.getElementById('orderContact').value.trim();
   const desc = document.getElementById('orderDesc').value.trim();
-  if (!name || !contact || !desc) return alert('Заполни все поля');
-  sendAction({type:'order', name, contact, desc});
+  clearStatus('orderStatus');
+
+  if (!name || !contact || !desc) {
+    setStatus('orderStatus', 'Заполните все поля.', 'err');
+    return;
+  }
+  if (contact.length < 3) {
+    setStatus('orderStatus', 'Укажите корректный контакт.', 'err');
+    return;
+  }
+
+  const btn = document.getElementById('orderBtn');
+  btn.disabled = true;
+  btn.style.opacity = '.7';
+
+  const res = sendToBot({type: 'order', name: name, contact: contact, desc: desc});
+  if (res.ok) {
+    setStatus('orderStatus', 'Заявка отправлена. Менеджер свяжется с вами.', 'ok');
+    document.getElementById('orderName').value = '';
+    document.getElementById('orderContact').value = '';
+    document.getElementById('orderDesc').value = '';
+    try { tg.close(); } catch(e) {}
+  } else {
+    setStatus('orderStatus', res.reason, 'err');
+    btn.disabled = false;
+    btn.style.opacity = '1';
+  }
 }
-function sendAi(){
-  const prompt = document.getElementById('aiPrompt').value.trim();
-  if (!prompt) return alert('Напиши вопрос');
-  sendAction({type:'ai', prompt});
+
+function openBotProfile() {
+  clearStatus('profileStatus');
+  const res = sendToBot({type: 'profile'});
+  if (res.ok) {
+    setStatus('profileStatus', 'Открываю профиль в боте...', 'ok');
+    try { tg.close(); } catch(e) {}
+  } else {
+    setStatus('profileStatus', 'Откройте бота и нажмите «Профиль» в меню. ' + res.reason, 'info');
+  }
 }
+
+async function askAI() {
+  const promptEl = document.getElementById('aiPrompt');
+  const prompt = promptEl.value.trim();
+  const answerEl = document.getElementById('aiAnswer');
+  const btn = document.getElementById('aiBtn');
+  clearStatus('aiStatus');
+  answerEl.style.display = 'none';
+  answerEl.textContent = '';
+
+  if (!prompt) {
+    setStatus('aiStatus', 'Введите вопрос.', 'err');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.style.opacity = '.7';
+  btn.textContent = 'Думаю...';
+  setStatus('aiStatus', 'Формирую ответ...', 'info');
+
+  try {
+    const fullPrompt =
+      "Ты помощник сервиса NEV0R. Отвечай кратко, понятно и по делу. " +
+      "Если данных недостаточно, скажи что нужно уточнить. Вопрос: " + prompt;
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    const resp = await fetch('https://text.pollinations.ai/' + encodeURIComponent(fullPrompt), {
+      method: 'GET',
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+
+    if (!resp.ok) {
+      throw new Error('HTTP ' + resp.status);
+    }
+
+    const text = (await resp.text() || '').trim();
+    if (!text) {
+      throw new Error('Empty response');
+    }
+
+    answerEl.textContent = text;
+    answerEl.style.display = 'block';
+    clearStatus('aiStatus');
+  } catch (e) {
+    console.log('AI error', e);
+    setStatus('aiStatus', 'Не удалось получить ответ. Попробуйте ещё раз или откройте AI в боте.', 'err');
+  } finally {
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.textContent = 'Спросить';
+  }
+}
+
+const DOCS = {
+  policy: "<b>\u041f\u043e\u043b\u0438\u0442\u0438\u043a\u0430 \u043a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u043e\u0441\u0442\u0438 NEV0R</b>\n<i>\u0414\u0430\u0442\u0430 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f: 14.12.2026</i>\n\n\u042d\u0442\u0430 \u041f\u043e\u043b\u0438\u0442\u0438\u043a\u0430 \u043e\u0431\u044a\u044f\u0441\u043d\u044f\u0435\u0442, \u043a\u0430\u043a\u0438\u0435 \u0434\u0430\u043d\u043d\u044b\u0435 \u043e\u0431\u0440\u0430\u0431\u0430\u0442\u044b\u0432\u0430\u044e\u0442\u0441\u044f \u043f\u0440\u0438 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u0438 Telegram-\u0431\u043e\u0442\u0430 \u0438 mini app NEV0R, \u0437\u0430\u0447\u0435\u043c \u044d\u0442\u043e \u043d\u0443\u0436\u043d\u043e \u0438 \u043a\u0430\u043a \u0441 \u043d\u0438\u043c\u0438 \u043e\u0431\u0440\u0430\u0449\u0430\u0442\u044c\u0441\u044f.\n\n<b>1. \u041a\u0430\u043a\u0438\u0435 \u0434\u0430\u043d\u043d\u044b\u0435 \u043c\u044b \u043f\u043e\u043b\u0443\u0447\u0430\u0435\u043c</b>\n\u2022 \u0414\u0430\u043d\u043d\u044b\u0435 Telegram: ID \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430, \u0438\u043c\u044f, username, \u044f\u0437\u044b\u043a (\u0435\u0441\u043b\u0438 \u043f\u0435\u0440\u0435\u0434\u0430\u0451\u0442\u0441\u044f Telegram).\n\u2022 \u0421\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0432\u044b \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u0442\u0435: \u0432\u043e\u043f\u0440\u043e\u0441\u044b, \u0437\u0430\u044f\u0432\u043a\u0438, \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u044f \u0432 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0443.\n\u2022 \u041a\u043e\u043d\u0442\u0430\u043a\u0442\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0432\u044b \u0443\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442\u0435 \u0441\u0430\u043c\u0438: \u0442\u0435\u043b\u0435\u0444\u043e\u043d, email, @username \u0438\u043b\u0438 \u0434\u0440\u0443\u0433\u043e\u0439 \u0441\u043f\u043e\u0441\u043e\u0431 \u0441\u0432\u044f\u0437\u0438.\n\u2022 \u0422\u0435\u0445\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u0434\u0430\u043d\u043d\u044b\u0435: \u0434\u0430\u0442\u0430 \u0438 \u0432\u0440\u0435\u043c\u044f \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u044f, \u0441\u043b\u0443\u0436\u0435\u0431\u043d\u044b\u0435 \u0438\u0434\u0435\u043d\u0442\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440\u044b, \u043d\u0435\u043e\u0431\u0445\u043e\u0434\u0438\u043c\u044b\u0435 \u0434\u043b\u044f \u0440\u0430\u0431\u043e\u0442\u044b \u0441\u0435\u0440\u0432\u0438\u0441\u0430.\n\n<b>2. \u0417\u0430\u0447\u0435\u043c \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u044e\u0442\u0441\u044f \u0434\u0430\u043d\u043d\u044b\u0435</b>\n\u2022 \u0427\u0442\u043e\u0431\u044b \u043e\u0431\u0440\u0430\u0431\u043e\u0442\u0430\u0442\u044c \u0437\u0430\u044f\u0432\u043a\u0443 \u0438\u043b\u0438 \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u0432 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0443.\n\u2022 \u0427\u0442\u043e\u0431\u044b \u043e\u0442\u0432\u0435\u0442\u0438\u0442\u044c \u043d\u0430 \u0432\u0430\u0448 \u0437\u0430\u043f\u0440\u043e\u0441 \u0438 \u0441\u0432\u044f\u0437\u0430\u0442\u044c\u0441\u044f \u0441 \u0432\u0430\u043c\u0438.\n\u2022 \u0427\u0442\u043e\u0431\u044b \u0443\u043b\u0443\u0447\u0448\u0430\u0442\u044c \u043a\u0430\u0447\u0435\u0441\u0442\u0432\u043e \u0441\u0435\u0440\u0432\u0438\u0441\u0430 \u0438 \u0438\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430.\n\u2022 \u0427\u0442\u043e\u0431\u044b \u043e\u0431\u0435\u0441\u043f\u0435\u0447\u0438\u0432\u0430\u0442\u044c \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e\u0441\u0442\u044c \u0438 \u043f\u0440\u0435\u0434\u043e\u0442\u0432\u0440\u0430\u0449\u0430\u0442\u044c \u0437\u043b\u043e\u0443\u043f\u043e\u0442\u0440\u0435\u0431\u043b\u0435\u043d\u0438\u044f.\n\n<b>3. AI-\u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a</b>\n\u041f\u0440\u0438 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u0438 AI-\u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a\u0430 \u0442\u0435\u043a\u0441\u0442 \u0432\u0430\u0448\u0435\u0433\u043e \u0437\u0430\u043f\u0440\u043e\u0441\u0430 \u043c\u043e\u0436\u0435\u0442 \u043f\u0435\u0440\u0435\u0434\u0430\u0432\u0430\u0442\u044c\u0441\u044f \u0432 \u0441\u0435\u0440\u0432\u0438\u0441 \u043e\u0431\u0440\u0430\u0431\u043e\u0442\u043a\u0438 \u0437\u0430\u043f\u0440\u043e\u0441\u043e\u0432 (AI-\u043f\u0440\u043e\u0432\u0430\u0439\u0434\u0435\u0440). \u041d\u0435 \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u044f\u0439\u0442\u0435 \u0447\u0435\u0440\u0435\u0437 AI-\u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a \u043f\u0430\u0440\u043e\u043b\u0438, \u043a\u043e\u0434\u044b \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u044f, \u043f\u043b\u0430\u0442\u0451\u0436\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435 \u0438 \u0434\u0440\u0443\u0433\u0443\u044e \u043a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u0443\u044e \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u044e.\n\n<b>4. \u041f\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u0434\u0430\u043d\u043d\u044b\u0445 \u0442\u0440\u0435\u0442\u044c\u0438\u043c \u043b\u0438\u0446\u0430\u043c</b>\n\u041c\u044b \u043d\u0435 \u043f\u0440\u043e\u0434\u0430\u0451\u043c \u043f\u0435\u0440\u0441\u043e\u043d\u0430\u043b\u044c\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435. \u0414\u0430\u043d\u043d\u044b\u0435 \u043c\u043e\u0433\u0443\u0442 \u043e\u0431\u0440\u0430\u0431\u0430\u0442\u044b\u0432\u0430\u0442\u044c\u0441\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u0432 \u043e\u0431\u044a\u0451\u043c\u0435, \u043d\u0435\u043e\u0431\u0445\u043e\u0434\u0438\u043c\u043e\u043c \u0434\u043b\u044f \u0440\u0430\u0431\u043e\u0442\u044b \u0441\u0435\u0440\u0432\u0438\u0441\u0430: Telegram, \u0445\u043e\u0441\u0442\u0438\u043d\u0433/GitHub Pages, AI-\u043f\u0440\u043e\u0432\u0430\u0439\u0434\u0435\u0440 (\u0435\u0441\u043b\u0438 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0435\u0442\u0441\u044f).\n\n<b>5. \u0425\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0438 \u0437\u0430\u0449\u0438\u0442\u0430</b>\n\u041c\u044b \u043f\u0440\u0438\u043d\u0438\u043c\u0430\u0435\u043c \u0440\u0430\u0437\u0443\u043c\u043d\u044b\u0435 \u043c\u0435\u0440\u044b \u0434\u043b\u044f \u0437\u0430\u0449\u0438\u0442\u044b \u0434\u0430\u043d\u043d\u044b\u0445. \u041f\u0440\u0438 \u044d\u0442\u043e\u043c \u043d\u0438 \u043e\u0434\u0438\u043d \u0441\u043f\u043e\u0441\u043e\u0431 \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0438 \u0434\u0430\u043d\u043d\u044b\u0445 \u0447\u0435\u0440\u0435\u0437 \u0438\u043d\u0442\u0435\u0440\u043d\u0435\u0442 \u0438\u043b\u0438 \u043c\u0435\u0441\u0441\u0435\u043d\u0434\u0436\u0435\u0440 \u043d\u0435 \u0433\u0430\u0440\u0430\u043d\u0442\u0438\u0440\u0443\u0435\u0442 \u0430\u0431\u0441\u043e\u043b\u044e\u0442\u043d\u0443\u044e \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e\u0441\u0442\u044c.\n\n<b>6. \u0421\u0440\u043e\u043a \u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f</b>\n\u0414\u0430\u043d\u043d\u044b\u0435 \u0445\u0440\u0430\u043d\u044f\u0442\u0441\u044f \u0441\u0442\u043e\u043b\u044c\u043a\u043e, \u0441\u043a\u043e\u043b\u044c\u043a\u043e \u043d\u0443\u0436\u043d\u043e \u0434\u043b\u044f \u043e\u0431\u0440\u0430\u0431\u043e\u0442\u043a\u0438 \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0439 \u0438 \u0440\u0430\u0431\u043e\u0442\u044b \u0441\u0435\u0440\u0432\u0438\u0441\u0430, \u043b\u0438\u0431\u043e \u0434\u043e \u0437\u0430\u043f\u0440\u043e\u0441\u0430 \u043d\u0430 \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u0435, \u0435\u0441\u043b\u0438 \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u0435 \u043d\u0435 \u043f\u0440\u043e\u0442\u0438\u0432\u043e\u0440\u0435\u0447\u0438\u0442 \u0437\u0430\u043a\u043e\u043d\u043d\u044b\u043c \u043e\u0441\u043d\u043e\u0432\u0430\u043d\u0438\u044f\u043c.\n\n<b>7. \u0412\u0430\u0448\u0438 \u043f\u0440\u0430\u0432\u0430</b>\n\u0412\u044b \u043c\u043e\u0436\u0435\u0442\u0435 \u0437\u0430\u043f\u0440\u043e\u0441\u0438\u0442\u044c \u0443\u0442\u043e\u0447\u043d\u0435\u043d\u0438\u0435, \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0435 \u0438\u043b\u0438 \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u0435 \u0434\u0430\u043d\u043d\u044b\u0445, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0432\u044b \u043f\u0435\u0440\u0435\u0434\u0430\u043b\u0438 \u0447\u0435\u0440\u0435\u0437 \u0441\u0435\u0440\u0432\u0438\u0441, \u043d\u0430\u043f\u0438\u0441\u0430\u0432 \u0432 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0443.\n\n<b>8. \u041a\u043e\u043d\u0442\u0430\u043a\u0442\u044b</b>\n\u041f\u043e \u0432\u043e\u043f\u0440\u043e\u0441\u0430\u043c \u043a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u043e\u0441\u0442\u0438 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439\u0442\u0435 \u0440\u0430\u0437\u0434\u0435\u043b \u00ab\u041f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0430\u00bb.\n\n<b>9. \u0418\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u044f \u043f\u043e\u043b\u0438\u0442\u0438\u043a\u0438</b>\n\u041f\u043e\u043b\u0438\u0442\u0438\u043a\u0430 \u043c\u043e\u0436\u0435\u0442 \u043e\u0431\u043d\u043e\u0432\u043b\u044f\u0442\u044c\u0441\u044f. \u0410\u043a\u0442\u0443\u0430\u043b\u044c\u043d\u0430\u044f \u0432\u0435\u0440\u0441\u0438\u044f \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430 \u0432 \u0440\u0430\u0437\u0434\u0435\u043b\u0435 \u00ab\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b\u00bb.",
+  terms: "<b>\u041f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044c\u0441\u043a\u043e\u0435 \u0441\u043e\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u0435 NEV0R</b>\n<i>\u0414\u0430\u0442\u0430 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f: 14.12.2026</i>\n\n\u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u044f Telegram-\u0431\u043e\u0442 \u0438 mini app NEV0R, \u0432\u044b \u0441\u043e\u0433\u043b\u0430\u0448\u0430\u0435\u0442\u0435\u0441\u044c \u0441 \u0443\u0441\u043b\u043e\u0432\u0438\u044f\u043c\u0438 \u043d\u0438\u0436\u0435. \u0415\u0441\u043b\u0438 \u0432\u044b \u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u043d\u044b \u0441 \u0443\u0441\u043b\u043e\u0432\u0438\u044f\u043c\u0438, \u043f\u0440\u0435\u043a\u0440\u0430\u0442\u0438\u0442\u0435 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u0435 \u0441\u0435\u0440\u0432\u0438\u0441\u0430.\n\n<b>1. \u041e\u0431\u0449\u0438\u0435 \u043f\u043e\u043b\u043e\u0436\u0435\u043d\u0438\u044f</b>\nNEV0R \u043f\u0440\u0435\u0434\u043e\u0441\u0442\u0430\u0432\u043b\u044f\u0435\u0442 \u0446\u0438\u0444\u0440\u043e\u0432\u044b\u0435 \u0443\u0441\u043b\u0443\u0433\u0438, \u043a\u043e\u043d\u0441\u0443\u043b\u044c\u0442\u0430\u0446\u0438\u0438, \u043f\u0440\u0438\u0451\u043c \u0437\u0430\u044f\u0432\u043e\u043a \u0438 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0443. \u0424\u0443\u043d\u043a\u0446\u0438\u0438 \u0441\u0435\u0440\u0432\u0438\u0441\u0430 \u043c\u043e\u0433\u0443\u0442 \u043e\u0431\u043d\u043e\u0432\u043b\u044f\u0442\u044c\u0441\u044f, \u0438\u0437\u043c\u0435\u043d\u044f\u0442\u044c\u0441\u044f \u0438\u043b\u0438 \u0432\u0440\u0435\u043c\u0435\u043d\u043d\u043e \u0431\u044b\u0442\u044c \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b\u043c\u0438.\n\n<b>2. \u0418\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u0435 \u0441\u0435\u0440\u0432\u0438\u0441\u0430</b>\n\u2022 \u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439\u0442\u0435 \u0441\u0435\u0440\u0432\u0438\u0441 \u0437\u0430\u043a\u043e\u043d\u043d\u043e \u0438 \u043d\u0435 \u043d\u0430\u0440\u0443\u0448\u0430\u0439\u0442\u0435 \u043f\u0440\u0430\u0432\u0430 \u0442\u0440\u0435\u0442\u044c\u0438\u0445 \u043b\u0438\u0446.\n\u2022 \u0417\u0430\u043f\u0440\u0435\u0449\u0435\u043d\u044b \u0441\u043f\u0430\u043c, \u043c\u043e\u0448\u0435\u043d\u043d\u0438\u0447\u0435\u0441\u0442\u0432\u043e, \u043f\u043e\u043f\u044b\u0442\u043a\u0438 \u0432\u0437\u043b\u043e\u043c\u0430, \u0437\u043b\u043e\u0443\u043f\u043e\u0442\u0440\u0435\u0431\u043b\u0435\u043d\u0438\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u044f\u043c\u0438 \u0438 \u0440\u0430\u0441\u043f\u0440\u043e\u0441\u0442\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u043d\u0435\u0437\u0430\u043a\u043e\u043d\u043d\u043e\u0433\u043e \u043a\u043e\u043d\u0442\u0435\u043d\u0442\u0430.\n\u2022 \u041f\u0440\u0438 \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0435 \u0437\u0430\u044f\u0432\u043a\u0438 \u0443\u043a\u0430\u0437\u044b\u0432\u0430\u0439\u0442\u0435 \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u044b\u0435 \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435.\n\n<b>3. \u0417\u0430\u044f\u0432\u043a\u0438 \u0438 \u043a\u043e\u043c\u043c\u0443\u043d\u0438\u043a\u0430\u0446\u0438\u044f</b>\n\u041e\u0442\u043f\u0440\u0430\u0432\u043a\u0430 \u0437\u0430\u044f\u0432\u043a\u0438 \u043d\u0435 \u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u0431\u0435\u0437\u0443\u0441\u043b\u043e\u0432\u043d\u044b\u043c \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435\u043c \u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f \u0443\u0441\u043b\u0443\u0433\u0438. \u0423\u0441\u043b\u043e\u0432\u0438\u044f, \u0441\u0440\u043e\u043a\u0438, \u0441\u0442\u043e\u0438\u043c\u043e\u0441\u0442\u044c \u0438 \u043e\u0431\u044a\u0451\u043c \u0440\u0430\u0431\u043e\u0442 \u0443\u0442\u043e\u0447\u043d\u044f\u044e\u0442\u0441\u044f \u0438\u043d\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043b\u044c\u043d\u043e.\n\n<b>4. \u041e\u043f\u043b\u0430\u0442\u0430 \u0438 \u043e\u043a\u0430\u0437\u0430\u043d\u0438\u0435 \u0443\u0441\u043b\u0443\u0433</b>\n\u0415\u0441\u043b\u0438 \u0443\u0441\u043b\u0443\u0433\u0430 \u043f\u0440\u0435\u0434\u043f\u043e\u043b\u0430\u0433\u0430\u0435\u0442 \u043e\u043f\u043b\u0430\u0442\u0443, \u0435\u0451 \u0443\u0441\u043b\u043e\u0432\u0438\u044f \u0441\u043e\u043e\u0431\u0449\u0430\u044e\u0442\u0441\u044f \u0434\u043e \u043e\u043f\u043b\u0430\u0442\u044b \u043e\u0442\u0434\u0435\u043b\u044c\u043d\u043e. \u041e\u043f\u043b\u0430\u0442\u0430 \u043e\u0437\u043d\u0430\u0447\u0430\u0435\u0442 \u0441\u043e\u0433\u043b\u0430\u0441\u0438\u0435 \u0441 \u0441\u043e\u0433\u043b\u0430\u0441\u043e\u0432\u0430\u043d\u043d\u044b\u043c\u0438 \u0443\u0441\u043b\u043e\u0432\u0438\u044f\u043c\u0438 \u043a\u043e\u043d\u043a\u0440\u0435\u0442\u043d\u043e\u0439 \u0443\u0441\u043b\u0443\u0433\u0438/\u0437\u0430\u043a\u0430\u0437\u0430.\n\n<b>5. AI-\u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a</b>\n\u041e\u0442\u0432\u0435\u0442\u044b AI-\u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a\u0430 \u043d\u043e\u0441\u044f\u0442 \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u043e\u043d\u043d\u044b\u0439 \u0445\u0430\u0440\u0430\u043a\u0442\u0435\u0440 \u0438 \u043c\u043e\u0433\u0443\u0442 \u0441\u043e\u0434\u0435\u0440\u0436\u0430\u0442\u044c \u043d\u0435\u0442\u043e\u0447\u043d\u043e\u0441\u0442\u0438. \u041f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044c \u0441\u0430\u043c\u043e\u0441\u0442\u043e\u044f\u0442\u0435\u043b\u044c\u043d\u043e \u043f\u0440\u043e\u0432\u0435\u0440\u044f\u0435\u0442 \u0432\u0430\u0436\u043d\u044b\u0435 \u0440\u0435\u0448\u0435\u043d\u0438\u044f. AI-\u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a \u043d\u0435 \u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u044e\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043a\u043e\u0439, \u0444\u0438\u043d\u0430\u043d\u0441\u043e\u0432\u043e\u0439 \u0438\u043b\u0438 \u0438\u043d\u043e\u0439 \u043f\u0440\u043e\u0444\u0435\u0441\u0441\u0438\u043e\u043d\u0430\u043b\u044c\u043d\u043e\u0439 \u043a\u043e\u043d\u0441\u0443\u043b\u044c\u0442\u0430\u0446\u0438\u0435\u0439.\n\n<b>6. \u041e\u0433\u0440\u0430\u043d\u0438\u0447\u0435\u043d\u0438\u0435 \u043e\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0435\u043d\u043d\u043e\u0441\u0442\u0438</b>\n\u0421\u0435\u0440\u0432\u0438\u0441 \u043f\u0440\u0435\u0434\u043e\u0441\u0442\u0430\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u00ab\u043a\u0430\u043a \u0435\u0441\u0442\u044c\u00bb. \u041c\u044b \u0441\u0442\u0430\u0440\u0430\u0435\u043c\u0441\u044f \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0442\u044c \u0441\u0442\u0430\u0431\u0438\u043b\u044c\u043d\u0443\u044e \u0440\u0430\u0431\u043e\u0442\u0443, \u043d\u043e \u043d\u0435 \u0433\u0430\u0440\u0430\u043d\u0442\u0438\u0440\u0443\u0435\u043c \u043e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0438\u0435 \u043e\u0448\u0438\u0431\u043e\u043a, \u043f\u0435\u0440\u0435\u0431\u043e\u0435\u0432 \u0438\u043b\u0438 \u043c\u0433\u043d\u043e\u0432\u0435\u043d\u043d\u044b\u0439 \u043e\u0442\u0432\u0435\u0442.\n\n<b>7. \u0418\u043d\u0442\u0435\u043b\u043b\u0435\u043a\u0442\u0443\u0430\u043b\u044c\u043d\u0430\u044f \u0441\u043e\u0431\u0441\u0442\u0432\u0435\u043d\u043d\u043e\u0441\u0442\u044c</b>\n\u041c\u0430\u0442\u0435\u0440\u0438\u0430\u043b\u044b, \u043e\u0444\u043e\u0440\u043c\u043b\u0435\u043d\u0438\u0435, \u0442\u0435\u043a\u0441\u0442\u044b, \u0441\u0442\u0440\u0443\u043a\u0442\u0443\u0440\u0430 \u0438 \u0431\u0440\u0435\u043d\u0434 NEV0R \u043f\u0440\u0438\u043d\u0430\u0434\u043b\u0435\u0436\u0430\u0442 \u0432\u043b\u0430\u0434\u0435\u043b\u044c\u0446\u0443 \u0441\u0435\u0440\u0432\u0438\u0441\u0430 \u0438\u043b\u0438 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u044e\u0442\u0441\u044f \u0437\u0430\u043a\u043e\u043d\u043d\u043e.\n\n<b>8. \u041f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0430</b>\n\u041f\u043e \u0432\u043e\u043f\u0440\u043e\u0441\u0430\u043c \u0440\u0430\u0431\u043e\u0442\u044b \u0441\u0435\u0440\u0432\u0438\u0441\u0430 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439\u0442\u0435 \u0440\u0430\u0437\u0434\u0435\u043b \u00ab\u041f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0430\u00bb.\n\n<b>9. \u0418\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u044f \u0443\u0441\u043b\u043e\u0432\u0438\u0439</b>\n\u0423\u0441\u043b\u043e\u0432\u0438\u044f \u043c\u043e\u0433\u0443\u0442 \u043e\u0431\u043d\u043e\u0432\u043b\u044f\u0442\u044c\u0441\u044f. \u0410\u043a\u0442\u0443\u0430\u043b\u044c\u043d\u0430\u044f \u0432\u0435\u0440\u0441\u0438\u044f \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430 \u0432 \u0440\u0430\u0437\u0434\u0435\u043b\u0435 \u00ab\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b\u00bb."
+};
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function renderDoc(text) {
+  // Convert our simple <b>/<i> markup to safe-ish display.
+  // We trust our own static content; keep it simple.
+  const safe = String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  // restore allowed tags
+  return safe
+    .replace(/&lt;b&gt;/g, '<b>')
+    .replace(/&lt;\/b&gt;/g, '</b>')
+    .replace(/&lt;i&gt;/g, '<i>')
+    .replace(/&lt;\/i&gt;/g, '</i>')
+    .replace(/\n/g, '<br>');
+}
+
+function showDoc(name) {
+  const panel = document.getElementById('docPanel');
+  const content = document.getElementById('docContent');
+  const text = DOCS[name] || 'Документ не найден.';
+  content.innerHTML = renderDoc(text);
+  panel.style.display = 'block';
+  panel.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+// Init
+initProfile();
+setTimeout(initProfile, 300);
+setTimeout(initProfile, 1000);
+
+// If opened outside Telegram, still show UI.
+try {
+  if (!tg) {
+    console.log('Opened outside Telegram');
+  }
+} catch (e) {}
 </script>
 </body>
 </html>
