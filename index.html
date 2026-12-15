@@ -2,1594 +2,1128 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>NEV0R</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   :root{
-    --bg:#050505;
-    --bg2:#0d0d0d;
-    --card:rgba(20,20,20,.72);
-    --card-solid:#141414;
-    --card2:#1a1a1a;
-    --card3:#222;
-    --text:#ffffff;
-    --muted:#a1a1aa;
-    --muted2:#71717a;
-    --line:rgba(255,255,255,.08);
-    --line2:rgba(255,255,255,.14);
-    --ok:#34c759;
-    --danger:#ff453a;
-    --radius:22px;
+    --bg:#030304;
+    --text:#f5f5f7;
+    --muted:#9a9aa3;
+    --muted2:#6d6d75;
+    --card:rgba(255,255,255,.045);
+    --card2:rgba(255,255,255,.07);
+    --line:rgba(255,255,255,.09);
+    --green:#34d399;
+    --ease:cubic-bezier(.22,.8,.26,1);
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
-  body{min-height:100vh;overflow-x:hidden;}
-  button,input,textarea{font:inherit}
-  a{color:inherit;text-decoration:none}
+  html,body{ height:100%; }
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    overflow:hidden;
+    overscroll-behavior:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{ font-family:inherit; }
+  ::selection{ background:rgba(255,255,255,.85); color:#000; }
 
-  /* Background canvas */
-  #sky{
-    position:fixed;inset:0;width:100%;height:100%;z-index:0;
-    pointer-events:none;
-  }
-  .bg-vignette{
-    position:fixed;inset:0;z-index:0;pointer-events:none;
-    background:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255,255,255,.07), transparent 60%),
-      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(255,255,255,.035), transparent 60%),
-      linear-gradient(180deg, rgba(0,0,0,.06) 0%, rgba(0,0,0,.28) 100%);
-  }
+  /* ---------- ЖИВОЙ ФОН: звёздное небо-паутинка ---------- */
+  #sky{ position:fixed; inset:0; z-index:0; display:block; }
+  .orb{ position:fixed; border-radius:50%; filter:blur(70px); z-index:1; pointer-events:none; opacity:.55; }
+  .orb-a{ width:340px; height:340px; left:-120px; top:-80px; background:radial-gradient(circle,rgba(120,160,255,.20),transparent 65%); animation:driftA 26s ease-in-out infinite alternate; }
+  .orb-b{ width:300px; height:300px; right:-110px; bottom:6%; background:radial-gradient(circle,rgba(255,255,255,.10),transparent 65%); animation:driftB 32s ease-in-out infinite alternate; }
+  @keyframes driftA{ from{ transform:translate(0,0) scale(1);} to{ transform:translate(70px,50px) scale(1.15);} }
+  @keyframes driftB{ from{ transform:translate(0,0) scale(1.1);} to{ transform:translate(-60px,-40px) scale(.95);} }
+  .vignette{ position:fixed; inset:0; z-index:1; pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 30%, transparent 55%, rgba(0,0,0,.55) 100%); }
 
+  /* ---------- ЗАСТАВКА-ТЕРМИНАЛ ---------- */
+  #splash{
+    position:fixed; inset:0; z-index:50;
+    background:linear-gradient(180deg, rgba(0,0,0,.72), rgba(0,0,0,.88));
+    display:flex; align-items:center; justify-content:center;
+    transition:opacity .7s ease, visibility .7s;
+    cursor:pointer;
+  }
+  #splash.done{ opacity:0; visibility:hidden; }
+  #splash.done .splash-inner{ transform:scale(.94); filter:blur(6px); opacity:0; }
+  .splash-inner{ text-align:left; width:min(330px,82vw); transition:transform .7s var(--ease), opacity .6s ease, filter .7s ease; }
+  .splash-logo{ font-size:30px; font-weight:900; letter-spacing:-.5px; margin-bottom:26px; }
+  .splash-logo span{ color:var(--muted); }
+  .splash-logo small{ display:block; font-size:10px; font-weight:600; letter-spacing:4px; color:var(--muted2); margin-top:6px; }
+  .terminal{ font-family:'JetBrains Mono',monospace; font-size:13px; line-height:2; color:#b9b9c2; min-height:112px; }
+  .tline{ white-space:nowrap; overflow:hidden; }
+  .tline.final{ color:#fff; font-weight:600; }
+  .cursor{ display:inline-block; width:8px; height:15px; background:#fff; margin-left:4px; vertical-align:-2px; animation:blink 1s steps(1) infinite; box-shadow:0 0 10px rgba(255,255,255,.8); }
+  @keyframes blink{ 50%{ opacity:0; } }
+  .splash-bar{ margin-top:26px; width:180px; height:2px; border-radius:2px; background:rgba(255,255,255,.12); overflow:hidden; }
+  .splash-bar i{ display:block; height:100%; width:0%; background:#fff; border-radius:2px; transition:width .18s linear; box-shadow:0 0 8px rgba(255,255,255,.7); }
+  .splash-hint{ position:absolute; bottom:calc(26px + env(safe-area-inset-bottom)); left:0; right:0; text-align:center; font-size:11px; letter-spacing:2px; color:var(--muted2); animation:hintPulse 2.4s ease-in-out infinite; }
+  @keyframes hintPulse{ 0%,100%{opacity:.45;} 50%{opacity:.9;} }
+
+  /* ---------- КАРКАС ---------- */
   .app{
-    position:relative;z-index:2;
-    min-height:100vh;
-    padding:16px 16px 108px;
-    max-width:760px;margin:0 auto;
+    position:relative; z-index:2; height:100vh; height:100dvh;
+    display:flex; flex-direction:column;
+    opacity:0; transform:translateY(18px) scale(.996);
+    transition:opacity .85s ease .05s, transform .85s var(--ease) .05s;
   }
+  body.ready .app{ opacity:1; transform:none; }
 
-  /* Top */
-  .top{
-    display:flex;align-items:center;justify-content:space-between;
-    margin:4px 0 20px;
-    animation:fadeDown .7s cubic-bezier(.16,1,.3,1) both;
-  }
-  .brand{display:flex;align-items:center;gap:12px}
-  .logo{
-    width:36px;height:36px;border-radius:12px;background:#fff;color:#000;
-    display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:-.5px;
-    box-shadow:0 0 0 1px rgba(255,255,255,.12), 0 8px 24px rgba(0,0,0,.35);
-  }
-  .brand-name{font-size:25px;font-weight:800;letter-spacing:-.9px;line-height:1}
-  .brand-sub{font-size:10px;color:var(--muted2);letter-spacing:1.6px;margin-top:4px}
-  .pill{
-    font-size:10px;font-weight:700;letter-spacing:.8px;
-    color:#9be7ae;background:rgba(52,199,89,.1);
-    border:1px solid rgba(52,199,89,.2);
-    padding:8px 11px;border-radius:999px;
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  }
-  .pill-dot{
-    display:inline-block;width:6px;height:6px;border-radius:50%;background:#34c759;
-    margin-right:6px;vertical-align:middle;
-    box-shadow:0 0 0 4px rgba(52,199,89,.12);
-    animation:pulse 2.2s ease-in-out infinite;
-  }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; padding:calc(14px + env(safe-area-inset-top)) 20px 8px; }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .logo-badge{ width:44px; height:44px; border-radius:14px; background:#fff; color:#000; font-size:23px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 24px rgba(255,255,255,.18); }
+  .brand-name{ font-size:21px; font-weight:800; letter-spacing:-.4px; line-height:1; }
+  .brand-sub{ font-size:9px; font-weight:600; letter-spacing:3.5px; color:var(--muted); margin-top:4px; }
+  .online{ display:flex; align-items:center; gap:7px; padding:8px 13px; border-radius:999px; background:rgba(52,211,153,.10); border:1px solid rgba(52,211,153,.28); color:#7ee2bb; font-size:11px; font-weight:700; letter-spacing:1.6px; }
+  .online i{ width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(52,211,153,.6); animation:pulseDot 2s infinite; }
+  @keyframes pulseDot{ 0%{ box-shadow:0 0 0 0 rgba(52,211,153,.55);} 70%{ box-shadow:0 0 0 8px rgba(52,211,153,0);} 100%{ box-shadow:0 0 0 0 rgba(52,211,153,0);} }
 
-  /* Hero */
+  .stage{ position:relative; flex:1; overflow:hidden; }
+  .screen{
+    position:absolute; inset:0; overflow-y:auto; overflow-x:hidden;
+    padding:8px 0 18px; scrollbar-width:none;
+    opacity:0; transform:translateY(20px) scale(.992); pointer-events:none;
+    transition:opacity .5s ease, transform .6s var(--ease);
+    -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  }
+  .screen::-webkit-scrollbar{ display:none; }
+  .screen.active{ opacity:1; transform:none; pointer-events:auto; }
+  .screen.active .rise{ opacity:0; animation:riseIn .7s var(--ease) both; animation-delay:var(--d,0s); }
+  @keyframes riseIn{ from{ opacity:0; transform:translateY(24px);} to{ opacity:1; transform:none;} }
+
+  /* ---------- ГЛАВНАЯ ---------- */
   .hero{
-    position:relative;overflow:hidden;
-    background:linear-gradient(180deg, rgba(30,30,30,.82) 0%, rgba(12,12,12,.78) 100%);
-    border:1px solid rgba(255,255,255,.1);
-    border-radius:30px;padding:24px 22px;margin-bottom:18px;
-    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-    box-shadow:0 20px 60px rgba(0,0,0,.35);
-    animation:fadeUp .8s cubic-bezier(.16,1,.3,1) .05s both;
+    margin:12px 20px 0; border-radius:28px; padding:26px 24px 22px; position:relative; overflow:hidden;
+    background:linear-gradient(155deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 55%, rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.11);
   }
-  .hero::before{
-    content:"";position:absolute;top:-60px;right:-40px;width:180px;height:180px;
-    background:radial-gradient(circle, rgba(255,255,255,.12) 0%, transparent 68%);
-    pointer-events:none;
-  }
-  .hero::after{
-    content:"";position:absolute;bottom:-40px;left:20px;width:140px;height:140px;
-    background:radial-gradient(circle, rgba(255,255,255,.05) 0%, transparent 70%);
-    pointer-events:none;
-  }
-  .eyebrow{
-    display:inline-flex;align-items:center;gap:8px;
-    font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--muted);
-    margin-bottom:12px;
-  }
-  .eyebrow-line{width:18px;height:1px;background:rgba(255,255,255,.28);animation:linePulse 2.8s ease-in-out infinite}
-  @keyframes linePulse{0%,100%{width:18px;opacity:.45}50%{width:28px;opacity:1}}
-  .hero h1{
-    margin:0 0 10px;
-    font-size:34px;line-height:1.02;letter-spacing:-1.4px;font-weight:800;
-  }
-  .hero p{
-    margin:0;color:var(--muted);font-size:14px;line-height:1.6;max-width:320px;
-  }
-  .hero-foot{
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
-    margin-top:20px;
-  }
-  .hero-note{font-size:12px;color:var(--muted2);line-height:1.5}
-  .hero-badge{
-    flex:0 0 auto;
-    display:inline-flex;align-items:center;gap:8px;
-    padding:10px 12px;border-radius:14px;
-    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
-    color:#d4d4d8;font-size:12px;font-weight:600;
-    animation:badgeFloat 4.8s ease-in-out infinite;
-  }
-  @keyframes badgeFloat{
-    0%,100%{transform:translateY(0)}
-    50%{transform:translateY(-4px)}
-  }
+  .hero::before{ content:''; position:absolute; width:260px; height:260px; right:-90px; top:-110px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.14), transparent 65%); }
+  .hero::after{ content:''; position:absolute; inset:0;
+    background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.07) 48%, transparent 62%);
+    transform:translateX(-120%); animation:shine 7s ease-in-out infinite; }
+  @keyframes shine{ 0%,55%{ transform:translateX(-120%);} 85%,100%{ transform:translateX(120%);} }
+  .hero-kicker{ display:flex; align-items:center; gap:10px; font-size:10px; font-weight:700; letter-spacing:3px; color:var(--muted); }
+  .hero-kicker::before{ content:''; width:22px; height:1px; background:var(--muted); }
+  .hero h1{ font-size:35px; font-weight:800; line-height:1.04; letter-spacing:-.8px; margin:16px 0 12px; position:relative; z-index:1; }
+  .hero p{ font-size:15px; line-height:1.5; color:#c6c6cd; max-width:300px; position:relative; z-index:1; }
+  .hero-foot{ display:flex; align-items:flex-end; justify-content:space-between; margin-top:22px; position:relative; z-index:1; }
+  .hero-sign{ font-size:13px; font-style:italic; color:var(--muted); }
+  .hero-pill{ padding:9px 15px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.05); font-size:11px; font-weight:700; letter-spacing:2px; color:var(--text); cursor:pointer; transition:transform .25s var(--ease), background .25s; }
+  .hero-pill:active{ transform:scale(.94); background:rgba(255,255,255,.12); }
 
-  /* Section title */
-  .section-title{
-    display:flex;align-items:center;justify-content:space-between;
-    margin:22px 2px 12px;
-    animation:fadeUp .8s cubic-bezier(.16,1,.3,1) .1s both;
-  }
-  .section-title span{
-    font-size:11px;font-weight:700;letter-spacing:1.4px;color:var(--muted2);
-  }
-  .section-title .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.1),transparent);margin-left:14px}
+  .section-label{ display:flex; align-items:center; gap:14px; padding:24px 22px 12px; font-size:10.5px; font-weight:700; letter-spacing:3.5px; color:var(--muted); }
+  .section-label::after{ content:''; flex:1; height:1px; background:linear-gradient(90deg, rgba(255,255,255,.16), transparent); }
 
-  /* Grid */
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 20px; }
   .card{
-    position:relative;overflow:hidden;
-    background:var(--card);border:1px solid var(--line);
-    border-radius:24px;padding:18px;
-    min-height:132px;cursor:pointer;
-    display:flex;flex-direction:column;justify-content:space-between;
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    box-shadow:0 10px 30px rgba(0,0,0,.18);
-    transition:transform .22s cubic-bezier(.16,1,.3,1), border-color .22s ease, background .22s ease, box-shadow .22s ease;
-    animation:fadeUp .75s cubic-bezier(.16,1,.3,1) both;
+    position:relative; border-radius:24px; padding:18px; min-height:138px;
+    background:var(--card); border:1px solid var(--line);
+    display:flex; flex-direction:column; cursor:pointer; text-align:left; color:var(--text); width:100%;
+    transition:transform .3s var(--ease), background .3s, border-color .3s;
   }
-  .card:nth-child(1){animation-delay:.12s}
-  .card:nth-child(2){animation-delay:.18s}
-  .card:nth-child(3){animation-delay:.24s}
-  .card:nth-child(4){animation-delay:.30s}
-  .card::before{
-    content:"";position:absolute;inset:0;
-    background:linear-gradient(180deg, rgba(255,255,255,.06), transparent 40%);
-    opacity:0;transition:opacity .25s ease;pointer-events:none;
-  }
-  .card:hover::before{opacity:1}
-  .card:hover{
-    transform:translateY(-5px) scale(1.01);
-    border-color:rgba(255,255,255,.20);
-    box-shadow:0 22px 48px rgba(0,0,0,.34);
-  }
-  .card:active{transform:translateY(-1px) scale(.975);transition-duration:.1s}
-  .card .ico{
-    width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.06);
-    border:1px solid rgba(255,255,255,.06);
-    display:grid;place-items:center;font-size:19px;margin-bottom:14px;
-    transition:transform .28s cubic-bezier(.16,1,.3,1), border-color .22s ease, background .22s ease;
-  }
-  .card h3{margin:0 0 5px;font-size:16px;font-weight:700;letter-spacing:-.3px}
-  .card p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
-  .card-arrow{
-    position:absolute;top:16px;right:16px;
-    color:#555;font-size:16px;transition:transform .2s ease, color .2s ease;
-  }
-  .card:hover .card-arrow{transform:translate(3px,-3px);color:#ddd;opacity:1}
-  .card:hover .ico{transform:scale(1.1) rotate(-5deg);border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.09)}
+  .card:active{ transform:scale(.965); background:var(--card2); }
+  .card-ico{ width:45px; height:45px; border-radius:15px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.08); display:flex; align-items:center; justify-content:center; }
+  .card-ico svg{ width:22px; height:22px; stroke:#fff; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .card-arrow{ position:absolute; top:16px; right:16px; color:var(--muted2); }
+  .card-arrow svg{ width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; }
+  .card h3{ font-size:17px; font-weight:700; margin-top:auto; padding-top:16px; }
+  .card p{ font-size:12.5px; line-height:1.45; color:var(--muted); margin-top:5px; }
 
-  /* List / rows */
-  .list{display:flex;flex-direction:column;gap:10px}
-  .row{
-    background:var(--card);border:1px solid var(--line);
-    border-radius:18px;padding:14px 14px;
-    display:flex;align-items:center;gap:12px;cursor:pointer;
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    transition:transform .2s cubic-bezier(.16,1,.3,1), border-color .2s ease;
+  .wide-card{
+    margin:12px 20px 0; width:calc(100% - 40px); border-radius:24px; padding:18px;
+    background:linear-gradient(120deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.11); color:var(--text);
+    display:flex; align-items:center; gap:14px; cursor:pointer; text-align:left;
+    transition:transform .3s var(--ease), background .3s;
   }
-  .row:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.14)}
-  .row:active{transform:scale(.99)}
-  .row .ico{
-    width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.06);
-    display:grid;place-items:center;font-size:19px;flex:0 0 auto;
-  }
-  .row .meta{flex:1;min-width:0}
-  .row h3{margin:0 0 2px;font-size:15px;font-weight:650;letter-spacing:-.2px}
-  .row p{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
-  .row .chev{color:#666;font-size:18px;transition:transform .2s ease}
-  .row:hover .chev{transform:translateX(3px);color:#aaa}
+  .wide-card:active{ transform:scale(.98); }
+  .wide-ico{ width:48px; height:48px; flex:none; border-radius:50%; background:#fff; color:#000; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 26px rgba(255,255,255,.22); }
+  .wide-ico svg{ width:23px; height:23px; stroke:#000; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  .wide-card h3{ font-size:16.5px; font-weight:700; }
+  .wide-card p{ font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.4; }
+  .wide-arrow{ margin-left:auto; flex:none; width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.05); display:flex; align-items:center; justify-content:center; }
+  .wide-arrow svg{ width:15px; height:15px; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; }
 
-  /* Screens */
-  .screen{display:none}
-  .screen.active{display:block}
-  .screen.entering.enter-forward{
-    animation:screenInForward .56s cubic-bezier(.16,1,.3,1) both;
+  .status-strip{
+    margin:12px 20px 4px; border-radius:20px; padding:15px 18px;
+    background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07);
+    display:flex; align-items:center; gap:11px; font-size:13px; color:#cfcfd6;
   }
-  .screen.entering.enter-back{
-    animation:screenInBack .56s cubic-bezier(.16,1,.3,1) both;
-  }
-  .screen.leaving.leave-forward{
-    animation:screenOutForward .26s cubic-bezier(.4,0,1,1) both;
-  }
-  .screen.leaving.leave-back{
-    animation:screenOutBack .26s cubic-bezier(.4,0,1,1) both;
-  }
-  /* fallback */
-  .screen.entering{
-    animation:screenInForward .56s cubic-bezier(.16,1,.3,1) both;
-  }
-  .screen.leaving{
-    animation:screenOutForward .26s cubic-bezier(.4,0,1,1) both;
-  }
-  @keyframes screenInForward{
-    0%{opacity:0;transform:translateY(34px) scale(.96) rotateX(2.5deg);filter:blur(7px)}
-    60%{opacity:1;filter:blur(0)}
-    100%{opacity:1;transform:none;filter:blur(0)}
-  }
-  @keyframes screenInBack{
-    0%{opacity:0;transform:translateY(-28px) scale(.96) rotateX(-2deg);filter:blur(7px)}
-    60%{opacity:1;filter:blur(0)}
-    100%{opacity:1;transform:none;filter:blur(0)}
-  }
-  @keyframes screenOutForward{
-    from{opacity:1;transform:none;filter:blur(0)}
-    to{opacity:0;transform:translateY(-22px) scale(.955);filter:blur(6px)}
-  }
-  @keyframes screenOutBack{
-    from{opacity:1;transform:none;filter:blur(0)}
-    to{opacity:0;transform:translateY(22px) scale(.955);filter:blur(6px)}
-  }
-  @keyframes fadeUp{
-    0%{opacity:0;transform:translateY(22px) scale(.98)}
-    70%{opacity:1}
-    100%{opacity:1;transform:none}
-  }
-  @keyframes fadeDown{
-    from{opacity:0;transform:translateY(-10px)}
-    to{opacity:1;transform:none}
-  }
-  @keyframes pulse{
-    0%,100%{box-shadow:0 0 0 4px rgba(52,199,89,.12);opacity:1}
-    50%{box-shadow:0 0 0 7px rgba(52,199,89,.06);opacity:.7}
-  }
+  .status-strip i{ width:8px; height:8px; flex:none; border-radius:50%; background:var(--green); animation:pulseDot 2s infinite; }
+  .status-strip b{ color:#fff; font-weight:700; }
+  .status-strip span{ margin-left:auto; font-size:12px; color:var(--muted); white-space:nowrap; }
 
-  /* Page head */
-  .back{
-    display:inline-flex;align-items:center;gap:8px;
-    color:var(--muted);font-size:13px;font-weight:500;
-    padding:8px 0;margin-bottom:8px;cursor:pointer;
-    transition:color .2s ease, transform .2s ease;
+  /* ---------- AI ---------- */
+  .screen-ai{ display:flex; flex-direction:column; overflow:hidden; padding:8px 20px 10px; }
+  .ai-head{ display:flex; align-items:center; justify-content:space-between; padding:6px 2px 2px; }
+  .ai-head h2{ font-size:21px; font-weight:800; letter-spacing:-.3px; }
+  .ai-head p{ font-size:12px; color:var(--muted); margin-top:3px; }
+  .ghost-btn{ width:40px; height:40px; flex:none; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.05); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .3s var(--ease), background .3s; }
+  .ghost-btn:active{ transform:scale(.9) rotate(-40deg); background:rgba(255,255,255,.12); }
+  .ghost-btn svg{ width:18px; height:18px; stroke:#fff; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  .chips{ display:flex; gap:8px; overflow-x:auto; padding:12px 2px 4px; scrollbar-width:none; flex:none; }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chip{ flex:none; padding:9px 14px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.05); color:#e8e8ec; font-size:12.5px; font-weight:600; cursor:pointer; transition:transform .25s var(--ease), background .25s; }
+  .chip:active{ transform:scale(.94); background:rgba(255,255,255,.13); }
+  .msgs{ flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:12px 2px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .msgs::-webkit-scrollbar{ display:none; }
+  .msg{ max-width:84%; padding:12px 16px; border-radius:21px; font-size:14.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word; animation:msgIn .45s var(--ease) both; }
+  @keyframes msgIn{ from{ opacity:0; transform:translateY(12px) scale(.97);} to{ opacity:1; transform:none;} }
+  .msg.user{ align-self:flex-end; background:#fff; color:#000; border-bottom-right-radius:8px; font-weight:500; }
+  .msg.ai{ align-self:flex-start; background:rgba(255,255,255,.065); border:1px solid rgba(255,255,255,.08); border-bottom-left-radius:8px; }
+  .msg.err{ align-self:flex-start; background:rgba(255,120,120,.10); border:1px solid rgba(255,120,120,.25); border-bottom-left-radius:8px; }
+  .typing{ display:inline-flex; gap:5px; align-items:center; padding:4px 2px; }
+  .typing i{ width:7px; height:7px; border-radius:50%; background:#d8d8de; animation:tp 1.2s ease-in-out infinite; }
+  .typing i:nth-child(2){ animation-delay:.15s; } .typing i:nth-child(3){ animation-delay:.3s; }
+  @keyframes tp{ 0%,60%,100%{ transform:translateY(0); opacity:.4;} 30%{ transform:translateY(-5px); opacity:1;} }
+  .composer{ display:flex; gap:10px; align-items:flex-end; padding-top:8px; flex:none; }
+  .composer textarea{
+    flex:1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.11); border-radius:23px;
+    padding:13px 17px; color:#fff; font-family:inherit; font-size:15px; line-height:1.35; resize:none;
+    max-height:110px; outline:none; transition:border-color .3s;
   }
-  .back:hover{color:#fff;transform:translateX(-2px)}
-  .page-head{margin-bottom:18px}
-  .page-head h2{
-    margin:0 0 8px;font-size:30px;line-height:1.08;letter-spacing:-1px;font-weight:800;
-  }
-  .page-head p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+  .composer textarea:focus{ border-color:rgba(255,255,255,.35); }
+  .composer textarea::placeholder{ color:var(--muted2); }
+  .send-btn{ width:46px; height:46px; flex:none; border:none; border-radius:50%; background:#fff; color:#000; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 8px 24px rgba(255,255,255,.20); transition:transform .25s var(--ease), opacity .25s; }
+  .send-btn:active{ transform:scale(.9); }
+  .send-btn:disabled{ opacity:.35; box-shadow:none; }
+  .send-btn svg{ width:19px; height:19px; stroke:#000; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .ai-note{ text-align:center; font-size:10.5px; color:var(--muted2); padding-top:9px; flex:none; }
 
-  /* Panel / form */
-  .panel{
-    background:var(--card);border:1px solid var(--line);
-    border-radius:24px;padding:18px;
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    box-shadow:0 10px 30px rgba(0,0,0,.18);
-  }
-  .field{margin-bottom:14px}
-  .label{
-    display:block;font-size:12px;font-weight:600;color:var(--muted);
-    margin:0 0 8px 2px;
-  }
-  input,textarea{
-    width:100%;background:rgba(255,255,255,.04);color:var(--text);
-    border:1px solid rgba(255,255,255,.1);border-radius:16px;
-    padding:15px 14px;font-size:15px;outline:none;
-    transition:border-color .2s ease, background .2s ease, box-shadow .2s ease;
-  }
-  input::placeholder,textarea::placeholder{color:#6f6f75}
-  input:focus,textarea:focus{
-    border-color:rgba(255,255,255,.28);
-    background:rgba(255,255,255,.06);
-    box-shadow:0 0 0 4px rgba(255,255,255,.04);
-  }
-  textarea{min-height:132px;resize:vertical;line-height:1.55}
-  .hint{margin-top:12px;color:var(--muted2);font-size:12px;line-height:1.55}
-  .status{
-    margin-top:12px;padding:13px 14px;border-radius:14px;
-    font-size:13px;line-height:1.5;display:none;
-  }
-  .status.show{display:block;animation:fadeUp .25s ease both}
-  .status.ok{background:rgba(52,199,89,.1);color:#9be7ae;border:1px solid rgba(52,199,89,.18)}
-  .status.err{background:rgba(255,69,58,.1);color:#ffb4ae;border:1px solid rgba(255,69,58,.18)}
-  .status.info{background:rgba(255,255,255,.06);color:#d4d4d8;border:1px solid var(--line)}
-
-  .btn{
-    appearance:none;border:0;cursor:pointer;
-    border-radius:16px;padding:15px 16px;
-    font-size:14px;font-weight:700;
-    transition:transform .18s cubic-bezier(.16,1,.3,1), opacity .2s ease, box-shadow .2s ease, background .2s ease;
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    position:relative;overflow:hidden;
-  }
-  .btn:hover{transform:translateY(-1px)}
-  .btn:active{transform:scale(.965);transition-duration:.1s}
-  .btn-primary{
-    background:#fff;color:#000;width:100%;
-    box-shadow:0 8px 24px rgba(255,255,255,.08);
-  }
-  .btn-primary:hover{box-shadow:0 10px 28px rgba(255,255,255,.12)}
-  .btn-ghost{
-    background:transparent;color:#fff;border:1px solid var(--line2);width:100%;
-  }
-  .btn:disabled{opacity:.65;cursor:default;transform:none}
-
-
-  /* Chat */
-  .chat-panel{padding:14px}
-  .chat-log{
-    display:flex;flex-direction:column;gap:10px;
-    min-height:220px;max-height:46vh;overflow-y:auto;
-    padding:4px 2px 8px;
-    scroll-behavior:smooth;
-  }
-  .chat-log::-webkit-scrollbar{width:4px}
-  .chat-log::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:999px}
-  .chat-msg{display:flex;max-width:92%}
-  .chat-msg.bot{align-self:flex-start}
-  .chat-msg.user{align-self:flex-end}
-  .chat-bubble{
-    padding:12px 14px;border-radius:18px;
-    font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word;
-    animation:msgIn .28s cubic-bezier(.16,1,.3,1) both;
-  }
-  .chat-msg.bot .chat-bubble{
-    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);
-    color:#ececee;border-bottom-left-radius:8px;
-  }
-  .chat-msg.user .chat-bubble{
-    background:#f3f3f4;color:#111;border-bottom-right-radius:8px;
-  }
-  .chat-bubble.typing{
-    color:var(--muted);font-style:normal;
-  }
-  .typing-dots{display:inline-flex;gap:5px;align-items:center;height:20px}
-  .typing-dots span{
-    width:6px;height:6px;border-radius:50%;background:#a8a8ad;
-    animation:dotBounce 1.1s infinite ease-in-out;
-  }
-  .typing-dots span:nth-child(2){animation-delay:.15s}
-  .typing-dots span:nth-child(3){animation-delay:.3s}
-  @keyframes dotBounce{
-    0%,80%,100%{transform:translateY(0);opacity:.45}
-    40%{transform:translateY(-5px);opacity:1}
-  }
-  @keyframes msgIn{
-    from{opacity:0;transform:translateY(8px) scale(.98)}
-    to{opacity:1;transform:none}
-  }
-  .chat-compose{
-    display:flex;gap:10px;align-items:flex-end;
-    margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
-  }
-  .chat-input{
-    flex:1;min-height:46px;max-height:140px;height:46px;
-    padding:12px 14px;border-radius:16px;resize:none;
-    line-height:1.4;
-  }
-  .send-btn{
-    width:46px;height:46px;flex:0 0 auto;border:0;border-radius:14px;
-    background:#fff;color:#111;display:grid;place-items:center;cursor:pointer;
-    transition:transform .18s ease, box-shadow .2s ease, opacity .2s ease;
-    box-shadow:0 8px 20px rgba(255,255,255,.08);
-  }
-  .send-btn:hover{transform:translateY(-1px)}
-  .send-btn:active{transform:scale(.96)}
-  .send-btn:disabled{opacity:.55;cursor:default;transform:none}
-  /* Profile */
+  /* ---------- ПРОФИЛЬ ---------- */
   .profile-card{
-    background:var(--card);border:1px solid var(--line);
-    border-radius:26px;padding:20px;margin-bottom:12px;
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    margin:12px 20px 0; border-radius:28px; padding:28px 22px 24px; text-align:center; position:relative; overflow:hidden;
+    background:linear-gradient(165deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 60%);
+    border:1px solid rgba(255,255,255,.11);
   }
-  .profile-top{display:flex;align-items:center;gap:14px;margin-bottom:20px}
-  .avatar{
-    width:58px;height:58px;border-radius:20px;background:#fff;color:#000;
-    display:grid;place-items:center;font-size:22px;font-weight:800;flex:0 0 auto;
-    box-shadow:0 8px 24px rgba(0,0,0,.25);
-  }
-  .profile-name{font-size:21px;font-weight:800;letter-spacing:-.4px;margin:0 0 4px}
-  .profile-sub{font-size:13px;color:var(--muted);margin:0}
-  .kv{display:flex;flex-direction:column;gap:0}
-  .kv-row{
-    display:flex;align-items:center;justify-content:space-between;gap:16px;
-    padding:13px 0;border-bottom:1px solid var(--line);
-  }
-  .kv-row:last-child{border-bottom:0;padding-bottom:0}
-  .kv-key{font-size:13px;color:var(--muted)}
-  .kv-val{font-size:14px;font-weight:600;text-align:right;word-break:break-word}
+  .profile-card::before{ content:''; position:absolute; width:240px; height:240px; left:50%; top:-150px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.15), transparent 65%); }
+  .ava{ width:86px; height:86px; margin:0 auto; border-radius:50%; background:#fff; color:#000; font-size:35px; font-weight:900; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; box-shadow:0 12px 34px rgba(255,255,255,.20); }
+  .ava img{ width:100%; height:100%; object-fit:cover; }
+  .profile-card h2{ font-size:22px; font-weight:800; margin-top:16px; letter-spacing:-.3px; position:relative; }
+  .profile-card .uname{ font-size:13.5px; color:var(--muted); margin-top:4px; position:relative; }
+  .id-chip{ display:inline-flex; align-items:center; gap:8px; margin-top:14px; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.05); font-family:'JetBrains Mono',monospace; font-size:12px; color:#dcdce2; cursor:pointer; position:relative; transition:transform .25s var(--ease), background .25s; }
+  .id-chip:active{ transform:scale(.94); background:rgba(255,255,255,.12); }
+  .id-chip svg{ width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .stats{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:12px 20px 0; }
+  .stat{ border-radius:20px; padding:15px 8px; text-align:center; background:var(--card); border:1px solid rgba(255,255,255,.07); }
+  .stat b{ font-size:16.5px; font-weight:800; display:block; }
+  .stat span{ font-size:10.5px; color:var(--muted); display:block; margin-top:4px; letter-spacing:.4px; }
+  .menu{ margin:10px 20px 0; border-radius:24px; background:var(--card); border:1px solid rgba(255,255,255,.07); padding:6px 18px; }
+  .menu-item{ display:flex; align-items:center; gap:13px; width:100%; padding:15px 0; background:none; border:none; border-bottom:1px solid rgba(255,255,255,.06); color:var(--text); font-size:15px; font-weight:600; cursor:pointer; text-align:left; transition:opacity .25s, transform .25s var(--ease); }
+  .menu-item:last-child{ border-bottom:none; }
+  .menu-item:active{ opacity:.6; transform:translateX(3px); }
+  .menu-ico{ width:39px; height:39px; flex:none; border-radius:13px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.07); display:flex; align-items:center; justify-content:center; }
+  .menu-ico svg{ width:18px; height:18px; stroke:#fff; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .menu-item .chev{ margin-left:auto; color:var(--muted2); }
+  .menu-item .chev svg{ width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; }
+  .profile-ver{ text-align:center; font-size:11px; color:var(--muted2); letter-spacing:2px; padding:20px 0 6px; }
 
-  /* AI */
-  .ai-answer{
-    white-space:pre-wrap;line-height:1.7;font-size:14px;color:#f3f3f3;
+  /* ---------- НИЖНЯЯ ПАНЕЛЬ: 3 раздела + плавающая точка ---------- */
+  .tabbar{
+    position:relative; margin:8px 16px calc(12px + env(safe-area-inset-bottom));
+    height:70px; border-radius:999px; padding:6px;
+    background:rgba(16,16,19,.68); border:1px solid rgba(255,255,255,.10);
+    backdrop-filter:blur(24px) saturate(150%); -webkit-backdrop-filter:blur(24px) saturate(150%);
+    display:flex; box-shadow:0 18px 44px rgba(0,0,0,.55);
+    flex:none; z-index:5;
   }
-  .ai-answer:empty{display:none}
-  .ai-answer-wrap{margin-top:12px}
-  .ai-answer-wrap .panel{animation:fadeUp .3s ease both}
+  .tab-pill{
+    position:absolute; top:6px; bottom:6px; left:6px; width:60px; border-radius:999px;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.09);
+    transition:left .65s cubic-bezier(.68,0,.22,1.12), width .65s cubic-bezier(.68,0,.22,1.12);
+    z-index:1;
+  }
+  .tab-dot-el{
+    position:absolute; bottom:5px; left:0; width:5px; height:5px; border-radius:50%;
+    background:#fff; box-shadow:0 0 9px rgba(255,255,255,.95), 0 0 3px rgba(255,255,255,1);
+    transform:translateX(-50%);
+    transition:left .65s cubic-bezier(.45,1.45,.4,1);
+    z-index:3; pointer-events:none;
+  }
+  .tab{
+    flex:1; position:relative; z-index:2; background:none; border:none; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    color:#8b8b93; font-size:11px; font-weight:600; padding-bottom:7px;
+    transition:color .4s ease, transform .3s var(--ease);
+  }
+  .tab:active{ transform:scale(.93); }
+  .tab svg{ width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:transform .45s var(--ease); }
+  .tab.active{ color:#fff; }
+  .tab.active svg{ transform:translateY(-1px) scale(1.08); }
 
-  /* Docs */
-  .doc{white-space:pre-wrap;line-height:1.7;font-size:14px;color:#e8e8ea}
-  .doc b{color:#fff}
+  /* ---------- ВЫЕЗЖАЮЩАЯ ПАНЕЛЬ ---------- */
+  #backdrop{ position:fixed; inset:0; z-index:55; background:rgba(0,0,0,.55); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); opacity:0; pointer-events:none; transition:opacity .45s ease; }
+  #backdrop.open{ opacity:1; pointer-events:auto; }
+  #sheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:60;
+    background:#101013; border-top:1px solid rgba(255,255,255,.12); border-radius:30px 30px 0 0;
+    transform:translateY(106%); transition:transform .58s cubic-bezier(.32,.72,.22,1);
+    max-height:88vh; max-height:88dvh; display:flex; flex-direction:column;
+    box-shadow:0 -20px 60px rgba(0,0,0,.6);
+  }
+  #sheet.open{ transform:none; }
+  .sheet-grab{ width:42px; height:4.5px; border-radius:4px; background:rgba(255,255,255,.22); margin:11px auto 4px; flex:none; }
+  .sheet-head{ display:flex; align-items:center; justify-content:space-between; padding:8px 22px 6px; flex:none; }
+  .sheet-head h3{ font-size:19px; font-weight:800; letter-spacing:-.2px; }
+  .x-btn{ width:35px; height:35px; border-radius:50%; border:none; background:rgba(255,255,255,.08); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .3s var(--ease); }
+  .x-btn:active{ transform:scale(.88) rotate(90deg); }
+  .x-btn svg{ width:15px; height:15px; stroke:#fff; fill:none; stroke-width:2.2; stroke-linecap:round; }
+  .sheet-body{ overflow-y:auto; padding:12px 22px calc(22px + env(safe-area-inset-bottom)); scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .sheet-body::-webkit-scrollbar{ display:none; }
+  .f-label{ font-size:12px; font-weight:600; color:var(--muted); margin:0 0 7px 2px; letter-spacing:.3px; }
+  .f-input, .f-select, .f-area{
+    width:100%; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.11); border-radius:16px;
+    padding:13px 16px; color:#fff; font-family:inherit; font-size:15px; outline:none; margin-bottom:15px;
+    transition:border-color .3s, background .3s; appearance:none; -webkit-appearance:none;
+  }
+  .f-area{ resize:vertical; min-height:96px; line-height:1.45; }
+  .f-input:focus, .f-select:focus, .f-area:focus{ border-color:rgba(255,255,255,.38); background:rgba(255,255,255,.08); }
+  .f-select option{ color:#000; }
+  .btn-primary{
+    width:100%; padding:15px; border:none; border-radius:18px; background:#fff; color:#000;
+    font-size:15.5px; font-weight:700; cursor:pointer; margin-top:2px;
+    box-shadow:0 10px 28px rgba(255,255,255,.16); transition:transform .25s var(--ease), opacity .25s;
+  }
+  .btn-primary:active{ transform:scale(.975); }
+  .svc-row{ display:flex; gap:13px; padding:15px 0; border-bottom:1px solid rgba(255,255,255,.06); align-items:flex-start; }
+  .svc-row:last-of-type{ border-bottom:none; }
+  .svc-row b{ font-size:15px; font-weight:700; display:block; }
+  .svc-row p{ font-size:12.5px; color:var(--muted); line-height:1.45; margin-top:3px; }
+  .svc-price{ margin-left:auto; flex:none; font-size:12.5px; color:#d8d8de; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); padding:6px 11px; border-radius:999px; white-space:nowrap; }
+  .doc-switch{ display:flex; gap:8px; margin-bottom:16px; }
+  .doc-chip{ flex:1; padding:11px; border-radius:15px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--text); font-size:13.5px; font-weight:600; cursor:pointer; transition:background .3s, color .3s, transform .25s var(--ease); }
+  .doc-chip:active{ transform:scale(.96); }
+  .doc-chip.sel{ background:#fff; color:#000; }
+  .doc-text{ font-size:13.5px; line-height:1.65; color:#d3d3da; }
+  .doc-text h4{ color:#fff; font-size:14.5px; margin:16px 0 6px; }
+  .doc-text h4:first-child{ margin-top:0; }
+  .doc-text p{ margin-bottom:8px; }
 
-  /* Nav */
-  .nav{
-    position:fixed;left:14px;right:14px;bottom:14px;height:72px;
-    background:rgba(18,18,18,.78);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
-    border:1px solid rgba(255,255,255,.1);border-radius:999px;
-    display:flex;align-items:center;justify-content:space-around;padding:0 10px;z-index:30;
-    box-shadow:0 16px 40px rgba(0,0,0,.35);
+  /* ---------- ТОСТ + УСПЕХ ---------- */
+  #toast{
+    position:fixed; left:50%; bottom:104px; z-index:75; transform:translate(-50%,16px);
+    background:#fff; color:#000; padding:11px 19px; border-radius:999px;
+    font-size:13.5px; font-weight:600; opacity:0; pointer-events:none;
+    transition:opacity .4s ease, transform .45s var(--ease); box-shadow:0 14px 34px rgba(0,0,0,.5);
+    max-width:86vw; text-align:center;
   }
-  .nav button{
-    background:transparent;border:0;color:#8f8f94;
-    font-size:11px;font-weight:600;
-    display:flex;flex-direction:column;align-items:center;gap:5px;
-    padding:10px 18px;border-radius:999px;min-width:78px;
-    transition:color .2s ease, background .25s ease, transform .2s ease;
-    position:relative;
-  }
-  .nav button .n-ico{font-size:18px;line-height:1;transition:transform .25s cubic-bezier(.16,1,.3,1)}
-  .nav button:hover .n-ico{transform:translateY(-2px)}
-  .nav button.active{background:rgba(255,255,255,.1);color:#fff}
-  .nav button.active .n-ico{transform:translateY(-2px) scale(1.08)}
-  .nav button:active{transform:scale(.92);transition-duration:.1s}
-  .nav-indicator{
-    position:absolute;bottom:7px;width:4px;height:4px;border-radius:50%;background:#fff;
-    opacity:0;transform:scale(0);transition:all .25s cubic-bezier(.16,1,.3,1);
-  }
-  .nav button.active .nav-indicator{opacity:1;transform:scale(1)}
-
-  .small-note{font-size:12px;color:var(--muted2);line-height:1.55;margin-top:12px}
-  .badge{
-    display:inline-flex;align-items:center;gap:6px;
-    padding:7px 10px;border-radius:999px;font-size:11px;font-weight:700;
-    background:rgba(255,255,255,.06);border:1px solid var(--line);color:#d4d4d8;
-  }
-
-  /* Stagger children when screen enters */
-  .stagger > *{opacity:0;transform:translateY(22px) scale(.985)}
-  .screen.entering .stagger > *{animation:fadeUp .62s cubic-bezier(.16,1,.3,1) forwards}
-  .screen.entering .stagger > *:nth-child(1){animation-delay:.04s}
-  .screen.entering .stagger > *:nth-child(2){animation-delay:.10s}
-  .screen.entering .stagger > *:nth-child(3){animation-delay:.16s}
-  .screen.entering .stagger > *:nth-child(4){animation-delay:.22s}
-  .screen.entering .stagger > *:nth-child(5){animation-delay:.28s}
-  .screen.entering .stagger > *:nth-child(6){animation-delay:.34s}
+  #toast.show{ opacity:1; transform:translate(-50%,0); }
+  #success{ position:fixed; inset:0; z-index:80; background:rgba(0,0,0,.72); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; opacity:0; pointer-events:none; transition:opacity .45s ease; }
+  #success.show{ opacity:1; pointer-events:auto; }
+  #success h3{ font-size:18px; font-weight:800; margin-top:8px; }
+  #success p{ font-size:13.5px; color:var(--muted); text-align:center; max-width:270px; line-height:1.5; }
+  .check-svg{ width:88px; height:88px; }
+  .check-svg circle{ fill:none; stroke:#fff; stroke-width:2; stroke-dasharray:290; stroke-dashoffset:290; }
+  .check-svg path{ fill:none; stroke:#fff; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:60; stroke-dashoffset:60; }
+  #success.show circle{ animation:draw 0.7s var(--ease) forwards; }
+  #success.show path{ animation:draw 0.5s var(--ease) .55s forwards; }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
 
   @media (max-width:360px){
-    .hero h1{font-size:30px}
-    .grid{grid-template-columns:1fr}
-    .card{min-height:100px}
+    .hero h1{ font-size:30px; }
+    .card{ min-height:128px; padding:15px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.01s !important; transition-duration:.15s !important; }
   }
 </style>
 </head>
 <body>
-<canvas id="sky"></canvas>
-<div class="bg-vignette"></div>
 
-<div class="app">
-  <div class="top">
+<canvas id="sky"></canvas>
+<div class="orb orb-a"></div>
+<div class="orb orb-b"></div>
+<div class="vignette"></div>
+
+<!-- ЗАСТАВКА -->
+<div id="splash">
+  <div class="splash-inner">
+    <div class="splash-logo">nev0r<span>.</span><small>PERSONAL DIGITAL ASSISTANT</small></div>
+    <div class="terminal" id="termBox"><span class="cursor" id="termCursor"></span></div>
+    <div class="splash-bar"><i id="splashFill"></i></div>
+  </div>
+  <div class="splash-hint">НАЖМИТЕ, ЧТОБЫ ПРОПУСТИТЬ</div>
+</div>
+
+<!-- ПРИЛОЖЕНИЕ -->
+<div class="app" id="app">
+
+  <header class="topbar">
     <div class="brand">
-      <div class="logo">n</div>
+      <div class="logo-badge">n</div>
       <div>
         <div class="brand-name">nev0r.</div>
         <div class="brand-sub">DIGITAL ASSISTANT</div>
       </div>
     </div>
-    <div class="pill"><span class="pill-dot"></span>ONLINE</div>
-  </div>
+    <div class="online"><i></i>ONLINE</div>
+  </header>
 
-  <!-- HOME -->
-  <section id="home" class="screen active entering">
-    <div class="stagger">
-      <div class="hero">
-        <div class="eyebrow"><span class="eyebrow-line"></span>PERSONAL DIGITAL ASSISTANT</div>
+  <main class="stage">
+
+    <!-- ===== ГЛАВНАЯ ===== -->
+    <section class="screen active" id="screen-home">
+      <div class="hero rise" style="--d:.02s">
+        <div class="hero-kicker">PERSONAL DIGITAL ASSISTANT</div>
         <h1>Всё под<br>контролем.</h1>
         <p>Заявки, поддержка и сервис — в одном аккуратном пространстве.</p>
         <div class="hero-foot">
-          <div class="hero-note">Simplicity is power.</div>
-          <div class="hero-badge">✦ NEV0R</div>
+          <span class="hero-sign">Simplicity is power.</span>
+          <button class="hero-pill" id="heroPill" type="button">✦ NEV0R</button>
         </div>
       </div>
 
-      <div id="openModeWarning" class="panel" style="display:none;margin-bottom:14px;border-color:rgba(255,255,255,.14);">
-        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Как открыть правильно</div>
-        <div style="font-size:13px;color:var(--muted);line-height:1.6;">Для профиля и отправки заявок откройте mini app через бота: <b style="color:#fff;">«Открыть NEV0R»</b> → затем нижняя кнопка <b style="color:#fff;">«Открыть NEV0R»</b> под полем ввода.</div>
-      </div>
-
-      <div class="section-title"><span>РАЗДЕЛЫ</span><div class="line"></div></div>
+      <div class="section-label rise" style="--d:.10s">РАЗДЕЛЫ</div>
 
       <div class="grid">
-        <div class="card" onclick="go('support')">
-          <div class="card-arrow">↗</div>
-          <div class="ico">💬</div>
-          <div>
-            <h3>Поддержка</h3>
-            <p>Связь с администратором</p>
-          </div>
-        </div>
-        <div class="card" onclick="go('order')">
-          <div class="card-arrow">↗</div>
-          <div class="ico">📝</div>
-          <div>
-            <h3>Заявка</h3>
-            <p>Запрос на услугу</p>
-          </div>
-        </div>
-        <div class="card" onclick="go('services')">
-          <div class="card-arrow">↗</div>
-          <div class="ico">🛒</div>
-          <div>
-            <h3>Услуги</h3>
-            <p>Как оформить покупку</p>
-          </div>
-        </div>
-        <div class="card" onclick="go('docs')">
-          <div class="card-arrow">↗</div>
-          <div class="ico">📄</div>
-          <div>
-            <h3>Документы</h3>
-            <p>Политика и соглашение</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+        <button class="card rise" style="--d:.14s" type="button" data-open="support">
+          <span class="card-arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+          <span class="card-ico"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.2 0-2.4-.25-3.4-.72L3 20l.74-6.1A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.2 11.5h.01M12 11.5h.01M15.8 11.5h.01"/></svg></span>
+          <h3>Поддержка</h3>
+          <p>Связь с администратором</p>
+        </button>
 
-  <!-- SUPPORT -->
-  <section id="support" class="screen">
-    <div class="stagger">
-      <div class="back" onclick="go('home')">← Назад</div>
-      <div class="page-head">
-        <h2>Поддержка</h2>
-        <p>Опишите вопрос — сообщение будет передано администратору.</p>
-      </div>
-      <div class="panel">
-        <div class="field">
-          <label class="label" for="supportText">Сообщение</label>
-          <textarea id="supportText" placeholder="Например: нужна помощь с заказом..."></textarea>
-        </div>
-        <button class="btn btn-primary" id="supportBtn" onclick="sendSupport()">Отправить</button>
-        <div class="hint">Ответ придёт в чат с ботом.</div>
-        <div id="supportStatus" class="status"></div>
-      </div>
-    </div>
-  </section>
+        <button class="card rise" style="--d:.20s" type="button" data-open="order">
+          <span class="card-arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+          <span class="card-ico"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+          <h3>Заявка</h3>
+          <p>Запрос на услугу</p>
+        </button>
 
-  <!-- ORDER -->
-  <section id="order" class="screen">
-    <div class="stagger">
-      <div class="back" onclick="go('home')">← Назад</div>
-      <div class="page-head">
-        <h2>Заявка</h2>
-        <p>Оставьте запрос — менеджер уточнит детали и свяжется с вами.</p>
-      </div>
-      <div class="panel">
-        <div class="field">
-          <label class="label" for="orderName">Как к вам обращаться</label>
-          <input id="orderName" placeholder="Имя">
-        </div>
-        <div class="field">
-          <label class="label" for="orderContact">Контакт</label>
-          <input id="orderContact" placeholder="Телефон, email или @username">
-        </div>
-        <div class="field">
-          <label class="label" for="orderDesc">Задача</label>
-          <textarea id="orderDesc" placeholder="Кратко опишите, что нужно"></textarea>
-        </div>
-        <button class="btn btn-primary" id="orderBtn" onclick="sendOrder()">Отправить заявку</button>
-        <div class="hint">После отправки заявка попадёт администратору, а в боте появится номер.</div>
-        <div id="orderStatus" class="status"></div>
-      </div>
-    </div>
-  </section>
+        <button class="card rise" style="--d:.26s" type="button" data-open="services">
+          <span class="card-arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+          <span class="card-ico"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.15 12.1a1.9 1.9 0 0 1-1.9 1.7H8.05a1.9 1.9 0 0 1-1.9-1.7z"/><path d="M9 10.5V6.5a3 3 0 0 1 6 0v4"/></svg></span>
+          <h3>Услуги</h3>
+          <p>Как оформить покупку</p>
+        </button>
 
-  <!-- AI -->
-  <section id="ai" class="screen">
-    <div class="stagger">
-      <div class="back" onclick="go('home')">← Назад</div>
-      <div class="page-head" style="margin-bottom:14px;">
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
-          <div>
-            <h2 style="margin:0 0 6px;font-size:26px;letter-spacing:-.8px;font-weight:800;">AI-помощник</h2>
-            <p style="margin:0;color:var(--muted);font-size:13px;line-height:1.55;">Чат с памятью диалога. Можно задавать уточнения.</p>
-          </div>
-          <button class="btn btn-ghost" onclick="clearAIChat()" style="width:auto;padding:10px 12px;font-size:12px;flex:0 0 auto;">Новый чат</button>
-        </div>
+        <button class="card rise" style="--d:.32s" type="button" data-open="docs">
+          <span class="card-arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+          <span class="card-ico"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.7 12.5h5.6M9.7 16h5.6"/></svg></span>
+          <h3>Документы</h3>
+          <p>Политика и соглашение</p>
+        </button>
       </div>
 
-      <div class="panel chat-panel">
-        <div id="chatLog" class="chat-log">
-          <div class="chat-msg bot">
-            <div class="chat-bubble">Здравствуйте. Я AI-помощник NEV0R. Чем могу помочь?</div>
-          </div>
-        </div>
-        <div id="aiStatus" class="status"></div>
-        <div class="chat-compose">
-          <textarea id="aiPrompt" class="chat-input" placeholder="Напишите сообщение..." rows="1" onkeydown="aiKeydown(event)" oninput="autoGrowAI(this)"></textarea>
-          <button class="send-btn" id="aiBtn" onclick="askAI()" aria-label="Отправить">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-          </button>
-        </div>
-        <div class="small-note">AI может ошибаться. Важную информацию проверяйте.</div>
-      </div>
-    </div>
-  </section>
+      <button class="wide-card rise" style="--d:.38s" type="button" id="goAI">
+        <span class="wide-ico"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.7 4.9 4.9 1.7-4.9 1.7L12 16.7l-1.7-4.9-4.9-1.7 4.9-1.7z"/><path d="M18.6 15.6l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>
+        <span>
+          <h3>NEV0R AI</h3>
+          <p>Помнит диалог и отвечает по делу — спросите о заявках и услугах</p>
+        </span>
+        <span class="wide-arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+      </button>
 
-  <section id="profile" class="screen">
-    <div class="stagger">
-      <div class="back" onclick="go('home')">← Назад</div>
-      <div class="page-head">
-        <h2>Профиль</h2>
-        <p>Данные аккаунта Telegram.</p>
+      <div class="status-strip rise" style="--d:.44s">
+        <i></i>
+        <div>Система <b>NEV0R</b> работает</div>
+        <span>ответ ~15 мин</span>
       </div>
+    </section>
 
-      <div class="profile-card">
-        <div class="profile-top">
-          <div class="avatar" id="avatar">N</div>
-          <div>
-            <p class="profile-name" id="profileName">Пользователь</p>
-            <p class="profile-sub" id="profileSub">NEV0R</p>
-          </div>
+    <!-- ===== AI ===== -->
+    <section class="screen screen-ai" id="screen-ai">
+      <div class="ai-head rise" style="--d:.02s">
+        <div>
+          <h2>NEV0R AI</h2>
+          <p>Контекстный помощник · помнит диалог</p>
         </div>
-        <div class="kv">
-          <div class="kv-row">
-            <div class="kv-key">ID</div>
-            <div class="kv-val" id="pId">—</div>
-          </div>
-          <div class="kv-row">
-            <div class="kv-key">Имя</div>
-            <div class="kv-val" id="pName">—</div>
-          </div>
-          <div class="kv-row">
-            <div class="kv-key">Username</div>
-            <div class="kv-val" id="pUser">—</div>
-          </div>
-          <div class="kv-row">
-            <div class="kv-key">Язык</div>
-            <div class="kv-val" id="pLang">—</div>
-          </div>
-        </div>
+        <button class="ghost-btn" id="btnReset" type="button" aria-label="Новый диалог">
+          <svg viewBox="0 0 24 24"><path d="M4.5 5.5v4.6h4.6"/><path d="M4.9 10.1a8 8 0 1 1-.6 4.9"/></svg>
+        </button>
       </div>
 
-      <div class="panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
-          <div>
-            <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Полный профиль</div>
-            <div style="font-size:13px;color:var(--muted);line-height:1.5;">Баланс, заявки и статус доступны в боте.</div>
-          </div>
-          <span class="badge">В боте</span>
-        </div>
-        <button class="btn btn-primary" onclick="openBotProfile()" style="margin-bottom:10px;">Открыть профиль в боте</button>
-        <button class="btn btn-ghost" onclick="refreshProfile()">Обновить данные</button>
-        <div id="profileStatus" class="status"></div>
-        <div class="small-note">Если профиль в mini app пустой — откройте mini app через кнопку «Открыть NEV0R» под полем ввода в чате с ботом. Кнопка «Открыть профиль в боте» тоже работает оттуда.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SERVICES -->
-  <section id="services" class="screen">
-    <div class="stagger">
-      <div class="back" onclick="go('home')">← Назад</div>
-      <div class="page-head">
-        <h2>Услуги</h2>
-        <p>Оформление проходит через менеджера — просто и прозрачно.</p>
+      <div class="chips rise" style="--d:.08s" id="chips">
+        <button class="chip" type="button">Как оформить заявку?</button>
+        <button class="chip" type="button">Какие есть услуги?</button>
+        <button class="chip" type="button">Как связаться с поддержкой?</button>
+        <button class="chip" type="button">Где мои документы?</button>
       </div>
 
-      <div class="list">
-        <div class="row" onclick="go('order')">
-          <div class="ico">📝</div>
-          <div class="meta">
-            <h3>Оставить заявку</h3>
-            <p>Опишите задачу — менеджер ответит в чате</p>
-          </div>
-          <div class="chev">›</div>
-        </div>
-        <div class="row" onclick="go('support')">
-          <div class="ico">💬</div>
-          <div class="meta">
-            <h3>Связаться с поддержкой</h3>
-            <p>Вопрос по заказу или сервису</p>
-          </div>
-          <div class="chev">›</div>
-        </div>
-        <div class="row" onclick="openBotProfile()">
-          <div class="ico">👤</div>
-          <div class="meta">
-            <h3>Профиль и баланс</h3>
-            <p>Баланс, статус и история заявок — в боте</p>
-          </div>
-          <div class="chev">›</div>
-        </div>
+      <div class="msgs" id="msgs"></div>
+
+      <div class="composer rise" style="--d:.14s">
+        <textarea id="chatText" rows="1" placeholder="Спросите о NEV0R…"></textarea>
+        <button class="send-btn" id="btnSend" type="button" aria-label="Отправить">
+          <svg viewBox="0 0 24 24"><path d="M12 20V5M5.5 11L12 4.5 18.5 11"/></svg>
+        </button>
+      </div>
+      <div class="ai-note">AI отвечает только по темам NEV0R · не отправляйте пароли и коды</div>
+    </section>
+
+    <!-- ===== ПРОФИЛЬ ===== -->
+    <section class="screen" id="screen-profile">
+      <div class="profile-card rise" style="--d:.02s">
+        <div class="ava" id="ava">N</div>
+        <h2 id="pName">Гость NEV0R</h2>
+        <div class="uname" id="pUser">@preview</div>
+        <button class="id-chip" id="idChip" type="button">
+          ID&nbsp;<span id="pId">—</span>
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+        </button>
       </div>
 
-      <div class="panel" style="margin-top:14px;">
-        <div style="font-size:15px;font-weight:700;margin-bottom:8px;">Как это работает</div>
-        <div style="color:var(--muted);font-size:14px;line-height:1.8;">
-          1. Вы оставляете заявку<br>
-          2. Менеджер уточняет детали и стоимость<br>
-          3. После подтверждения заказ берётся в работу
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- DOCS -->
-  <section id="docs" class="screen">
-    <div class="stagger">
-      <div class="back" onclick="go('home')">← Назад</div>
-      <div class="page-head">
-        <h2>Документы</h2>
-        <p>Политика конфиденциальности и пользовательское соглашение.</p>
+      <div class="stats">
+        <div class="stat rise" style="--d:.10s"><b style="color:var(--green)">Online</b><span>СТАТУС</span></div>
+        <div class="stat rise" style="--d:.16s"><b id="statAi">0</b><span>СООБЩЕНИЙ ИИ</span></div>
+        <div class="stat rise" style="--d:.22s"><b>3</b><span>РАЗДЕЛА</span></div>
       </div>
 
-      <div class="list" style="margin-bottom:12px;">
-        <div class="row" onclick="showDoc('policy')">
-          <div class="ico">📄</div>
-          <div class="meta">
-            <h3>Политика конфиденциальности</h3>
-            <p>Как обрабатываются данные</p>
-          </div>
-          <div class="chev">›</div>
-        </div>
-        <div class="row" onclick="showDoc('terms')">
-          <div class="ico">📃</div>
-          <div class="meta">
-            <h3>Пользовательское соглашение</h3>
-            <p>Правила использования сервиса</p>
-          </div>
-          <div class="chev">›</div>
-        </div>
+      <div class="section-label rise" style="--d:.26s">МЕНЮ</div>
+
+      <div class="menu rise" style="--d:.30s">
+        <button class="menu-item" type="button" data-open="order">
+          <span class="menu-ico"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+          Новая заявка
+          <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+        </button>
+        <button class="menu-item" type="button" data-open="support">
+          <span class="menu-ico"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.2 0-2.4-.25-3.4-.72L3 20l.74-6.1A8.5 8.5 0 1 1 21 11.5z"/></svg></span>
+          Поддержка
+          <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+        </button>
+        <button class="menu-item" type="button" data-open="docs">
+          <span class="menu-ico"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.7 12.5h5.6M9.7 16h5.6"/></svg></span>
+          Документы
+          <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+        </button>
+        <button class="menu-item" type="button" id="menuReset">
+          <span class="menu-ico"><svg viewBox="0 0 24 24"><path d="M4.5 5.5v4.6h4.6"/><path d="M4.9 10.1a8 8 0 1 1-.6 4.9"/></svg></span>
+          Сбросить диалог ИИ
+          <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+        </button>
       </div>
 
-      <div id="docPanel" class="panel" style="display:none">
-        <div id="docContent" class="doc"></div>
-      </div>
-    </div>
-  </section>
+      <div class="profile-ver">NEV0R · v2.0</div>
+    </section>
+
+  </main>
+
+  <!-- НИЖНЯЯ ПАНЕЛЬ -->
+  <nav class="tabbar" id="tabbar">
+    <div class="tab-pill" id="tabPill"></div>
+    <div class="tab-dot-el" id="tabDot"></div>
+    <button class="tab active" type="button" data-tab="home">
+      <svg viewBox="0 0 24 24"><path d="M4 11l8-7.5L20 11"/><path d="M6.2 9.4V20h11.6V9.4"/><path d="M10 20v-5h4v5"/></svg>
+      Главная
+    </button>
+    <button class="tab" type="button" data-tab="ai">
+      <svg viewBox="0 0 24 24"><path d="M12 3.5l1.7 4.9 4.9 1.7-4.9 1.7L12 16.7l-1.7-4.9-4.9-1.7 4.9-1.7z"/><path d="M18.6 15.6l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>
+      AI
+    </button>
+    <button class="tab" type="button" data-tab="profile">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.4c1.4-3.9 4.6-5.4 7.2-5.4s5.8 1.5 7.2 5.4"/></svg>
+      Профиль
+    </button>
+  </nav>
+
 </div>
 
-<nav class="nav">
-  <button class="active" data-nav="home" onclick="go('home')">
-    <span class="n-ico">⌂</span>Главная
-    <span class="nav-indicator"></span>
-  </button>
-  <button data-nav="ai" onclick="go('ai')">
-    <span class="n-ico">✦</span>AI
-    <span class="nav-indicator"></span>
-  </button>
-  <button data-nav="profile" onclick="go('profile')">
-    <span class="n-ico">👤</span>Профиль
-    <span class="nav-indicator"></span>
-  </button>
-</nav>
+<!-- ВЫЕЗЖАЮЩАЯ ПАНЕЛЬ -->
+<div id="backdrop"></div>
+<div id="sheet">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h3 id="sheetTitle">Панель</h3>
+    <button class="x-btn" id="sheetClose" type="button" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+
+<div id="toast"></div>
+
+<div id="success">
+  <svg class="check-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M32 51l13 13 24-27"/></svg>
+  <h3 id="successTitle">Готово</h3>
+  <p id="successText"></p>
+</div>
+
+<noscript><div style="position:fixed;inset:0;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;z-index:99;font-family:sans-serif">NEV0R требует включённого JavaScript</div></noscript>
 
 <script>
-const DOCS = {policy: "<b>\u041f\u043e\u043b\u0438\u0442\u0438\u043a\u0430 \u043a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u043e\u0441\u0442\u0438 NEV0R</b>\n<i>\u0414\u0430\u0442\u0430 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f: 14.12.2026</i>\n\n\u042d\u0442\u0430 \u041f\u043e\u043b\u0438\u0442\u0438\u043a\u0430 \u043e\u0431\u044a\u044f\u0441\u043d\u044f\u0435\u0442, \u043a\u0430\u043a\u0438\u0435 \u0434\u0430\u043d\u043d\u044b\u0435 \u043e\u0431\u0440\u0430\u0431\u0430\u0442\u044b\u0432\u0430\u044e\u0442\u0441\u044f \u043f\u0440\u0438 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u0438 Telegram-\u0431\u043e\u0442\u0430 \u0438 mini app NEV0R, \u0437\u0430\u0447\u0435\u043c \u044d\u0442\u043e \u043d\u0443\u0436\u043d\u043e \u0438 \u043a\u0430\u043a \u0441 \u043d\u0438\u043c\u0438 \u043e\u0431\u0440\u0430\u0449\u0430\u0442\u044c\u0441\u044f.\n\n<b>1. \u041a\u0430\u043a\u0438\u0435 \u0434\u0430\u043d\u043d\u044b\u0435 \u043c\u044b \u043f\u043e\u043b\u0443\u0447\u0430\u0435\u043c</b>\n\u2022 \u0414\u0430\u043d\u043d\u044b\u0435 Telegram: ID \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430, \u0438\u043c\u044f, username, \u044f\u0437\u044b\u043a (\u0435\u0441\u043b\u0438 \u043f\u0435\u0440\u0435\u0434\u0430\u0451\u0442\u0441\u044f Telegram).\n\u2022 \u0421\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0432\u044b \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u0442\u0435: \u0432\u043e\u043f\u0440\u043e\u0441\u044b, \u0437\u0430\u044f\u0432\u043a\u0438, \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u044f \u0432 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0443.\n\u2022 \u041a\u043e\u043d\u0442\u0430\u043a\u0442\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0432\u044b \u0443\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442\u0435 \u0441\u0430\u043c\u0438: \u0442\u0435\u043b\u0435\u0444\u043e\u043d, email, @username \u0438\u043b\u0438 \u0434\u0440\u0443\u0433\u043e\u0439 \u0441\u043f\u043e\u0441\u043e\u0431 \u0441\u0432\u044f\u0437\u0438.\n\u2022 \u0422\u0435\u0445\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u0434\u0430\u043d\u043d\u044b\u0435: \u0434\u0430\u0442\u0430 \u0438 \u0432\u0440\u0435\u043c\u044f \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u044f, \u0441\u043b\u0443\u0436\u0435\u0431\u043d\u044b\u0435 \u0438\u0434\u0435\u043d\u0442\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440\u044b, \u043d\u0435\u043e\u0431\u0445\u043e\u0434\u0438\u043c\u044b\u0435 \u0434\u043b\u044f \u0440\u0430\u0431\u043e\u0442\u044b \u0441\u0435\u0440\u0432\u0438\u0441\u0430.\n\n<b>2. \u0417\u0430\u0447\u0435\u043c \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u044e\u0442\u0441\u044f \u0434\u0430\u043d\u043d\u044b\u0435</b>\n\u2022 \u0427\u0442\u043e\u0431\u044b \u043e\u0431\u0440\u0430\u0431\u043e\u0442\u0430\u0442\u044c \u0437\u0430\u044f\u0432\u043a\u0443 \u0438\u043b\u0438 \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u0432 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0443.\n\u2022 \u0427\u0442\u043e\u0431\u044b \u043e\u0442\u0432\u0435\u0442\u0438\u0442\u044c \u043d\u0430 \u0432\u0430\u0448 \u0437\u0430\u043f\u0440\u043e\u0441 \u0438 \u0441\u0432\u044f\u0437\u0430\u0442\u044c\u0441\u044f \u0441 \u0432\u0430\u043c\u0438.\n\u2022 \u0427\u0442\u043e\u0431\u044b \u0443\u043b\u0443\u0447\u0448\u0430\u0442\u044c \u043a\u0430\u0447\u0435\u0441\u0442\u0432\u043e \u0441\u0435\u0440\u0432\u0438\u0441\u0430 \u0438 \u0438\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430.\n\u2022 \u0427\u0442\u043e\u0431\u044b \u043e\u0431\u0435\u0441\u043f\u0435\u0447\u0438\u0432\u0430\u0442\u044c \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e\u0441\u0442\u044c \u0438 \u043f\u0440\u0435\u0434\u043e\u0442\u0432\u0440\u0430\u0449\u0430\u0442\u044c \u0437\u043b\u043e\u0443\u043f\u043e\u0442\u0440\u0435\u0431\u043b\u0435\u043d\u0438\u044f.\n\n<b>3. AI-\u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a</b>\n\u041f\u0440\u0438 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u0438 AI-\u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a\u0430 \u0442\u0435\u043a\u0441\u0442 \u0432\u0430\u0448\u0435\u0433\u043e \u0437\u0430\u043f\u0440\u043e\u0441\u0430 \u043c\u043e\u0436\u0435\u0442 \u043f\u0435\u0440\u0435\u0434\u0430\u0432\u0430\u0442\u044c\u0441\u044f \u0432 \u0441\u0435\u0440\u0432\u0438\u0441 \u043e\u0431\u0440\u0430\u0431\u043e\u0442\u043a\u0438 \u0437\u0430\u043f\u0440\u043e\u0441\u043e\u0432 (AI-\u043f\u0440\u043e\u0432\u0430\u0439\u0434\u0435\u0440). \u041d\u0435 \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u044f\u0439\u0442\u0435 \u0447\u0435\u0440\u0435\u0437 AI-\u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a \u043f\u0430\u0440\u043e\u043b\u0438, \u043a\u043e\u0434\u044b \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u044f, \u043f\u043b\u0430\u0442\u0451\u0436\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435 \u0438 \u0434\u0440\u0443\u0433\u0443\u044e \u043a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u0443\u044e \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u044e.\n\n<b>4. \u041f\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u0434\u0430\u043d\u043d\u044b\u0445 \u0442\u0440\u0435\u0442\u044c\u0438\u043c \u043b\u0438\u0446\u0430\u043c</b>\n\u041c\u044b \u043d\u0435 \u043f\u0440\u043e\u0434\u0430\u0451\u043c \u043f\u0435\u0440\u0441\u043e\u043d\u0430\u043b\u044c\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435. \u0414\u0430\u043d\u043d\u044b\u0435 \u043c\u043e\u0433\u0443\u0442 \u043e\u0431\u0440\u0430\u0431\u0430\u0442\u044b\u0432\u0430\u0442\u044c\u0441\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u0432 \u043e\u0431\u044a\u0451\u043c\u0435, \u043d\u0435\u043e\u0431\u0445\u043e\u0434\u0438\u043c\u043e\u043c \u0434\u043b\u044f \u0440\u0430\u0431\u043e\u0442\u044b \u0441\u0435\u0440\u0432\u0438\u0441\u0430: Telegram, \u0445\u043e\u0441\u0442\u0438\u043d\u0433/GitHub Pages, AI-\u043f\u0440\u043e\u0432\u0430\u0439\u0434\u0435\u0440 (\u0435\u0441\u043b\u0438 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0435\u0442\u0441\u044f).\n\n<b>5. \u0425\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0438 \u0437\u0430\u0449\u0438\u0442\u0430</b>\n\u041c\u044b \u043f\u0440\u0438\u043d\u0438\u043c\u0430\u0435\u043c \u0440\u0430\u0437\u0443\u043c\u043d\u044b\u0435 \u043c\u0435\u0440\u044b \u0434\u043b\u044f \u0437\u0430\u0449\u0438\u0442\u044b \u0434\u0430\u043d\u043d\u044b\u0445. \u041f\u0440\u0438 \u044d\u0442\u043e\u043c \u043d\u0438 \u043e\u0434\u0438\u043d \u0441\u043f\u043e\u0441\u043e\u0431 \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0438 \u0434\u0430\u043d\u043d\u044b\u0445 \u0447\u0435\u0440\u0435\u0437 \u0438\u043d\u0442\u0435\u0440\u043d\u0435\u0442 \u0438\u043b\u0438 \u043c\u0435\u0441\u0441\u0435\u043d\u0434\u0436\u0435\u0440 \u043d\u0435 \u0433\u0430\u0440\u0430\u043d\u0442\u0438\u0440\u0443\u0435\u0442 \u0430\u0431\u0441\u043e\u043b\u044e\u0442\u043d\u0443\u044e \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e\u0441\u0442\u044c.\n\n<b>6. \u0421\u0440\u043e\u043a \u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f</b>\n\u0414\u0430\u043d\u043d\u044b\u0435 \u0445\u0440\u0430\u043d\u044f\u0442\u0441\u044f \u0441\u0442\u043e\u043b\u044c\u043a\u043e, \u0441\u043a\u043e\u043b\u044c\u043a\u043e \u043d\u0443\u0436\u043d\u043e \u0434\u043b\u044f \u043e\u0431\u0440\u0430\u0431\u043e\u0442\u043a\u0438 \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0439 \u0438 \u0440\u0430\u0431\u043e\u0442\u044b \u0441\u0435\u0440\u0432\u0438\u0441\u0430, \u043b\u0438\u0431\u043e \u0434\u043e \u0437\u0430\u043f\u0440\u043e\u0441\u0430 \u043d\u0430 \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u0435, \u0435\u0441\u043b\u0438 \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u0435 \u043d\u0435 \u043f\u0440\u043e\u0442\u0438\u0432\u043e\u0440\u0435\u0447\u0438\u0442 \u0437\u0430\u043a\u043e\u043d\u043d\u044b\u043c \u043e\u0441\u043d\u043e\u0432\u0430\u043d\u0438\u044f\u043c.\n\n<b>7. \u0412\u0430\u0448\u0438 \u043f\u0440\u0430\u0432\u0430</b>\n\u0412\u044b \u043c\u043e\u0436\u0435\u0442\u0435 \u0437\u0430\u043f\u0440\u043e\u0441\u0438\u0442\u044c \u0443\u0442\u043e\u0447\u043d\u0435\u043d\u0438\u0435, \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0435 \u0438\u043b\u0438 \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u0435 \u0434\u0430\u043d\u043d\u044b\u0445, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0432\u044b \u043f\u0435\u0440\u0435\u0434\u0430\u043b\u0438 \u0447\u0435\u0440\u0435\u0437 \u0441\u0435\u0440\u0432\u0438\u0441, \u043d\u0430\u043f\u0438\u0441\u0430\u0432 \u0432 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0443.\n\n<b>8. \u041a\u043e\u043d\u0442\u0430\u043a\u0442\u044b</b>\n\u041f\u043e \u0432\u043e\u043f\u0440\u043e\u0441\u0430\u043c \u043a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u043e\u0441\u0442\u0438 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439\u0442\u0435 \u0440\u0430\u0437\u0434\u0435\u043b \u00ab\u041f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0430\u00bb.\n\n<b>9. \u0418\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u044f \u043f\u043e\u043b\u0438\u0442\u0438\u043a\u0438</b>\n\u041f\u043e\u043b\u0438\u0442\u0438\u043a\u0430 \u043c\u043e\u0436\u0435\u0442 \u043e\u0431\u043d\u043e\u0432\u043b\u044f\u0442\u044c\u0441\u044f. \u0410\u043a\u0442\u0443\u0430\u043b\u044c\u043d\u0430\u044f \u0432\u0435\u0440\u0441\u0438\u044f \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430 \u0432 \u0440\u0430\u0437\u0434\u0435\u043b\u0435 \u00ab\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b\u00bb.", terms: "<b>\u041f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044c\u0441\u043a\u043e\u0435 \u0441\u043e\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u0435 NEV0R</b>\n<i>\u0414\u0430\u0442\u0430 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f: 14.12.2026</i>\n\n\u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u044f Telegram-\u0431\u043e\u0442 \u0438 mini app NEV0R, \u0432\u044b \u0441\u043e\u0433\u043b\u0430\u0448\u0430\u0435\u0442\u0435\u0441\u044c \u0441 \u0443\u0441\u043b\u043e\u0432\u0438\u044f\u043c\u0438 \u043d\u0438\u0436\u0435. \u0415\u0441\u043b\u0438 \u0432\u044b \u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u043d\u044b \u0441 \u0443\u0441\u043b\u043e\u0432\u0438\u044f\u043c\u0438, \u043f\u0440\u0435\u043a\u0440\u0430\u0442\u0438\u0442\u0435 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u0435 \u0441\u0435\u0440\u0432\u0438\u0441\u0430.\n\n<b>1. \u041e\u0431\u0449\u0438\u0435 \u043f\u043e\u043b\u043e\u0436\u0435\u043d\u0438\u044f</b>\nNEV0R \u043f\u0440\u0435\u0434\u043e\u0441\u0442\u0430\u0432\u043b\u044f\u0435\u0442 \u0446\u0438\u0444\u0440\u043e\u0432\u044b\u0435 \u0443\u0441\u043b\u0443\u0433\u0438, \u043a\u043e\u043d\u0441\u0443\u043b\u044c\u0442\u0430\u0446\u0438\u0438, \u043f\u0440\u0438\u0451\u043c \u0437\u0430\u044f\u0432\u043e\u043a \u0438 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0443. \u0424\u0443\u043d\u043a\u0446\u0438\u0438 \u0441\u0435\u0440\u0432\u0438\u0441\u0430 \u043c\u043e\u0433\u0443\u0442 \u043e\u0431\u043d\u043e\u0432\u043b\u044f\u0442\u044c\u0441\u044f, \u0438\u0437\u043c\u0435\u043d\u044f\u0442\u044c\u0441\u044f \u0438\u043b\u0438 \u0432\u0440\u0435\u043c\u0435\u043d\u043d\u043e \u0431\u044b\u0442\u044c \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b\u043c\u0438.\n\n<b>2. \u0418\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u0435 \u0441\u0435\u0440\u0432\u0438\u0441\u0430</b>\n\u2022 \u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439\u0442\u0435 \u0441\u0435\u0440\u0432\u0438\u0441 \u0437\u0430\u043a\u043e\u043d\u043d\u043e \u0438 \u043d\u0435 \u043d\u0430\u0440\u0443\u0448\u0430\u0439\u0442\u0435 \u043f\u0440\u0430\u0432\u0430 \u0442\u0440\u0435\u0442\u044c\u0438\u0445 \u043b\u0438\u0446.\n\u2022 \u0417\u0430\u043f\u0440\u0435\u0449\u0435\u043d\u044b \u0441\u043f\u0430\u043c, \u043c\u043e\u0448\u0435\u043d\u043d\u0438\u0447\u0435\u0441\u0442\u0432\u043e, \u043f\u043e\u043f\u044b\u0442\u043a\u0438 \u0432\u0437\u043b\u043e\u043c\u0430, \u0437\u043b\u043e\u0443\u043f\u043e\u0442\u0440\u0435\u0431\u043b\u0435\u043d\u0438\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u044f\u043c\u0438 \u0438 \u0440\u0430\u0441\u043f\u0440\u043e\u0441\u0442\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u043d\u0435\u0437\u0430\u043a\u043e\u043d\u043d\u043e\u0433\u043e \u043a\u043e\u043d\u0442\u0435\u043d\u0442\u0430.\n\u2022 \u041f\u0440\u0438 \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0435 \u0437\u0430\u044f\u0432\u043a\u0438 \u0443\u043a\u0430\u0437\u044b\u0432\u0430\u0439\u0442\u0435 \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u044b\u0435 \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435.\n\n<b>3. \u0417\u0430\u044f\u0432\u043a\u0438 \u0438 \u043a\u043e\u043c\u043c\u0443\u043d\u0438\u043a\u0430\u0446\u0438\u044f</b>\n\u041e\u0442\u043f\u0440\u0430\u0432\u043a\u0430 \u0437\u0430\u044f\u0432\u043a\u0438 \u043d\u0435 \u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u0431\u0435\u0437\u0443\u0441\u043b\u043e\u0432\u043d\u044b\u043c \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435\u043c \u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f \u0443\u0441\u043b\u0443\u0433\u0438. \u0423\u0441\u043b\u043e\u0432\u0438\u044f, \u0441\u0440\u043e\u043a\u0438, \u0441\u0442\u043e\u0438\u043c\u043e\u0441\u0442\u044c \u0438 \u043e\u0431\u044a\u0451\u043c \u0440\u0430\u0431\u043e\u0442 \u0443\u0442\u043e\u0447\u043d\u044f\u044e\u0442\u0441\u044f \u0438\u043d\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043b\u044c\u043d\u043e.\n\n<b>4. \u041e\u043f\u043b\u0430\u0442\u0430 \u0438 \u043e\u043a\u0430\u0437\u0430\u043d\u0438\u0435 \u0443\u0441\u043b\u0443\u0433</b>\n\u0415\u0441\u043b\u0438 \u0443\u0441\u043b\u0443\u0433\u0430 \u043f\u0440\u0435\u0434\u043f\u043e\u043b\u0430\u0433\u0430\u0435\u0442 \u043e\u043f\u043b\u0430\u0442\u0443, \u0435\u0451 \u0443\u0441\u043b\u043e\u0432\u0438\u044f \u0441\u043e\u043e\u0431\u0449\u0430\u044e\u0442\u0441\u044f \u0434\u043e \u043e\u043f\u043b\u0430\u0442\u044b \u043e\u0442\u0434\u0435\u043b\u044c\u043d\u043e. \u041e\u043f\u043b\u0430\u0442\u0430 \u043e\u0437\u043d\u0430\u0447\u0430\u0435\u0442 \u0441\u043e\u0433\u043b\u0430\u0441\u0438\u0435 \u0441 \u0441\u043e\u0433\u043b\u0430\u0441\u043e\u0432\u0430\u043d\u043d\u044b\u043c\u0438 \u0443\u0441\u043b\u043e\u0432\u0438\u044f\u043c\u0438 \u043a\u043e\u043d\u043a\u0440\u0435\u0442\u043d\u043e\u0439 \u0443\u0441\u043b\u0443\u0433\u0438/\u0437\u0430\u043a\u0430\u0437\u0430.\n\n<b>5. AI-\u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a</b>\n\u041e\u0442\u0432\u0435\u0442\u044b AI-\u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a\u0430 \u043d\u043e\u0441\u044f\u0442 \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u043e\u043d\u043d\u044b\u0439 \u0445\u0430\u0440\u0430\u043a\u0442\u0435\u0440 \u0438 \u043c\u043e\u0433\u0443\u0442 \u0441\u043e\u0434\u0435\u0440\u0436\u0430\u0442\u044c \u043d\u0435\u0442\u043e\u0447\u043d\u043e\u0441\u0442\u0438. \u041f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044c \u0441\u0430\u043c\u043e\u0441\u0442\u043e\u044f\u0442\u0435\u043b\u044c\u043d\u043e \u043f\u0440\u043e\u0432\u0435\u0440\u044f\u0435\u0442 \u0432\u0430\u0436\u043d\u044b\u0435 \u0440\u0435\u0448\u0435\u043d\u0438\u044f. AI-\u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a \u043d\u0435 \u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u044e\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043a\u043e\u0439, \u0444\u0438\u043d\u0430\u043d\u0441\u043e\u0432\u043e\u0439 \u0438\u043b\u0438 \u0438\u043d\u043e\u0439 \u043f\u0440\u043e\u0444\u0435\u0441\u0441\u0438\u043e\u043d\u0430\u043b\u044c\u043d\u043e\u0439 \u043a\u043e\u043d\u0441\u0443\u043b\u044c\u0442\u0430\u0446\u0438\u0435\u0439.\n\n<b>6. \u041e\u0433\u0440\u0430\u043d\u0438\u0447\u0435\u043d\u0438\u0435 \u043e\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0435\u043d\u043d\u043e\u0441\u0442\u0438</b>\n\u0421\u0435\u0440\u0432\u0438\u0441 \u043f\u0440\u0435\u0434\u043e\u0441\u0442\u0430\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u00ab\u043a\u0430\u043a \u0435\u0441\u0442\u044c\u00bb. \u041c\u044b \u0441\u0442\u0430\u0440\u0430\u0435\u043c\u0441\u044f \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0442\u044c \u0441\u0442\u0430\u0431\u0438\u043b\u044c\u043d\u0443\u044e \u0440\u0430\u0431\u043e\u0442\u0443, \u043d\u043e \u043d\u0435 \u0433\u0430\u0440\u0430\u043d\u0442\u0438\u0440\u0443\u0435\u043c \u043e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0438\u0435 \u043e\u0448\u0438\u0431\u043e\u043a, \u043f\u0435\u0440\u0435\u0431\u043e\u0435\u0432 \u0438\u043b\u0438 \u043c\u0433\u043d\u043e\u0432\u0435\u043d\u043d\u044b\u0439 \u043e\u0442\u0432\u0435\u0442.\n\n<b>7. \u0418\u043d\u0442\u0435\u043b\u043b\u0435\u043a\u0442\u0443\u0430\u043b\u044c\u043d\u0430\u044f \u0441\u043e\u0431\u0441\u0442\u0432\u0435\u043d\u043d\u043e\u0441\u0442\u044c</b>\n\u041c\u0430\u0442\u0435\u0440\u0438\u0430\u043b\u044b, \u043e\u0444\u043e\u0440\u043c\u043b\u0435\u043d\u0438\u0435, \u0442\u0435\u043a\u0441\u0442\u044b, \u0441\u0442\u0440\u0443\u043a\u0442\u0443\u0440\u0430 \u0438 \u0431\u0440\u0435\u043d\u0434 NEV0R \u043f\u0440\u0438\u043d\u0430\u0434\u043b\u0435\u0436\u0430\u0442 \u0432\u043b\u0430\u0434\u0435\u043b\u044c\u0446\u0443 \u0441\u0435\u0440\u0432\u0438\u0441\u0430 \u0438\u043b\u0438 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u044e\u0442\u0441\u044f \u0437\u0430\u043a\u043e\u043d\u043d\u043e.\n\n<b>8. \u041f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0430</b>\n\u041f\u043e \u0432\u043e\u043f\u0440\u043e\u0441\u0430\u043c \u0440\u0430\u0431\u043e\u0442\u044b \u0441\u0435\u0440\u0432\u0438\u0441\u0430 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439\u0442\u0435 \u0440\u0430\u0437\u0434\u0435\u043b \u00ab\u041f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0430\u00bb.\n\n<b>9. \u0418\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u044f \u0443\u0441\u043b\u043e\u0432\u0438\u0439</b>\n\u0423\u0441\u043b\u043e\u0432\u0438\u044f \u043c\u043e\u0433\u0443\u0442 \u043e\u0431\u043d\u043e\u0432\u043b\u044f\u0442\u044c\u0441\u044f. \u0410\u043a\u0442\u0443\u0430\u043b\u044c\u043d\u0430\u044f \u0432\u0435\u0440\u0441\u0438\u044f \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430 \u0432 \u0440\u0430\u0437\u0434\u0435\u043b\u0435 \u00ab\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b\u00bb."};
+(function(){
+'use strict';
 
-const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-try {
-  if (tg) {
+/* ================= TELEGRAM ================= */
+var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+if (tg) {
+  try {
     tg.ready();
     tg.expand();
-    if (tg.setHeaderColor) tg.setHeaderColor('#050505');
-    if (tg.setBackgroundColor) tg.setBackgroundColor('#050505');
+    if (tg.setHeaderColor) tg.setHeaderColor('#000000');
+    if (tg.setBackgroundColor) tg.setBackgroundColor('#000000');
+  } catch (e) {}
+}
+function haptic(kind) {
+  if (!tg || !tg.HapticFeedback) return;
+  try {
+    if (kind === 'success') tg.HapticFeedback.notificationOccurred('success');
+    else if (kind === 'error') tg.HapticFeedback.notificationOccurred('error');
+    else tg.HapticFeedback.impactOccurred('light');
+  } catch (e) {}
+}
+function sendData(payload) {
+  if (tg && tg.sendData && tg.initData) {
+    try { tg.sendData(JSON.stringify(payload)); return true; } catch (e) {}
   }
-} catch (e) {
-  console.log('TG init error', e);
+  return false;
 }
 
-/* ---------- STAR / WEB SKY ---------- */
-const sky = document.getElementById('sky');
-const ctx = sky.getContext('2d');
-let W = 0, H = 0, DPR = 1;
-let particles = [];
-let t = 0;
-let driftPhase = Math.random() * Math.PI * 2;
+/* ================= ЗВЁЗДНОЕ НЕБО-ПАУТИНКА ================= */
+var cv = document.getElementById('sky');
+var ctx = cv.getContext('2d');
+var W = 0, H = 0, stars = [], angle = 0, lastT = 0, running = true;
+var parX = 0, parY = 0, parTX = 0, parTY = 0;
 
-// Camera (smooth, no jumps)
-const cam = { x: 0, y: 0, rot: 0, scale: 1 };
-// Impulse (springy, decays smoothly)
-const imp = { x: 0, y: 0, rot: 0, scale: 0, vx: 0, vy: 0, vrot: 0, vscale: 0, glow: 0 };
+var MODES = {
+  splash:  { scale: 1.14, rot: 0.00030,  speed: 0.8,  link: 132 },
+  home:    { scale: 1.00, rot: 0.00020,  speed: 1.0,  link: 118 },
+  ai:      { scale: 0.80, rot: -0.00010, speed: 0.55, link: 152 },
+  profile: { scale: 1.58, rot: 0.00150,  speed: 1.7,  link: 96  }
+};
+var cam  = { scale: 1.14, rot: 0.00030, speed: 0.8, link: 132 };
+var camT = { scale: 1.14, rot: 0.00030, speed: 0.8, link: 132 };
 
-function resizeSky() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth;
-  H = window.innerHeight;
-  sky.width = Math.floor(W * DPR);
-  sky.height = Math.floor(H * DPR);
-  sky.style.width = W + 'px';
-  sky.style.height = H + 'px';
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-}
-
-function makeParticles() {
-  const margin = 160;
-  const count = Math.max(62, Math.min(130, Math.floor((W * H) / 9500)));
-  particles = [];
-  for (let i = 0; i < count; i++) {
-    particles.push({
-      x: Math.random() * (W + margin * 2) - margin,
-      y: Math.random() * (H + margin * 2) - margin,
-      vx: (Math.random() - 0.5) * 0.34,
-      vy: (Math.random() - 0.5) * 0.34,
-      r: Math.random() * 1.9 + 0.55,
-      a: Math.random() * 0.42 + 0.30,
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.004 + Math.random() * 0.008
+function buildStars() {
+  var R = Math.hypot(W, H) * 0.62;
+  var count = Math.max(55, Math.min(115, Math.floor(W * H / 15000)));
+  stars = [];
+  for (var i = 0; i < count; i++) {
+    stars.push({
+      x: (Math.random() * 2 - 1) * R,
+      y: (Math.random() * 2 - 1) * R,
+      z: 0.35 + Math.random() * 0.85,
+      r: 0.6 + Math.random() * 1.5,
+      vx: (Math.random() - 0.5) * 0.14,
+      vy: (Math.random() - 0.5) * 0.14,
+      ph: Math.random() * Math.PI * 2,
+      ps: 0.4 + Math.random() * 0.9,
+      blue: Math.random() < 0.28
     });
   }
 }
-
-function nudgeSky(direction) {
-  const dir = direction || 1;
-  // Smooth impulse (adds velocity, no phase resets / no jumps)
-  imp.vx += (Math.random() - 0.5) * 1.6;
-  imp.vy += dir * 1.8;
-  imp.vrot += dir * (0.0038 + Math.random() * 0.0022);
-  imp.vscale += -dir * 0.0038; // kick that will oscillate through spring
-  imp.glow = Math.min(imp.glow + 0.85, 1.0);
-}
-
-function drawSky() {
-  t += 1;
-  const time = t * 0.008;
-  const margin = 160;
-
-  // Ambient "living" motion (always on, quiet and smooth)
-  const baseX = (Math.sin(time * 0.35 + driftPhase) * 0.55 + Math.cos(time * 0.21) * 0.25) * 18;
-  const baseY = (Math.cos(time * 0.28 + driftPhase) * 0.50 + Math.sin(time * 0.17) * 0.20) * 18;
-  const baseRot = Math.sin(time * 0.22) * 0.0065 + Math.cos(time * 0.13) * 0.0035;
-  const baseScale = 1 + Math.sin(time * 0.26) * 0.016 + Math.cos(time * 0.16) * 0.009;
-
-  // Springy impulse (smooth zoom in/out + rotation + movement, no jumps)
-  imp.vx += -imp.x * 0.032;
-  imp.vy += -imp.y * 0.032;
-  imp.vrot += -imp.rot * 0.034;
-  imp.vscale += -imp.scale * 0.040;
-
-  imp.vx *= 0.925;
-  imp.vy *= 0.925;
-  imp.vrot *= 0.925;
-  imp.vscale *= 0.915;
-
-  imp.x += imp.vx;
-  imp.y += imp.vy;
-  imp.rot += imp.vrot;
-  imp.scale += imp.vscale;
-  imp.glow *= 0.955;
-
-  // Smooth camera follow
-  const targetX = baseX + imp.x;
-  const targetY = baseY + imp.y;
-  const targetRot = baseRot + imp.rot;
-  const targetScale = baseScale + imp.scale;
-
-  cam.x += (targetX - cam.x) * 0.045;
-  cam.y += (targetY - cam.y) * 0.045;
-  cam.rot += (targetRot - cam.rot) * 0.045;
-  cam.scale += (targetScale - cam.scale) * 0.055;
-
-  // Base clear
+function resizeSky() {
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  buildStars();
+}
+function skyLoop(t) {
+  requestAnimationFrame(skyLoop);
+  if (!running) { lastT = t; return; }
+  var dt = Math.min(34, t - lastT || 16.7); lastT = t;
+  var f = dt / 16.7, i, j, s;
+
+  cam.scale += (camT.scale - cam.scale) * 0.045;
+  cam.rot   += (camT.rot   - cam.rot)   * 0.045;
+  cam.speed += (camT.speed - cam.speed) * 0.045;
+  cam.link  += (camT.link  - cam.link)  * 0.045;
+  parX += (parTX - parX) * 0.04;
+  parY += (parTY - parY) * 0.04;
+  angle += cam.rot * dt;
+
+  var cx = W / 2 + parX, cy = H / 2 + parY;
+  var cos = Math.cos(angle), sin = Math.sin(angle);
+  var R = Math.hypot(W, H) * 0.62;
+  var pos = new Array(stars.length);
+
   ctx.clearRect(0, 0, W, H);
 
-  // Soft ambient glow (static layer)
-  const gx = W * (0.72 + Math.sin(time * 0.10) * 0.04);
-  const gy = H * (0.22 + Math.cos(time * 0.08) * 0.03);
-  const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(W, H) * 0.58);
-  g.addColorStop(0, 'rgba(255,255,255,0.055)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
-
-  const g2x = W * (0.25 + Math.cos(time * 0.07) * 0.03);
-  const g2y = H * (0.78 + Math.sin(time * 0.075) * 0.03);
-  const g2 = ctx.createRadialGradient(g2x, g2y, 0, g2x, g2y, Math.max(W, H) * 0.38);
-  g2.addColorStop(0, 'rgba(255,255,255,0.025)');
-  g2.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g2;
-  ctx.fillRect(0, 0, W, H);
-
-  // Apply camera transform (pan/rotate/zoom)
-  ctx.save();
-  ctx.translate(W / 2 + cam.x, H / 2 + cam.y);
-  ctx.rotate(cam.rot);
-  ctx.scale(cam.scale, cam.scale);
-  ctx.translate(-W / 2, -H / 2);
-
-  // Update particles (own life, independent)
-  for (let i = 0; i < particles.length; i++) {
-    const p = particles[i];
-    p.x += p.vx + Math.sin(time * p.speed * 60 + p.phase) * 0.12;
-    p.y += p.vy + Math.cos(time * p.speed * 55 + p.phase * 1.3) * 0.12;
-
-    if (p.x < -margin) p.x = W + margin;
-    if (p.x > W + margin) p.x = -margin;
-    if (p.y < -margin) p.y = H + margin;
-    if (p.y > H + margin) p.y = -margin;
+  for (i = 0; i < stars.length; i++) {
+    s = stars[i];
+    s.x += s.vx * cam.speed * f;
+    s.y += s.vy * cam.speed * f;
+    if (s.x >  R) s.x = -R; if (s.x < -R) s.x =  R;
+    if (s.y >  R) s.y = -R; if (s.y < -R) s.y =  R;
+    var sx = cx + (s.x * cos - s.y * sin) * cam.scale;
+    var sy = cy + (s.x * sin + s.y * cos) * cam.scale;
+    pos[i] = [sx, sy];
+    var tw = 0.62 + 0.38 * Math.sin(t * 0.001 * s.ps + s.ph);
+    var a = (0.25 + 0.75 * s.z) * tw;
+    ctx.beginPath();
+    ctx.arc(sx, sy, s.r * s.z * (0.7 + cam.scale * 0.35), 0, 6.2832);
+    ctx.fillStyle = s.blue ? 'rgba(175,205,255,' + a.toFixed(3) + ')' : 'rgba(255,255,255,' + a.toFixed(3) + ')';
+    ctx.fill();
   }
 
-  // Web lines
-  const maxDist = Math.min(185, Math.max(125, W * 0.26));
-  const boost = imp.glow;
-  for (let i = 0; i < particles.length; i++) {
-    for (let j = i + 1; j < particles.length; j++) {
-      const a = particles[i];
-      const b = particles[j];
-      const dx = a.x - b.x;
-      const dy = a.y - b.y;
-      const d = Math.sqrt(dx * dx + dy * dy);
-      if (d < maxDist) {
-        const alpha = (1 - d / maxDist) * (0.30 + boost * 0.16);
+  var link = cam.link;
+  ctx.lineWidth = 1;
+  for (i = 0; i < stars.length; i++) {
+    for (j = i + 1; j < stars.length; j++) {
+      var dx = pos[i][0] - pos[j][0], dy = pos[i][1] - pos[j][1];
+      var d2 = dx * dx + dy * dy;
+      if (d2 < link * link) {
+        var la = (1 - Math.sqrt(d2) / link) * 0.17;
+        ctx.strokeStyle = 'rgba(165,195,255,' + la.toFixed(3) + ')';
         ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(4)})`;
-        ctx.lineWidth = 0.95 + boost * 0.30;
+        ctx.moveTo(pos[i][0], pos[i][1]);
+        ctx.lineTo(pos[j][0], pos[j][1]);
         ctx.stroke();
       }
     }
   }
-
-  // Nodes / stars
-  for (let i = 0; i < particles.length; i++) {
-    const p = particles[i];
-    const twinkle = 0.78 + Math.sin(time * 1.4 + p.phase) * 0.22;
-    const alpha = Math.min(1, p.a * twinkle);
-
-    if (p.r > 1.2) {
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * (3.8 + boost * 1.8), 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255,255,255,${(alpha * (0.10 + boost * 0.05)).toFixed(4)})`;
-      ctx.fill();
-    }
-
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(4)})`;
-    ctx.fill();
-  }
-
-  ctx.restore();
-  requestAnimationFrame(drawSky);
 }
+window.addEventListener('resize', function(){ resizeSky(); movePill(); });
+document.addEventListener('visibilitychange', function(){ running = !document.hidden; });
+window.addEventListener('pointermove', function(e){
+  parTX = (e.clientX / Math.max(1, W) - 0.5) * 18;
+  parTY = (e.clientY / Math.max(1, H) - 0.5) * 18;
+}, { passive: true });
 
-/* ---------- NAV / SCREENS ---------- */
-const screenOrder = ['home', 'support', 'order', 'ai', 'profile', 'services', 'docs'];
-let currentScreen = 'home';
-let isTransitioning = false;
+/* ================= ВКЛАДКИ: 3 раздела + плавающая точка ================= */
+var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+var pill = document.getElementById('tabPill');
+var dot  = document.getElementById('tabDot');
+var curTab = 'home';
 
-function go(id) {
-  if (id === currentScreen || isTransitioning) return;
-  const from = document.getElementById(currentScreen);
-  const to = document.getElementById(id);
-  if (!to) return;
-
-  const fromIdx = screenOrder.indexOf(currentScreen);
-  const toIdx = screenOrder.indexOf(id);
-  const dir = (toIdx >= fromIdx) ? 1 : -1;
-  nudgeSky(dir);
-
-  isTransitioning = true;
-  if (from) {
-    from.classList.remove('enter-forward', 'enter-back');
-    from.classList.add('leaving', dir >= 0 ? 'leave-forward' : 'leave-back');
-  }
-
-  setTimeout(() => {
-    if (from) {
-      from.classList.remove('active', 'leaving', 'leave-forward', 'leave-back', 'entering', 'enter-forward', 'enter-back');
-    }
-    to.classList.add('active', 'entering', dir >= 0 ? 'enter-forward' : 'enter-back');
-    currentScreen = id;
-    updateNav(id);
-    window.scrollTo({top: 0, behavior: 'smooth'});
-    if (id === 'profile') { initProfile(); }
-    isTransitioning = false;
-  }, 220);
+function movePill() {
+  var active = document.querySelector('.tab.active');
+  if (!active) return;
+  pill.style.left = active.offsetLeft + 'px';
+  pill.style.width = active.offsetWidth + 'px';
+  dot.style.left = (active.offsetLeft + active.offsetWidth / 2) + 'px';
 }
-
-function updateNav(id) {
-  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-  const nav = document.querySelector('.nav button[data-nav="' + id + '"]');
-  if (nav) nav.classList.add('active');
+function setCamMode(name) {
+  var m = MODES[name] || MODES.home;
+  camT.scale = m.scale; camT.rot = m.rot; camT.speed = m.speed; camT.link = m.link;
 }
-
-/* ---------- TELEGRAM / PROFILE ---------- */
-function parseInitDataString(str) {
-  try {
-    const params = new URLSearchParams(String(str || ''));
-    const userStr = params.get('user');
-    if (userStr) return JSON.parse(userStr);
-  } catch (e) {}
-  return null;
-}
-
-function safeUser() {
-  const tgApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : tg;
-  try {
-    const u = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
-    if (u && (u.id || u.first_name || u.username)) return u;
-  } catch (e) {}
-  try {
-    const raw = (tgApp && tgApp.initData) ? String(tgApp.initData) : '';
-    if (raw) {
-      const u = parseInitDataString(raw);
-      if (u && (u.id || u.first_name || u.username)) return u;
-    }
-  } catch (e) {}
-  try {
-    const hash = String(location.hash || '');
-    const m = hash.match(/tgWebAppData=([^&]+)/);
-    if (m) {
-      const decoded = decodeURIComponent(m[1]);
-      const u = parseInitDataString(decoded);
-      if (u && u.id) return u;
-    }
-  } catch (e) {}
-  try {
-    const q = String(location.search || '');
-    const m = q.match(/tgWebAppData=([^&]+)/);
-    if (m) {
-      const decoded = decodeURIComponent(m[1]);
-      const u = parseInitDataString(decoded);
-      if (u && u.id) return u;
-    }
-  } catch (e) {}
-  return {};
-}
-
-function initProfile() {
-  try { if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
-
-  const u = safeUser();
-  const first = String(u.first_name || '').trim();
-  const last = String(u.last_name || '').trim();
-  const fullName = [first, last].filter(Boolean).join(' ').trim();
-  const username = String(u.username || '').trim();
-  const id = u.id ? String(u.id) : '';
-  const lang = String(u.language_code || '').trim();
-
-  const hasData = !!(id || fullName || username);
-  const nameText = fullName || (username ? '@' + username : (hasData ? 'Пользователь' : 'Пользователь'));
-  const initial = (first || username || 'N').charAt(0).toUpperCase();
-
-  const avatar = document.getElementById('avatar');
-  const profileName = document.getElementById('profileName');
-  const profileSub = document.getElementById('profileSub');
-  const pId = document.getElementById('pId');
-  const pName = document.getElementById('pName');
-  const pUser = document.getElementById('pUser');
-  const pLang = document.getElementById('pLang');
-
-  if (avatar) avatar.textContent = initial;
-  if (profileName) profileName.textContent = nameText;
-  if (profileSub) profileSub.textContent = username ? '@' + username : (hasData ? 'Telegram аккаунт' : 'NEV0R');
-  if (pId) pId.textContent = id || '—';
-  if (pName) pName.textContent = fullName || '—';
-  if (pUser) pUser.textContent = username ? '@' + username : '—';
-  if (pLang) pLang.textContent = lang ? lang.toUpperCase() : '—';
-
-  const st = document.getElementById('profileStatus');
-  if (st && !hasData) {
-    // don't overwrite a success/error message from openBotProfile; only show hint when empty
-    if (!st.dataset.sticky) {
-      st.className = 'status show info';
-      const hasInitData = !!(tg && tg.initData && String(tg.initData).length > 10);
-      const hasUnsafe = !!(tg && tg.initDataUnsafe && tg.initDataUnsafe.user);
-      const unsafeKeys = (tg && tg.initDataUnsafe) ? Object.keys(tg.initDataUnsafe).join(',') : '-';
-      const diag = 'tg=' + (tg ? '1' : '0') + ' initData=' + (hasInitData ? ('yes/' + String(tg.initData).length) : 'no') + ' unsafeUser=' + (hasUnsafe ? '1' : '0') + ' keys=' + (unsafeKeys || '-') + ' platform=' + ((tg && tg.platform) || '-');
-      st.textContent = tg
-        ? (hasInitData
-            ? 'Данные Telegram получены, но профиль не распознан. Нажмите «Обновить». (' + diag + ')'
-            : 'Telegram не передал данные профиля. Откройте mini app через нижнюю кнопку «🚀 Открыть NEV0R» под полем ввода в боте. (' + diag + ')')
-        : 'Откройте mini app внутри Telegram, чтобы увидеть профиль.';
-    }
-  } else if (st && hasData && !st.dataset.sticky) {
-    st.className = 'status';
-    st.textContent = '';
-  }
-}
-
-/* ---------- HELPERS ---------- */
-function setStatus(id, text, type) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.className = 'status show ' + (type || 'info');
-  el.textContent = text;
-}
-
-function clearStatus(id) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.className = 'status';
-  el.textContent = '';
-}
-
-function canSendData() {
-  return !!(tg && typeof tg.sendData === 'function');
-}
-
-const RELAY_TOPIC = 'nev0r-relay-7f3a9c2e1b8d4k6m';
-
-async function sendViaRelay(payload) {
-  const initData = (tg && tg.initData) ? String(tg.initData) : '';
-  if (!initData) {
-    return { ok: false, reason: 'Telegram не передал данные авторизации. Откройте mini app через нижнюю кнопку «🚀 Открыть NEV0R» под полем ввода в боте.' };
-  }
-  const body = JSON.stringify(Object.assign({ v: 1, ts: Date.now(), initData: initData }, payload));
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
-    const resp = await fetch('https://ntfy.sh/' + encodeURIComponent(RELAY_TOPIC), {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: body,
-      signal: controller.signal
-    });
-    clearTimeout(timeout);
-    if (!resp.ok) {
-      const t = await resp.text().catch(() => '');
-      console.log('Relay bad status', resp.status, t);
-      throw new Error('HTTP ' + resp.status);
-    }
-    return { ok: true };
-  } catch (e) {
-    console.log('Relay error', e);
-    return { ok: false, reason: 'Не удалось отправить. Проверьте интернет и попробуйте ещё раз.' };
-  }
-}
-
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch (e) {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      return ok;
-    } catch (e2) {
-      return false;
-    }
-  }
-}
-
-/* ---------- ACTIONS ---------- */
-async function sendSupport() {
-  const text = (document.getElementById('supportText').value || '').trim();
-  clearStatus('supportStatus');
-  if (!text) {
-    setStatus('supportStatus', 'Напишите текст обращения.', 'err');
-    return;
-  }
-  const btn = document.getElementById('supportBtn');
-  btn.disabled = true;
-  btn.style.opacity = '.7';
-  setStatus('supportStatus', 'Отправляем...', 'info');
-
-  const res = await sendViaRelay({type: 'support', text: text});
-  if (res.ok) {
-    setStatus('supportStatus', 'Отправлено ✅ Если бот не ответит в чате в течение 10–15 секунд, проверьте что бот обновлён и запущен.', 'ok');
-    document.getElementById('supportText').value = '';
-    btn.disabled = false;
-    btn.style.opacity = '1';
-  } else {
-    setStatus('supportStatus', res.reason, 'err');
-    const st = document.getElementById('supportStatus');
-    if (st) {
-      const copyBtn = document.createElement('button');
-      copyBtn.className = 'btn btn-ghost';
-      copyBtn.style.marginTop = '10px';
-      copyBtn.textContent = 'Скопировать текст обращения';
-      copyBtn.onclick = async () => {
-        const ok = await copyText(text);
-        copyBtn.textContent = ok ? 'Скопировано ✓' : 'Не удалось скопировать';
-      };
-      st.appendChild(copyBtn);
-    }
-    btn.disabled = false;
-    btn.style.opacity = '1';
-  }
-}
-
-async function sendOrder() {
-  const name = (document.getElementById('orderName').value || '').trim();
-  const contact = (document.getElementById('orderContact').value || '').trim();
-  const desc = (document.getElementById('orderDesc').value || '').trim();
-  clearStatus('orderStatus');
-
-  if (!name || !contact || !desc) {
-    setStatus('orderStatus', 'Заполните все поля.', 'err');
-    return;
-  }
-  if (contact.length < 3) {
-    setStatus('orderStatus', 'Укажите корректный контакт.', 'err');
-    return;
-  }
-
-  const btn = document.getElementById('orderBtn');
-  btn.disabled = true;
-  btn.style.opacity = '.7';
-  setStatus('orderStatus', 'Отправляем...', 'info');
-
-  const res = await sendViaRelay({type: 'order', name: name, contact: contact, desc: desc});
-  if (res.ok) {
-    setStatus('orderStatus', 'Заявка отправлена ✅ Если подтверждение не придёт в чат в течение 10–15 секунд, проверьте что бот обновлён и запущен.', 'ok');
-    document.getElementById('orderName').value = '';
-    document.getElementById('orderContact').value = '';
-    document.getElementById('orderDesc').value = '';
-    btn.disabled = false;
-    btn.style.opacity = '1';
-  } else {
-    setStatus('orderStatus', res.reason, 'err');
-    const st = document.getElementById('orderStatus');
-    if (st) {
-      const copyBtn = document.createElement('button');
-      copyBtn.className = 'btn btn-ghost';
-      copyBtn.style.marginTop = '10px';
-      copyBtn.textContent = 'Скопировать заявку';
-      copyBtn.onclick = async () => {
-        const text = `Заявка NEV0R\nИмя: ${name}\nКонтакт: ${contact}\nЗадача: ${desc}`;
-        const ok = await copyText(text);
-        copyBtn.textContent = ok ? 'Скопировано ✓' : 'Не удалось скопировать';
-      };
-      st.appendChild(copyBtn);
-    }
-    btn.disabled = false;
-    btn.style.opacity = '1';
-  }
-}
-
-async function openBotProfile() {
-  const st = document.getElementById('profileStatus');
-  if (st) { delete st.dataset.sticky; }
-  clearStatus('profileStatus');
-  setStatus('profileStatus', 'Отправляем запрос в бот...', 'info');
-  if (st) st.dataset.sticky = '1';
-
-  const res = await sendViaRelay({type: 'profile'});
-  if (res.ok) {
-    setStatus('profileStatus', 'Запрос отправлен ✅ Профиль придёт в чат с ботом. Если не пришёл — обновите и перезапустите бота.', 'ok');
-    if (st) st.dataset.sticky = '1';
-    return;
-  }
-
-  // Fallback: try sendData (will close mini app, but may still deliver)
-  if (canSendData()) {
-    try {
-      tg.sendData(JSON.stringify({type: 'profile'}));
-      setStatus('profileStatus', 'Запрос отправлен в бот. Откройте чат с ботом.', 'ok');
-      if (st) st.dataset.sticky = '1';
-      return;
-    } catch (e) {
-      console.log('sendData fallback failed', e);
-    }
-  }
-
-  setStatus('profileStatus', 'Не удалось отправить запрос. ' + (res.reason || ''), 'err');
-  if (st) st.dataset.sticky = '1';
-}
-
-function refreshProfile() {
-  const st = document.getElementById('profileStatus');
-  if (st) { delete st.dataset.sticky; st.className='status'; st.textContent=''; }
-  try { if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
-  initProfile();
-  setTimeout(initProfile, 150);
-  setTimeout(initProfile, 500);
-  setTimeout(initProfile, 1200);
-  setTimeout(() => {
-    const u = safeUser();
-    const hasData = !!(u && (u.id || u.first_name || u.username));
-    const st2 = document.getElementById('profileStatus');
-    if (st2) delete st2.dataset.sticky;
-    if (hasData) {
-      setStatus('profileStatus', 'Данные профиля обновлены.', 'ok');
-    } else {
-      const hasInitData = !!(tg && tg.initData && String(tg.initData).length > 10);
-      const hasUnsafe = !!(tg && tg.initDataUnsafe && tg.initDataUnsafe.user);
-      const unsafeKeys = (tg && tg.initDataUnsafe) ? Object.keys(tg.initDataUnsafe).join(',') : '-';
-      const diag = 'tg=' + (tg ? '1' : '0') + ' initData=' + (hasInitData ? ('yes/' + String(tg.initData).length) : 'no') + ' unsafeUser=' + (hasUnsafe ? '1' : '0') + ' keys=' + (unsafeKeys || '-') + ' platform=' + ((tg && tg.platform) || '-');
-      setStatus('profileStatus', tg
-        ? 'Telegram не передал данные профиля. Откройте mini app через нижнюю кнопку «🚀 Открыть NEV0R» под полем ввода в боте. (' + diag + ')'
-        : 'Откройте mini app внутри Telegram.', 'info');
-    }
-  }, 1300);
-}
-
-const aiMessages = [];
-const AI_SYSTEM_PROMPT = "Ты — AI-помощник сервиса NEV0R. Отвечай по-русски, кратко, понятно и по делу. Помогай с вопросами о сервисе, заявках, услугах, сайте/mini app и общими вопросами. Если данных недостаточно — уточни, что нужно. Не выдумывай факты о заказах или оплате.";
-
-function appendChatMessage(role, text) {
-  const log = document.getElementById('chatLog');
-  if (!log) return;
-  const wrap = document.createElement('div');
-  wrap.className = 'chat-msg ' + (role === 'user' ? 'user' : 'bot');
-  const bubble = document.createElement('div');
-  bubble.className = 'chat-bubble';
-  bubble.textContent = text;
-  wrap.appendChild(bubble);
-  log.appendChild(wrap);
-  log.scrollTop = log.scrollHeight;
-}
-
-function showTyping() {
-  removeTyping();
-  const log = document.getElementById('chatLog');
-  if (!log) return;
-  const wrap = document.createElement('div');
-  wrap.className = 'chat-msg bot';
-  wrap.id = 'typingRow';
-  const bubble = document.createElement('div');
-  bubble.className = 'chat-bubble typing';
-  bubble.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
-  wrap.appendChild(bubble);
-  log.appendChild(wrap);
-  log.scrollTop = log.scrollHeight;
-}
-
-function removeTyping() {
-  const row = document.getElementById('typingRow');
-  if (row) row.remove();
-}
-
-function autoGrowAI(el) {
-  if (!el) return;
-  el.style.height = '46px';
-  const h = Math.min(el.scrollHeight, 140);
-  el.style.height = h + 'px';
-}
-
-function aiKeydown(e) {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-    if (!isMobile) {
-      e.preventDefault();
-      askAI();
-    }
-  }
-}
-
-function clearAIChat() {
-  aiMessages.length = 0;
-  const log = document.getElementById('chatLog');
-  if (log) {
-    log.innerHTML = '<div class="chat-msg bot"><div class="chat-bubble">Здравствуйте. Я AI-помощник NEV0R. Чем могу помочь?</div></div>';
-  }
-  clearStatus('aiStatus');
-  const prompt = document.getElementById('aiPrompt');
-  if (prompt) { prompt.value = ''; autoGrowAI(prompt); }
-}
-
-function buildAIPrompt(history) {
-  const lines = history.slice(-12).map(m => {
-    const role = m.role === 'user' ? 'Пользователь' : 'Ассистент';
-    return role + ': ' + String(m.content || '').replace(/\s+/g, ' ').trim();
+function setTab(name) {
+  curTab = name;
+  tabs.forEach(function(t){ t.classList.toggle('active', t.dataset.tab === name); });
+  ['home', 'ai', 'profile'].forEach(function(n){
+    document.getElementById('screen-' + n).classList.toggle('active', n === name);
   });
-  const prompt = AI_SYSTEM_PROMPT + ' История диалога: ' + lines.join(' || ') + ' || Ассистент:';
-  return prompt.slice(-5000);
+  movePill();
+  setCamMode(name);
+  haptic('light');
+  if (name === 'ai') { scrollMsgs(false); }
+  if (name === 'profile') { updateProfileStats(); }
 }
-
-function extractAIText(raw) {
-  let text = String(raw || '').trim();
-  if (!text) return '';
-  if (text.startsWith('{') || text.startsWith('[')) {
-    try {
-      const j = JSON.parse(text);
-      const maybe = j?.choices?.[0]?.message?.content
-        || j?.choices?.[0]?.text
-        || j?.reply
-        || j?.text
-        || j?.message
-        || j?.content
-        || '';
-      if (maybe) text = String(maybe).trim();
-    } catch (e) {
-      // not JSON, keep as is
-    }
-  }
-  // handle plain-text rate limit / error responses
-  if (/free limit reached|retry after|get unlimited replies|pollinations api key/i.test(text)) {
-    throw new Error('RATE_LIMIT');
-  }
-  text = text.replace(/^(Ассистент|Assistant)\s*:\s*/i, '').trim();
-  return text;
-}
-
-async function fetchAIReply(history) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 35000);
-  try {
-    // Primary: simple GET (most reliable)
-    const prompt = buildAIPrompt(history);
-    const url = 'https://text.pollinations.ai/' + encodeURIComponent(prompt);
-    const resp = await fetch(url, { method: 'GET', signal: controller.signal });
-    clearTimeout(timeout);
-    if (resp.ok) {
-      const raw = await resp.text();
-      const text = extractAIText(raw);
-      if (text) return text;
-    } else {
-      // If GET fails, try POST without model
-      const errText = await resp.text().catch(() => '');
-      if (/free limit reached|retry after/i.test(errText)) throw new Error('RATE_LIMIT');
-      throw new Error('GET_HTTP_' + resp.status);
-    }
-  } catch (e) {
-    clearTimeout(timeout);
-    if (e && e.message === 'RATE_LIMIT') throw e;
-    // Fallback: POST without model
-    const controller2 = new AbortController();
-    const timeout2 = setTimeout(() => controller2.abort(), 35000);
-    try {
-      const messagesForApi = [{ role: 'system', content: AI_SYSTEM_PROMPT }].concat(history.slice(-12));
-      const resp2 = await fetch('https://text.pollinations.ai/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: messagesForApi }),
-        signal: controller2.signal
-      });
-      clearTimeout(timeout2);
-      const raw2 = await resp2.text().catch(() => '');
-      if (!resp2.ok) {
-        if (/free limit reached|retry after/i.test(raw2)) throw new Error('RATE_LIMIT');
-        throw new Error('POST_HTTP_' + resp2.status);
-      }
-      const text2 = extractAIText(raw2);
-      if (text2) return text2;
-      throw new Error('EMPTY');
-    } catch (e2) {
-      clearTimeout(timeout2);
-      throw e2;
-    }
-  }
-}
-
-async function askAI() {
-  const promptEl = document.getElementById('aiPrompt');
-  const prompt = (promptEl ? promptEl.value : '').trim();
-  const btn = document.getElementById('aiBtn');
-  clearStatus('aiStatus');
-
-  if (!prompt) {
-    setStatus('aiStatus', 'Введите сообщение.', 'err');
-    return;
-  }
-  if (btn && btn.disabled) return;
-
-  aiMessages.push({ role: 'user', content: prompt });
-  appendChatMessage('user', prompt);
-  if (promptEl) {
-    promptEl.value = '';
-    autoGrowAI(promptEl);
-  }
-
-  if (btn) btn.disabled = true;
-  showTyping();
-
-  try {
-    const history = aiMessages.slice(-12);
-    const text = await fetchAIReply(history);
-    removeTyping();
-    aiMessages.push({ role: 'assistant', content: text });
-    appendChatMessage('assistant', text);
-    clearStatus('aiStatus');
-  } catch (e) {
-    console.log('AI error', e);
-    removeTyping();
-    const msg = (e && e.message === 'RATE_LIMIT')
-      ? 'Слишком много запросов. Подождите немного и попробуйте снова.'
-      : 'Не удалось получить ответ. Попробуйте ещё раз.';
-    setStatus('aiStatus', msg, 'err');
-    appendChatMessage('assistant', msg);
-    aiMessages.push({ role: 'assistant', content: msg });
-  } finally {
-    removeTyping();
-    if (btn) btn.disabled = false;
-    const log = document.getElementById('chatLog');
-    if (log) log.scrollTop = log.scrollHeight;
-  }
-}
-
-/* ---------- DOCS ---------- */
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
-function renderDoc(text) {
-  const safe = escapeHtml(text);
-  return safe
-    .replace(/&lt;b&gt;/g, '<b>')
-    .replace(/&lt;\/b&gt;/g, '</b>')
-    .replace(/&lt;i&gt;/g, '<i>')
-    .replace(/&lt;\/i&gt;/g, '</i>')
-    .replace(/\n/g, '<br>');
-}
-
-function showDoc(name) {
-  const panel = document.getElementById('docPanel');
-  const content = document.getElementById('docContent');
-  const text = DOCS[name] || 'Документ не найден.';
-  content.innerHTML = renderDoc(text);
-  panel.style.display = 'block';
-  panel.style.animation = 'none';
-  // restart animation
-  panel.offsetHeight;
-  panel.style.animation = 'fadeUp .35s cubic-bezier(.16,1,.3,1) both';
-  setTimeout(() => panel.scrollIntoView({behavior: 'smooth', block: 'start'}), 60);
-}
-
-/* ---------- INIT ---------- */
-resizeSky();
-makeParticles();
-drawSky();
-let resizeTimer = null;
-window.addEventListener('resize', () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    const oldW = W;
-    const oldH = H;
-    resizeSky();
-    // Don't recreate particles on small resizes (keyboard open/close causes jumps)
-    if (Math.abs(oldW - W) > 160 || Math.abs(oldH - H) > 220) {
-      makeParticles();
-    }
-  }, 80);
+tabs.forEach(function(t){
+  t.addEventListener('click', function(){ setTab(t.dataset.tab); });
+});
+document.getElementById('goAI').addEventListener('click', function(){ setTab('ai'); });
+document.getElementById('heroPill').addEventListener('click', function(){
+  haptic('light');
+  showToast('NEV0R · персональная система управления');
 });
 
-function updateOpenModeWarning() {
-  const el = document.getElementById('openModeWarning');
-  if (!el) return;
-  const hasInitData = !!(tg && tg.initData && String(tg.initData).length > 10);
-  const hasSendData = !!(tg && typeof tg.sendData === 'function');
-  // Show hint unless opened in a proper Telegram Mini App context
-  el.style.display = (hasInitData && hasSendData) ? 'none' : 'block';
+/* ================= ТОСТ / УСПЕХ ================= */
+var toastEl = document.getElementById('toast'), toastTimer = null;
+function showToast(text) {
+  toastEl.textContent = text;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2300);
+}
+var successEl = document.getElementById('success');
+function showSuccess(title, text) {
+  document.getElementById('successTitle').textContent = title;
+  document.getElementById('successText').textContent = text;
+  successEl.classList.remove('show');
+  void successEl.offsetWidth;
+  successEl.classList.add('show');
+  haptic('success');
+  setTimeout(function(){ successEl.classList.remove('show'); }, 2100);
 }
 
-initProfile();
-updateOpenModeWarning();
-setTimeout(() => { initProfile(); updateOpenModeWarning(); }, 300);
-setTimeout(() => { initProfile(); updateOpenModeWarning(); }, 1000);
-setTimeout(() => { initProfile(); updateOpenModeWarning(); }, 2000);
-setTimeout(() => { initProfile(); updateOpenModeWarning(); }, 3500);
-try {
-  if (tg && typeof tg.onEvent === 'function') {
-    tg.onEvent('viewportChanged', () => { initProfile(); updateOpenModeWarning(); });
-  }
-} catch (e) {}
+/* ================= ВЫЕЗЖАЮЩАЯ ПАНЕЛЬ ================= */
+var backdrop = document.getElementById('backdrop');
+var sheet = document.getElementById('sheet');
+var sheetTitle = document.getElementById('sheetTitle');
+var sheetBody = document.getElementById('sheetBody');
+var sheetOpen = false;
 
-// first paint animation is already set on home
+var DOC_POLICY = '<h4>Политика конфиденциальности NEV0R</h4>'
+  + '<p><i>Дата обновления: 15.12.2026</i></p>'
+  + '<h4>1. Какие данные обрабатываются</h4><p>Данные Telegram: ID, имя, username и язык. Данные заявки и поддержки, которые вы сами отправляете: имя, контакт и текст. Тексты вопросов AI обрабатываются для формирования ответа и не сохраняются.</p>'
+  + '<h4>2. Зачем используются данные</h4><p>Чтобы предоставить профиль, AI, заявки, услуги и поддержку; уведомить администратора; поддерживать безопасность сервиса.</p>'
+  + '<h4>3. Уведомления администратору</h4><p>Тексты заявок и обращений передаются администратору только для обработки соответствующего запроса.</p>'
+  + '<h4>4. AI-помощник</h4><p>Текст вопроса и контекст диалога передаются внешнему AI-провайдеру. Не отправляйте пароли, коды подтверждения и платёжные данные. Ответы AI могут быть неточными.</p>'
+  + '<h4>5. Хранение</h4><p>Данные заявок хранятся в базе на сервере, где запущен бот. Данные не продаются третьим лицам.</p>'
+  + '<h4>6. Удаление данных</h4><p>Запрос на доступ, исправление или удаление данных можно направить через раздел «Поддержка».</p>';
+
+var DOC_TERMS = '<h4>Пользовательское соглашение NEV0R</h4>'
+  + '<p><i>Дата обновления: 15.12.2026</i></p>'
+  + '<h4>1. Использование сервиса</h4><p>Используя NEV0R, вы соглашаетесь с этими условиями. Используйте бота и Mini App законно и не пытайтесь обходить ограничения доступа.</p>'
+  + '<h4>2. Заявки и поддержка</h4><p>Отправка заявки не означает автоматического подтверждения услуги или её стоимости. Условия, сроки и цена согласуются с менеджером.</p>'
+  + '<h4>3. AI-помощник</h4><p>Вопросы обрабатываются внешним AI-провайдером. Не передавайте пароли, коды и конфиденциальные сведения. Ответы носят информационный характер. AI отвечает только на вопросы о сервисе NEV0R.</p>'
+  + '<h4>4. Оплата</h4><p>В текущей версии Mini App нет автоматической оплаты. Заявка не является подтверждением платежа.</p>'
+  + '<h4>5. Доступность</h4><p>Сервис предоставляется «как есть»; возможны ошибки и перебои в работе.</p>'
+  + '<h4>6. Изменения</h4><p>Условия могут обновляться; актуальная версия публикуется в этом разделе.</p>';
+
+var SHEETS = {
+  order: {
+    title: 'Новая заявка',
+    html:
+      '<p class="f-label">Ваше имя *</p><input class="f-input" id="fName" type="text" placeholder="Как к вам обращаться" maxlength="80">'
+      + '<p class="f-label">Контакт для связи *</p><input class="f-input" id="fContact" type="text" placeholder="@username или телефон" maxlength="120">'
+      + '<p class="f-label">Тип услуги</p><select class="f-select" id="fService">'
+      + '<option>Консультация</option><option>Разработка</option><option>Дизайн</option><option>Техническая поддержка</option><option>Другое</option></select>'
+      + '<p class="f-label">Опишите задачу *</p><textarea class="f-area" id="fDesc" placeholder="Что нужно сделать, сроки, детали…" maxlength="1500"></textarea>'
+      + '<button class="btn-primary" id="fSubmit" type="button">Отправить заявку</button>'
+  },
+  support: {
+    title: 'Поддержка',
+    html:
+      '<p class="f-label">Тема обращения</p><input class="f-input" id="sTopic" type="text" placeholder="Коротко о вопросе" maxlength="120">'
+      + '<p class="f-label">Сообщение *</p><textarea class="f-area" id="sText" placeholder="Опишите ситуацию как можно подробнее…" maxlength="2000"></textarea>'
+      + '<button class="btn-primary" id="sSubmit" type="button">Отправить в поддержку</button>'
+  },
+  services: {
+    title: 'Услуги NEV0R',
+    html:
+      '<div class="svc-row"><div><b>Консультация</b><p>Разбор задачи, оценка сроков и стоимости до старта работы.</p></div><span class="svc-price">бесплатно</span></div>'
+      + '<div class="svc-row"><div><b>Разработка</b><p>Боты, Mini App, автоматизация и персональные цифровые инструменты.</p></div><span class="svc-price">по запросу</span></div>'
+      + '<div class="svc-row"><div><b>Дизайн интерфейсов</b><p>Минималистичный premium-дизайн в фирменном стиле NEV0R.</p></div><span class="svc-price">по запросу</span></div>'
+      + '<div class="svc-row"><div><b>Сопровождение</b><p>Поддержка, обновления и развитие уже запущенных проектов.</p></div><span class="svc-price">по запросу</span></div>'
+      + '<button class="btn-primary" id="svcOrder" type="button" style="margin-top:16px">Оформить заявку</button>'
+  },
+  docs: {
+    title: 'Документы',
+    html:
+      '<div class="doc-switch"><button class="doc-chip sel" id="docPolicyBtn" type="button">Политика</button><button class="doc-chip" id="docTermsBtn" type="button">Соглашение</button></div>'
+      + '<div class="doc-text" id="docText">' + DOC_POLICY + '</div>'
+  }
+};
+
+function openSheet(name) {
+  var cfg = SHEETS[name];
+  if (!cfg) return;
+  sheetTitle.textContent = cfg.title;
+  sheetBody.innerHTML = cfg.html;
+  sheetBody.scrollTop = 0;
+  backdrop.classList.add('open');
+  sheet.classList.add('open');
+  sheetOpen = true;
+  haptic('light');
+  if (tg && tg.BackButton) { try { tg.BackButton.show(); } catch (e) {} }
+  bindSheet(name);
+}
+function closeSheet() {
+  backdrop.classList.remove('open');
+  sheet.classList.remove('open');
+  sheetOpen = false;
+  if (tg && tg.BackButton) { try { tg.BackButton.hide(); } catch (e) {} }
+}
+document.getElementById('sheetClose').addEventListener('click', closeSheet);
+backdrop.addEventListener('click', closeSheet);
+if (tg && tg.BackButton) { try { tg.BackButton.onClick(function(){ if (sheetOpen) closeSheet(); }); } catch (e) {} }
+
+function bindSheet(name) {
+  if (name === 'order') {
+    document.getElementById('fSubmit').addEventListener('click', function(){
+      var n = document.getElementById('fName').value.trim();
+      var c = document.getElementById('fContact').value.trim();
+      var s = document.getElementById('fService').value;
+      var d = document.getElementById('fDesc').value.trim();
+      if (!n || !c || !d) { haptic('error'); showToast('Заполните имя, контакт и описание задачи'); return; }
+      closeSheet();
+      showSuccess('Заявка отправлена', 'Менеджер NEV0R свяжется с вами в ближайшее время.');
+      setTimeout(function(){ sendData({ type: 'order', name: n.slice(0, 100), contact: c.slice(0, 200), service: s, text: d.slice(0, 1500) }); }, 500);
+    });
+  }
+  if (name === 'support') {
+    document.getElementById('sSubmit').addEventListener('click', function(){
+      var topic = document.getElementById('sTopic').value.trim();
+      var text = document.getElementById('sText').value.trim();
+      if (!text) { haptic('error'); showToast('Напишите текст обращения'); return; }
+      closeSheet();
+      showSuccess('Сообщение отправлено', 'Поддержка NEV0R ответит вам в ближайшее время.');
+      setTimeout(function(){ sendData({ type: 'support', topic: topic.slice(0, 120), text: text.slice(0, 2000) }); }, 500);
+    });
+  }
+  if (name === 'services') {
+    document.getElementById('svcOrder').addEventListener('click', function(){ openSheet('order'); });
+  }
+  if (name === 'docs') {
+    var dt = document.getElementById('docText');
+    var bp = document.getElementById('docPolicyBtn');
+    var bt = document.getElementById('docTermsBtn');
+    bp.addEventListener('click', function(){ bp.classList.add('sel'); bt.classList.remove('sel'); dt.innerHTML = DOC_POLICY; haptic('light'); });
+    bt.addEventListener('click', function(){ bt.classList.add('sel'); bp.classList.remove('sel'); dt.innerHTML = DOC_TERMS; haptic('light'); });
+  }
+}
+document.querySelectorAll('[data-open]').forEach(function(el){
+  el.addEventListener('click', function(){ openSheet(el.dataset.open); });
+});
+
+/* ================= AI: контекстный, только по делу NEV0R ================= */
+var AI_POLICY = [
+  'Ты — NEV0R AI, официальный ассистент персональной системы NEV0R внутри Telegram Mini App.',
+  'Отвечай ТОЛЬКО на темы NEV0R: как оформить заявку, услуги (консультация, разработка, дизайн, сопровождение), поддержка, профиль, документы (политика и соглашение), разделы приложения (Главная, AI, Профиль).',
+  'Если вопрос не связан с NEV0R (погода, новости, рецепты, программирование не по проекту, общие знания и т.п.) — вежливо откажи одной фразой и предложи помощь по NEV0R. Пример отказа: «Я помогаю только по вопросам NEV0R. Могу подсказать по заявкам, услугам или поддержке».',
+  'Факты: заявка оформляется в разделе «Заявка» на главной или в профиле; поддержка — в разделе «Поддержка»; документы — в разделе «Документы»; точные цены и сроки согласовываются с менеджером после заявки; автоматической оплаты в приложении нет.',
+  'Стиль: кратко, дружелюбно, по-русски, обращайся на «вы». Не придумывайте цены и сроки, которых нет в фактах.'
+].join('\n');
+var AI_POLICY_SHORT = 'Ты — ассистент NEV0R. Отвечай только по теме NEV0R (заявки, услуги, поддержка, профиль, документы). На посторонние темы вежливо откажи одной фразой. Кратко, на «вы», по-русски.';
+
+var CHAT_KEY = 'nev0r_ai_chat_v2';
+var msgsEl = document.getElementById('msgs');
+var chatText = document.getElementById('chatText');
+var btnSend = document.getElementById('btnSend');
+var chat = [];
+var aiBusy = false;
+
+try {
+  var saved = localStorage.getItem(CHAT_KEY);
+  if (saved) chat = JSON.parse(saved) || [];
+} catch (e) { chat = []; }
+
+function saveChat() {
+  try { localStorage.setItem(CHAT_KEY, JSON.stringify(chat.slice(-20))); } catch (e) {}
+}
+function scrollMsgs(smooth) {
+  requestAnimationFrame(function(){
+    msgsEl.scrollTo({ top: msgsEl.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+  });
+}
+function addMsgEl(role, text) {
+  var d = document.createElement('div');
+  d.className = 'msg ' + (role === 'user' ? 'user' : (role === 'err' ? 'err' : 'ai'));
+  d.textContent = text;
+  msgsEl.appendChild(d);
+  scrollMsgs(true);
+  return d;
+}
+function renderChat() {
+  msgsEl.innerHTML = '';
+  chat.forEach(function(m){ addMsgEl(m.role, m.text); });
+  scrollMsgs(false);
+}
+var typingEl = null;
+function showTyping() {
+  typingEl = document.createElement('div');
+  typingEl.className = 'msg ai';
+  typingEl.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+  msgsEl.appendChild(typingEl);
+  scrollMsgs(true);
+}
+function hideTyping() {
+  if (typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl);
+  typingEl = null;
+}
+
+async function askAI(userText) {
+  var messages = [{ role: 'system', content: AI_POLICY }]
+    .concat(chat.slice(-10).map(function(m){ return { role: m.role === 'user' ? 'user' : 'assistant', content: m.text }; }))
+    .concat([{ role: 'user', content: userText }]);
+
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var to = ctrl ? setTimeout(function(){ ctrl.abort(); }, 30000) : null;
+  try {
+    var resp = await fetch('https://text.pollinations.ai/openai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'openai', messages: messages }),
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if (to) clearTimeout(to);
+    if (!resp.ok) throw new Error('post ' + resp.status);
+    var data = await resp.json();
+    var answer = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    if (answer && String(answer).trim()) return String(answer).trim();
+    throw new Error('empty');
+  } catch (e) {
+    if (to) clearTimeout(to);
+    var ctx = chat.slice(-6).map(function(m){ return (m.role === 'user' ? 'Пользователь: ' : 'NEV0R AI: ') + m.text; }).join('\n');
+    var full = AI_POLICY_SHORT + (ctx ? '\nКонтекст диалога:\n' + ctx : '') + '\nПользователь: ' + userText;
+    var resp2 = await fetch('https://text.pollinations.ai/' + encodeURIComponent(full.slice(0, 2200)));
+    if (!resp2.ok) throw new Error('get ' + resp2.status);
+    var txt = await resp2.text();
+    if (!txt || !txt.trim()) throw new Error('empty get');
+    return txt.trim();
+  }
+}
+
+async function sendChat(prefill) {
+  if (aiBusy) return;
+  var text = (typeof prefill === 'string' ? prefill : chatText.value).trim();
+  if (!text) return;
+  chatText.value = '';
+  autoGrow();
+  chat.push({ role: 'user', text: text });
+  saveChat();
+  addMsgEl('user', text);
+  aiBusy = true;
+  btnSend.disabled = true;
+  showTyping();
+  try {
+    var answer = await askAI(text);
+    hideTyping();
+    chat.push({ role: 'assistant', text: answer });
+    saveChat();
+    addMsgEl('assistant', answer);
+    haptic('success');
+  } catch (e) {
+    hideTyping();
+    addMsgEl('err', 'Не удалось связаться с AI. Проверьте интернет и попробуйте ещё раз — или напишите в раздел «Поддержка».');
+    haptic('error');
+  }
+  aiBusy = false;
+  btnSend.disabled = false;
+  updateProfileStats();
+}
+btnSend.addEventListener('click', function(){ sendChat(); });
+chatText.addEventListener('keydown', function(e){
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
+function autoGrow() {
+  chatText.style.height = 'auto';
+  chatText.style.height = Math.min(chatText.scrollHeight, 110) + 'px';
+}
+chatText.addEventListener('input', autoGrow);
+
+document.querySelectorAll('#chips .chip').forEach(function(ch){
+  ch.addEventListener('click', function(){ haptic('light'); sendChat(ch.textContent.trim()); });
+});
+
+function resetAI() {
+  chat = [];
+  saveChat();
+  chat.push({ role: 'assistant', text: 'Диалог очищен. Я NEV0R AI — помогу с заявками, услугами, поддержкой и документами. Что подсказать?' });
+  saveChat();
+  renderChat();
+  updateProfileStats();
+  showToast('Диалог ИИ очищен');
+  haptic('light');
+}
+document.getElementById('btnReset').addEventListener('click', resetAI);
+document.getElementById('menuReset').addEventListener('click', function(){ setTab('ai'); resetAI(); });
+
+if (!chat.length) {
+  chat.push({ role: 'assistant', text: 'Привет! Я NEV0R AI. Помню наш диалог и помогаю только по делу: заявки, услуги, поддержка, профиль и документы. Спросите, например: «Как оформить заявку?»' });
+  saveChat();
+}
+renderChat();
+
+/* ================= ПРОФИЛЬ ================= */
+var tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+function fillProfile() {
+  var nameEl = document.getElementById('pName');
+  var userEl = document.getElementById('pUser');
+  var idEl = document.getElementById('pId');
+  var avaEl = document.getElementById('ava');
+  if (tgUser) {
+    var full = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Пользователь NEV0R';
+    nameEl.textContent = full;
+    userEl.textContent = tgUser.username ? '@' + tgUser.username : 'Telegram-пользователь';
+    idEl.textContent = tgUser.id;
+    if (tgUser.photo_url) {
+      avaEl.innerHTML = '';
+      var img = document.createElement('img');
+      img.src = tgUser.photo_url;
+      img.alt = '';
+      avaEl.appendChild(img);
+    } else {
+      avaEl.textContent = (full[0] || 'N').toUpperCase();
+    }
+  }
+}
+function updateProfileStats() {
+  var n = chat.filter(function(m){ return m.role === 'user'; }).length;
+  document.getElementById('statAi').textContent = n;
+}
+document.getElementById('idChip').addEventListener('click', function(){
+  var id = document.getElementById('pId').textContent;
+  haptic('light');
+  if (id && id !== '—' && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(id).then(function(){ showToast('ID скопирован: ' + id); }, function(){ showToast('Ваш ID: ' + id); });
+  } else {
+    showToast(id && id !== '—' ? 'Ваш ID: ' + id : 'Откройте приложение из Telegram, чтобы увидеть ID');
+  }
+});
+fillProfile();
+updateProfileStats();
+
+/* ================= ЗАСТАВКА: ввод текста терминала ================= */
+var splash = document.getElementById('splash');
+var termBox = document.getElementById('termBox');
+var termCursor = document.getElementById('termCursor');
+var splashFill = document.getElementById('splashFill');
+var splashDone = false;
+var termTimers = [];
+var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var TERM_LINES = [
+  'nev0r.os · v2.0',
+  'инициализация модулей ... ok',
+  'синхронизация интерфейса ... ok',
+  'терминал готов к работе'
+];
+function later(fn, ms) { termTimers.push(setTimeout(fn, ms)); }
+function finishSplash() {
+  if (splashDone) return;
+  splashDone = true;
+  termTimers.forEach(function(id){ clearTimeout(id); });
+  splash.classList.add('done');
+  document.body.classList.add('ready');
+  setCamMode(curTab);
+  setTimeout(function(){
+    splash.style.display = 'none';
+    movePill();
+  }, 760);
+}
+function startSplash() {
+  if (reduced) {
+    TERM_LINES.forEach(function(l, idx){
+      var d = document.createElement('div');
+      d.className = 'tline' + (idx === TERM_LINES.length - 1 ? ' final' : '');
+      d.textContent = '> ' + l;
+      termBox.appendChild(d);
+    });
+    splashFill.style.width = '100%';
+    later(finishSplash, 600);
+    return;
+  }
+  var total = TERM_LINES.join('').length;
+  var typed = 0, li = 0, ci = 0, cur = null;
+  function step() {
+    if (splashDone) return;
+    if (li >= TERM_LINES.length) { later(finishSplash, 600); return; }
+    if (ci === 0) {
+      cur = document.createElement('div');
+      cur.className = 'tline';
+      termBox.appendChild(cur);
+    }
+    var line = TERM_LINES[li];
+    ci++; typed++;
+    cur.textContent = '> ' + line.slice(0, ci);
+    cur.appendChild(termCursor);
+    splashFill.style.width = Math.round(typed / total * 100) + '%';
+    if (ci >= line.length) {
+      if (li === TERM_LINES.length - 1) cur.classList.add('final');
+      li++; ci = 0;
+      later(step, 170);
+    } else {
+      later(step, 15);
+    }
+  }
+  later(step, 300);
+}
+splash.addEventListener('click', finishSplash);
+
+/* ================= СТАРТ ================= */
+resizeSky();
+requestAnimationFrame(skyLoop);
+requestAnimationFrame(function(){ movePill(); });
+window.addEventListener('load', function(){ movePill(); });
+startSplash();
+
+})();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a4367acc8d72c3',t:'MTc5NzMyNDc1Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a4367acc8d72c3',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
