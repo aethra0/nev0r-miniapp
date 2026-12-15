@@ -1093,10 +1093,13 @@ function initProfile() {
     if (!st.dataset.sticky) {
       st.className = 'status show info';
       const hasInitData = !!(tg && tg.initData && String(tg.initData).length > 10);
+      const hasUnsafe = !!(tg && tg.initDataUnsafe && tg.initDataUnsafe.user);
+      const unsafeKeys = (tg && tg.initDataUnsafe) ? Object.keys(tg.initDataUnsafe).join(',') : '-';
+      const diag = 'tg=' + (tg ? '1' : '0') + ' initData=' + (hasInitData ? ('yes/' + String(tg.initData).length) : 'no') + ' unsafeUser=' + (hasUnsafe ? '1' : '0') + ' keys=' + (unsafeKeys || '-') + ' platform=' + ((tg && tg.platform) || '-');
       st.textContent = tg
         ? (hasInitData
-            ? 'Данные Telegram получены, но профиль не распознан. Нажмите «Обновить».'
-            : 'Telegram не передал данные профиля. Откройте mini app через кнопку «Открыть NEV0R» под полем ввода в чате с ботом (не по прямой ссылке).')
+            ? 'Данные Telegram получены, но профиль не распознан. Нажмите «Обновить». (' + diag + ')'
+            : 'Telegram не передал данные профиля. Откройте mini app через нижнюю кнопку «🚀 Открыть NEV0R» под полем ввода в боте. (' + diag + ')')
         : 'Откройте mini app внутри Telegram, чтобы увидеть профиль.';
     }
   } else if (st && hasData && !st.dataset.sticky) {
@@ -1124,16 +1127,33 @@ function canSendData() {
   return !!(tg && typeof tg.sendData === 'function');
 }
 
-function sendToBot(payload) {
-  if (!canSendData()) {
-    return { ok: false, reason: 'Эта кнопка работает только если mini app открыт через кнопку «Открыть NEV0R» под полем ввода в чате с ботом (reply-кнопка). Откройте бота → нажмите «Открыть NEV0R» → затем нажмите нижнюю кнопку.' };
+const RELAY_TOPIC = 'nev0r-relay-7f3a9c2e1b8d4k6m';
+
+async function sendViaRelay(payload) {
+  const initData = (tg && tg.initData) ? String(tg.initData) : '';
+  if (!initData) {
+    return { ok: false, reason: 'Telegram не передал данные авторизации. Откройте mini app через нижнюю кнопку «🚀 Открыть NEV0R» под полем ввода в боте.' };
   }
+  const body = JSON.stringify(Object.assign({ v: 1, ts: Date.now(), initData: initData }, payload));
   try {
-    tg.sendData(JSON.stringify(payload));
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    const resp = await fetch('https://ntfy.sh/' + encodeURIComponent(RELAY_TOPIC), {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: body,
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+    if (!resp.ok) {
+      const t = await resp.text().catch(() => '');
+      console.log('Relay bad status', resp.status, t);
+      throw new Error('HTTP ' + resp.status);
+    }
     return { ok: true };
   } catch (e) {
-    console.log('sendData error', e);
-    return { ok: false, reason: 'Telegram не принял данные. Попробуйте открыть mini app через кнопку под полем ввода в чате с ботом.' };
+    console.log('Relay error', e);
+    return { ok: false, reason: 'Не удалось отправить. Проверьте интернет и попробуйте ещё раз.' };
   }
 }
 
@@ -1171,13 +1191,14 @@ async function sendSupport() {
   const btn = document.getElementById('supportBtn');
   btn.disabled = true;
   btn.style.opacity = '.7';
+  setStatus('supportStatus', 'Отправляем...', 'info');
 
-  const res = sendToBot({type: 'support', text: text});
+  const res = await sendViaRelay({type: 'support', text: text});
   if (res.ok) {
-    setStatus('supportStatus', 'Отправлено. Ответ придёт в чат с ботом.', 'ok');
+    setStatus('supportStatus', 'Отправлено ✅ Если бот не ответит в чате в течение 10–15 секунд, проверьте что бот обновлён и запущен.', 'ok');
     document.getElementById('supportText').value = '';
-    // sendData обычно закрывает mini app сам
-    setTimeout(() => { try { tg.close(); } catch(e) {} }, 250);
+    btn.disabled = false;
+    btn.style.opacity = '1';
   } else {
     setStatus('supportStatus', res.reason, 'err');
     const st = document.getElementById('supportStatus');
@@ -1215,14 +1236,16 @@ async function sendOrder() {
   const btn = document.getElementById('orderBtn');
   btn.disabled = true;
   btn.style.opacity = '.7';
+  setStatus('orderStatus', 'Отправляем...', 'info');
 
-  const res = sendToBot({type: 'order', name: name, contact: contact, desc: desc});
+  const res = await sendViaRelay({type: 'order', name: name, contact: contact, desc: desc});
   if (res.ok) {
-    setStatus('orderStatus', 'Заявка отправлена. Менеджер свяжется с вами.', 'ok');
+    setStatus('orderStatus', 'Заявка отправлена ✅ Если подтверждение не придёт в чат в течение 10–15 секунд, проверьте что бот обновлён и запущен.', 'ok');
     document.getElementById('orderName').value = '';
     document.getElementById('orderContact').value = '';
     document.getElementById('orderDesc').value = '';
-    setTimeout(() => { try { tg.close(); } catch(e) {} }, 250);
+    btn.disabled = false;
+    btn.style.opacity = '1';
   } else {
     setStatus('orderStatus', res.reason, 'err');
     const st = document.getElementById('orderStatus');
@@ -1243,20 +1266,34 @@ async function sendOrder() {
   }
 }
 
-function openBotProfile() {
+async function openBotProfile() {
   const st = document.getElementById('profileStatus');
-  if (st) { st.dataset.sticky = '1'; }
+  if (st) { delete st.dataset.sticky; }
   clearStatus('profileStatus');
-  if (st) { st.dataset.sticky = '1'; }
-  const res = sendToBot({type: 'profile'});
+  setStatus('profileStatus', 'Отправляем запрос в бот...', 'info');
+  if (st) st.dataset.sticky = '1';
+
+  const res = await sendViaRelay({type: 'profile'});
   if (res.ok) {
-    setStatus('profileStatus', 'Открываю профиль в боте...', 'ok');
+    setStatus('profileStatus', 'Запрос отправлен ✅ Профиль придёт в чат с ботом. Если не пришёл — обновите и перезапустите бота.', 'ok');
     if (st) st.dataset.sticky = '1';
-    try { tg.close(); } catch(e) {}
-  } else {
-    setStatus('profileStatus', 'Не удалось открыть автоматически. ' + (res.reason || 'Откройте бота и нажмите «Профиль».'), 'err');
-    if (st) st.dataset.sticky = '1';
+    return;
   }
+
+  // Fallback: try sendData (will close mini app, but may still deliver)
+  if (canSendData()) {
+    try {
+      tg.sendData(JSON.stringify({type: 'profile'}));
+      setStatus('profileStatus', 'Запрос отправлен в бот. Откройте чат с ботом.', 'ok');
+      if (st) st.dataset.sticky = '1';
+      return;
+    } catch (e) {
+      console.log('sendData fallback failed', e);
+    }
+  }
+
+  setStatus('profileStatus', 'Не удалось отправить запрос. ' + (res.reason || ''), 'err');
+  if (st) st.dataset.sticky = '1';
 }
 
 function refreshProfile() {
@@ -1275,8 +1312,12 @@ function refreshProfile() {
     if (hasData) {
       setStatus('profileStatus', 'Данные профиля обновлены.', 'ok');
     } else {
+      const hasInitData = !!(tg && tg.initData && String(tg.initData).length > 10);
+      const hasUnsafe = !!(tg && tg.initDataUnsafe && tg.initDataUnsafe.user);
+      const unsafeKeys = (tg && tg.initDataUnsafe) ? Object.keys(tg.initDataUnsafe).join(',') : '-';
+      const diag = 'tg=' + (tg ? '1' : '0') + ' initData=' + (hasInitData ? ('yes/' + String(tg.initData).length) : 'no') + ' unsafeUser=' + (hasUnsafe ? '1' : '0') + ' keys=' + (unsafeKeys || '-') + ' platform=' + ((tg && tg.platform) || '-');
       setStatus('profileStatus', tg
-        ? 'Telegram не передал данные профиля в этот запуск. Откройте mini app через кнопку «Открыть NEV0R» под полем ввода в чате с ботом.'
+        ? 'Telegram не передал данные профиля. Откройте mini app через нижнюю кнопку «🚀 Открыть NEV0R» под полем ввода в боте. (' + diag + ')'
         : 'Откройте mini app внутри Telegram.', 'info');
     }
   }, 1300);
@@ -1327,8 +1368,6 @@ function autoGrowAI(el) {
 
 function aiKeydown(e) {
   if (e.key === 'Enter' && !e.shiftKey) {
-    // On mobile soft keyboards Enter may be desired as newline; detect roughly.
-    // Use Enter to send on desktop-like environments.
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
     if (!isMobile) {
       e.preventDefault();
@@ -1348,6 +1387,90 @@ function clearAIChat() {
   if (prompt) { prompt.value = ''; autoGrowAI(prompt); }
 }
 
+function buildAIPrompt(history) {
+  const lines = history.slice(-12).map(m => {
+    const role = m.role === 'user' ? 'Пользователь' : 'Ассистент';
+    return role + ': ' + String(m.content || '').replace(/\s+/g, ' ').trim();
+  });
+  const prompt = AI_SYSTEM_PROMPT + ' История диалога: ' + lines.join(' || ') + ' || Ассистент:';
+  return prompt.slice(-5000);
+}
+
+function extractAIText(raw) {
+  let text = String(raw || '').trim();
+  if (!text) return '';
+  if (text.startsWith('{') || text.startsWith('[')) {
+    try {
+      const j = JSON.parse(text);
+      const maybe = j?.choices?.[0]?.message?.content
+        || j?.choices?.[0]?.text
+        || j?.reply
+        || j?.text
+        || j?.message
+        || j?.content
+        || '';
+      if (maybe) text = String(maybe).trim();
+    } catch (e) {
+      // not JSON, keep as is
+    }
+  }
+  // handle plain-text rate limit / error responses
+  if (/free limit reached|retry after|get unlimited replies|pollinations api key/i.test(text)) {
+    throw new Error('RATE_LIMIT');
+  }
+  text = text.replace(/^(Ассистент|Assistant)\s*:\s*/i, '').trim();
+  return text;
+}
+
+async function fetchAIReply(history) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 35000);
+  try {
+    // Primary: simple GET (most reliable)
+    const prompt = buildAIPrompt(history);
+    const url = 'https://text.pollinations.ai/' + encodeURIComponent(prompt);
+    const resp = await fetch(url, { method: 'GET', signal: controller.signal });
+    clearTimeout(timeout);
+    if (resp.ok) {
+      const raw = await resp.text();
+      const text = extractAIText(raw);
+      if (text) return text;
+    } else {
+      // If GET fails, try POST without model
+      const errText = await resp.text().catch(() => '');
+      if (/free limit reached|retry after/i.test(errText)) throw new Error('RATE_LIMIT');
+      throw new Error('GET_HTTP_' + resp.status);
+    }
+  } catch (e) {
+    clearTimeout(timeout);
+    if (e && e.message === 'RATE_LIMIT') throw e;
+    // Fallback: POST without model
+    const controller2 = new AbortController();
+    const timeout2 = setTimeout(() => controller2.abort(), 35000);
+    try {
+      const messagesForApi = [{ role: 'system', content: AI_SYSTEM_PROMPT }].concat(history.slice(-12));
+      const resp2 = await fetch('https://text.pollinations.ai/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: messagesForApi }),
+        signal: controller2.signal
+      });
+      clearTimeout(timeout2);
+      const raw2 = await resp2.text().catch(() => '');
+      if (!resp2.ok) {
+        if (/free limit reached|retry after/i.test(raw2)) throw new Error('RATE_LIMIT');
+        throw new Error('POST_HTTP_' + resp2.status);
+      }
+      const text2 = extractAIText(raw2);
+      if (text2) return text2;
+      throw new Error('EMPTY');
+    } catch (e2) {
+      clearTimeout(timeout2);
+      throw e2;
+    }
+  }
+}
+
 async function askAI() {
   const promptEl = document.getElementById('aiPrompt');
   const prompt = (promptEl ? promptEl.value : '').trim();
@@ -1360,68 +1483,19 @@ async function askAI() {
   }
   if (btn && btn.disabled) return;
 
-  // Add user message
   aiMessages.push({ role: 'user', content: prompt });
   appendChatMessage('user', prompt);
   if (promptEl) {
     promptEl.value = '';
     autoGrowAI(promptEl);
-    promptEl.focus();
   }
 
   if (btn) btn.disabled = true;
   showTyping();
-  setStatus('aiStatus', 'AI печатает...', 'info');
-
-  const history = aiMessages.slice(-16);
-  const messagesForApi = [{ role: 'system', content: AI_SYSTEM_PROMPT }].concat(history);
 
   try {
-    let text = '';
-    // Try POST chat format first
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 35000);
-      const resp = await fetch('https://text.pollinations.ai/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: messagesForApi, model: 'openai' }),
-        signal: controller.signal
-      });
-      clearTimeout(timeout);
-      if (resp.ok) {
-        text = (await resp.text() || '').trim();
-        // Sometimes API may return JSON; handle it
-        if (text.startsWith('{')) {
-          try {
-            const j = JSON.parse(text);
-            const maybe = j?.choices?.[0]?.message?.content || j?.reply || j?.text || j?.message || '';
-            if (maybe) text = String(maybe).trim();
-          } catch (e) {}
-        }
-      } else {
-        throw new Error('POST HTTP ' + resp.status);
-      }
-    } catch (postErr) {
-      console.log('AI POST failed, fallback to GET', postErr);
-      // Fallback: GET with compact context
-      const context = history.slice(-10).map(m => (m.role === 'user' ? 'Пользователь: ' : 'Ассистент: ') + m.content).join('\n');
-      const fullPrompt = (AI_SYSTEM_PROMPT + "\n\nИстория диалога:\n" + context + "\nАссистент:").slice(-6000);
-      const controller2 = new AbortController();
-      const timeout2 = setTimeout(() => controller2.abort(), 35000);
-      const resp2 = await fetch('https://text.pollinations.ai/' + encodeURIComponent(fullPrompt), {
-        method: 'GET',
-        signal: controller2.signal
-      });
-      clearTimeout(timeout2);
-      if (!resp2.ok) throw new Error('GET HTTP ' + resp2.status);
-      text = (await resp2.text() || '').trim();
-    }
-
-    if (!text) throw new Error('Empty response');
-    // Clean common prefixes
-    text = text.replace(/^(Ассистент|Assistant)\s*:\s*/i, '').trim();
-
+    const history = aiMessages.slice(-12);
+    const text = await fetchAIReply(history);
     removeTyping();
     aiMessages.push({ role: 'assistant', content: text });
     appendChatMessage('assistant', text);
@@ -1429,10 +1503,12 @@ async function askAI() {
   } catch (e) {
     console.log('AI error', e);
     removeTyping();
-    // remove the last user message from history so they can retry naturally? keep it for context.
-    setStatus('aiStatus', 'Не удалось получить ответ. Попробуйте ещё раз.', 'err');
-    appendChatMessage('assistant', 'Не удалось получить ответ. Попробуйте ещё раз чуть позже.');
-    aiMessages.push({ role: 'assistant', content: 'Не удалось получить ответ. Попробуйте ещё раз чуть позже.' });
+    const msg = (e && e.message === 'RATE_LIMIT')
+      ? 'Слишком много запросов. Подождите немного и попробуйте снова.'
+      : 'Не удалось получить ответ. Попробуйте ещё раз.';
+    setStatus('aiStatus', msg, 'err');
+    appendChatMessage('assistant', msg);
+    aiMessages.push({ role: 'assistant', content: msg });
   } finally {
     removeTyping();
     if (btn) btn.disabled = false;
@@ -1515,5 +1591,5 @@ try {
 
 // first paint animation is already set on home
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a3dd76cd00b4c9',t:'MTc5NzMyMTEwNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a3dd76cd00b4c9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a4367acc8d72c3',t:'MTc5NzMyNDc1Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a4367acc8d72c3',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
