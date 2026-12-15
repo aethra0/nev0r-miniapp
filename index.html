@@ -330,6 +330,68 @@
   }
   .btn:disabled{opacity:.65;cursor:default;transform:none}
 
+
+  /* Chat */
+  .chat-panel{padding:14px}
+  .chat-log{
+    display:flex;flex-direction:column;gap:10px;
+    min-height:220px;max-height:46vh;overflow-y:auto;
+    padding:4px 2px 8px;
+    scroll-behavior:smooth;
+  }
+  .chat-log::-webkit-scrollbar{width:4px}
+  .chat-log::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:999px}
+  .chat-msg{display:flex;max-width:92%}
+  .chat-msg.bot{align-self:flex-start}
+  .chat-msg.user{align-self:flex-end}
+  .chat-bubble{
+    padding:12px 14px;border-radius:18px;
+    font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word;
+    animation:msgIn .28s cubic-bezier(.16,1,.3,1) both;
+  }
+  .chat-msg.bot .chat-bubble{
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);
+    color:#ececee;border-bottom-left-radius:8px;
+  }
+  .chat-msg.user .chat-bubble{
+    background:#f3f3f4;color:#111;border-bottom-right-radius:8px;
+  }
+  .chat-bubble.typing{
+    color:var(--muted);font-style:normal;
+  }
+  .typing-dots{display:inline-flex;gap:5px;align-items:center;height:20px}
+  .typing-dots span{
+    width:6px;height:6px;border-radius:50%;background:#a8a8ad;
+    animation:dotBounce 1.1s infinite ease-in-out;
+  }
+  .typing-dots span:nth-child(2){animation-delay:.15s}
+  .typing-dots span:nth-child(3){animation-delay:.3s}
+  @keyframes dotBounce{
+    0%,80%,100%{transform:translateY(0);opacity:.45}
+    40%{transform:translateY(-5px);opacity:1}
+  }
+  @keyframes msgIn{
+    from{opacity:0;transform:translateY(8px) scale(.98)}
+    to{opacity:1;transform:none}
+  }
+  .chat-compose{
+    display:flex;gap:10px;align-items:flex-end;
+    margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+  }
+  .chat-input{
+    flex:1;min-height:46px;max-height:140px;height:46px;
+    padding:12px 14px;border-radius:16px;resize:none;
+    line-height:1.4;
+  }
+  .send-btn{
+    width:46px;height:46px;flex:0 0 auto;border:0;border-radius:14px;
+    background:#fff;color:#111;display:grid;place-items:center;cursor:pointer;
+    transition:transform .18s ease, box-shadow .2s ease, opacity .2s ease;
+    box-shadow:0 8px 20px rgba(255,255,255,.08);
+  }
+  .send-btn:hover{transform:translateY(-1px)}
+  .send-btn:active{transform:scale(.96)}
+  .send-btn:disabled{opacity:.55;cursor:default;transform:none}
   /* Profile */
   .profile-card{
     background:var(--card);border:1px solid var(--line);
@@ -445,6 +507,11 @@
         </div>
       </div>
 
+      <div id="openModeWarning" class="panel" style="display:none;margin-bottom:14px;border-color:rgba(255,255,255,.14);">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Как открыть правильно</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.6;">Для профиля и отправки заявок откройте mini app через бота: <b style="color:#fff;">«Открыть NEV0R»</b> → затем нижняя кнопка <b style="color:#fff;">«Открыть NEV0R»</b> под полем ввода.</div>
+      </div>
+
       <div class="section-title"><span>РАЗДЕЛЫ</span><div class="line"></div></div>
 
       <div class="grid">
@@ -536,26 +603,34 @@
   <section id="ai" class="screen">
     <div class="stagger">
       <div class="back" onclick="go('home')">← Назад</div>
-      <div class="page-head">
-        <h2>AI-помощник</h2>
-        <p>Задайте вопрос. Ответ появится прямо здесь.</p>
+      <div class="page-head" style="margin-bottom:14px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+          <div>
+            <h2 style="margin:0 0 6px;font-size:26px;letter-spacing:-.8px;font-weight:800;">AI-помощник</h2>
+            <p style="margin:0;color:var(--muted);font-size:13px;line-height:1.55;">Чат с памятью диалога. Можно задавать уточнения.</p>
+          </div>
+          <button class="btn btn-ghost" onclick="clearAIChat()" style="width:auto;padding:10px 12px;font-size:12px;flex:0 0 auto;">Новый чат</button>
+        </div>
       </div>
-      <div class="panel">
-        <div class="field">
-          <label class="label" for="aiPrompt">Вопрос</label>
-          <textarea id="aiPrompt" placeholder="Например: помоги составить сообщение клиенту..."></textarea>
+
+      <div class="panel chat-panel">
+        <div id="chatLog" class="chat-log">
+          <div class="chat-msg bot">
+            <div class="chat-bubble">Здравствуйте. Я AI-помощник NEV0R. Чем могу помочь?</div>
+          </div>
         </div>
-        <button class="btn btn-primary" id="aiBtn" onclick="askAI()">Спросить</button>
-        <div class="hint">AI может ошибаться. Важную информацию проверяйте.</div>
         <div id="aiStatus" class="status"></div>
-        <div class="ai-answer-wrap">
-          <div id="aiAnswer" class="ai-answer panel" style="display:none;margin-top:12px;"></div>
+        <div class="chat-compose">
+          <textarea id="aiPrompt" class="chat-input" placeholder="Напишите сообщение..." rows="1" onkeydown="aiKeydown(event)" oninput="autoGrowAI(this)"></textarea>
+          <button class="send-btn" id="aiBtn" onclick="askAI()" aria-label="Отправить">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </button>
         </div>
+        <div class="small-note">AI может ошибаться. Важную информацию проверяйте.</div>
       </div>
     </div>
   </section>
 
-  <!-- PROFILE -->
   <section id="profile" class="screen">
     <div class="stagger">
       <div class="back" onclick="go('home')">← Назад</div>
@@ -600,9 +675,10 @@
           </div>
           <span class="badge">В боте</span>
         </div>
-        <button class="btn btn-ghost" onclick="openBotProfile()">Открыть профиль в боте</button>
+        <button class="btn btn-primary" onclick="openBotProfile()" style="margin-bottom:10px;">Открыть профиль в боте</button>
+        <button class="btn btn-ghost" onclick="refreshProfile()">Обновить данные</button>
         <div id="profileStatus" class="status"></div>
-        <div class="small-note">Если кнопка не сработала, откройте бота и нажмите «Профиль».</div>
+        <div class="small-note">Если профиль в mini app пустой — откройте mini app через кнопку «Открыть NEV0R» под полем ввода в чате с ботом. Кнопка «Открыть профиль в боте» тоже работает оттуда.</div>
       </div>
     </div>
   </section>
@@ -727,15 +803,10 @@ let particles = [];
 let t = 0;
 let driftPhase = Math.random() * Math.PI * 2;
 
-const cam = {
-  x: 0, y: 0,
-  vx: 0, vy: 0,
-  rot: 0, vrot: 0,
-  scale: 1, vscale: 0
-};
-let zoomWave = 0;
-let zoomPhase = 0;
-let glowBoost = 0;
+// Camera (smooth, no jumps)
+const cam = { x: 0, y: 0, rot: 0, scale: 1 };
+// Impulse (springy, decays smoothly)
+const imp = { x: 0, y: 0, rot: 0, scale: 0, vx: 0, vy: 0, vrot: 0, vscale: 0, glow: 0 };
 
 function resizeSky() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -749,15 +820,15 @@ function resizeSky() {
 }
 
 function makeParticles() {
-  const margin = 140;
+  const margin = 160;
   const count = Math.max(62, Math.min(130, Math.floor((W * H) / 9500)));
   particles = [];
   for (let i = 0; i < count; i++) {
     particles.push({
       x: Math.random() * (W + margin * 2) - margin,
       y: Math.random() * (H + margin * 2) - margin,
-      vx: (Math.random() - 0.5) * 0.42,
-      vy: (Math.random() - 0.5) * 0.42,
+      vx: (Math.random() - 0.5) * 0.34,
+      vy: (Math.random() - 0.5) * 0.34,
       r: Math.random() * 1.9 + 0.55,
       a: Math.random() * 0.42 + 0.30,
       phase: Math.random() * Math.PI * 2,
@@ -768,73 +839,75 @@ function makeParticles() {
 
 function nudgeSky(direction) {
   const dir = direction || 1;
-  // Noticeable pan impulse on section transition
-  cam.vx += (Math.random() - 0.5) * 6.0;
-  cam.vy += dir * 5.2;
-  // Visible rotation kick
-  cam.vrot += dir * (0.012 + Math.random() * 0.010);
-  // Zoom wave: oscillates in/out (приближение/отдаление) then settles
-  zoomWave = 1.35;
-  zoomPhase = Math.PI * 0.18;
-  cam.vscale += dir * -0.012;
-  // brief glow boost
-  glowBoost = 1.0;
+  // Smooth impulse (adds velocity, no phase resets / no jumps)
+  imp.vx += (Math.random() - 0.5) * 1.6;
+  imp.vy += dir * 1.8;
+  imp.vrot += dir * (0.0038 + Math.random() * 0.0022);
+  imp.vscale += -dir * 0.0038; // kick that will oscillate through spring
+  imp.glow = Math.min(imp.glow + 0.85, 1.0);
 }
 
 function drawSky() {
   t += 1;
-  const time = t * 0.01;
-  const margin = 140;
+  const time = t * 0.008;
+  const margin = 160;
 
-  // Ambient "living" motion (always on, quiet)
-  const ambientX = Math.sin(time * 0.22 + driftPhase) * 0.22 + Math.cos(time * 0.13) * 0.10;
-  const ambientY = Math.cos(time * 0.18 + driftPhase) * 0.18 + Math.sin(time * 0.11) * 0.08;
-  const ambientRot = Math.sin(time * 0.16) * 0.0045 + Math.cos(time * 0.09) * 0.0025;
-  const ambientScale = 1 + Math.sin(time * 0.20) * 0.010 + Math.cos(time * 0.14) * 0.006;
+  // Ambient "living" motion (always on, quiet and smooth)
+  const baseX = (Math.sin(time * 0.35 + driftPhase) * 0.55 + Math.cos(time * 0.21) * 0.25) * 18;
+  const baseY = (Math.cos(time * 0.28 + driftPhase) * 0.50 + Math.sin(time * 0.17) * 0.20) * 18;
+  const baseRot = Math.sin(time * 0.22) * 0.0065 + Math.cos(time * 0.13) * 0.0035;
+  const baseScale = 1 + Math.sin(time * 0.26) * 0.016 + Math.cos(time * 0.16) * 0.009;
 
-  // Camera follows ambient target + impulses
-  const targetCamX = ambientX * 22;
-  const targetCamY = ambientY * 22;
-  const targetCamRot = ambientRot;
-  const targetCamScale = ambientScale + zoomWave * Math.sin(zoomPhase) * 0.055;
+  // Springy impulse (smooth zoom in/out + rotation + movement, no jumps)
+  imp.vx += -imp.x * 0.032;
+  imp.vy += -imp.y * 0.032;
+  imp.vrot += -imp.rot * 0.034;
+  imp.vscale += -imp.scale * 0.040;
 
-  cam.x += (targetCamX - cam.x) * 0.018 + cam.vx;
-  cam.y += (targetCamY - cam.y) * 0.018 + cam.vy;
-  cam.rot += (targetCamRot - cam.rot) * 0.025 + cam.vrot;
-  cam.scale += (targetCamScale - cam.scale) * 0.055 + cam.vscale;
+  imp.vx *= 0.925;
+  imp.vy *= 0.925;
+  imp.vrot *= 0.925;
+  imp.vscale *= 0.915;
 
-  // Damping
-  cam.vx *= 0.905;
-  cam.vy *= 0.905;
-  cam.vrot *= 0.905;
-  cam.vscale *= 0.86;
-  zoomWave *= 0.942;
-  zoomPhase += 0.115;
-  const boost = glowBoost;
-  glowBoost *= 0.94;
+  imp.x += imp.vx;
+  imp.y += imp.vy;
+  imp.rot += imp.vrot;
+  imp.scale += imp.vscale;
+  imp.glow *= 0.955;
+
+  // Smooth camera follow
+  const targetX = baseX + imp.x;
+  const targetY = baseY + imp.y;
+  const targetRot = baseRot + imp.rot;
+  const targetScale = baseScale + imp.scale;
+
+  cam.x += (targetX - cam.x) * 0.045;
+  cam.y += (targetY - cam.y) * 0.045;
+  cam.rot += (targetRot - cam.rot) * 0.045;
+  cam.scale += (targetScale - cam.scale) * 0.055;
 
   // Base clear
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
 
-  // Soft ambient glow (static layer, does not rotate)
-  const gx = W * (0.72 + Math.sin(time * 0.06) * 0.04);
-  const gy = H * (0.22 + Math.cos(time * 0.05) * 0.03);
+  // Soft ambient glow (static layer)
+  const gx = W * (0.72 + Math.sin(time * 0.10) * 0.04);
+  const gy = H * (0.22 + Math.cos(time * 0.08) * 0.03);
   const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(W, H) * 0.58);
   g.addColorStop(0, 'rgba(255,255,255,0.055)');
   g.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
-  const g2x = W * (0.25 + Math.cos(time * 0.04) * 0.03);
-  const g2y = H * (0.78 + Math.sin(time * 0.045) * 0.03);
+  const g2x = W * (0.25 + Math.cos(time * 0.07) * 0.03);
+  const g2y = H * (0.78 + Math.sin(time * 0.075) * 0.03);
   const g2 = ctx.createRadialGradient(g2x, g2y, 0, g2x, g2y, Math.max(W, H) * 0.38);
   g2.addColorStop(0, 'rgba(255,255,255,0.025)');
   g2.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = g2;
   ctx.fillRect(0, 0, W, H);
 
-  // Apply camera transform for the web (pan/rotate/zoom)
+  // Apply camera transform (pan/rotate/zoom)
   ctx.save();
   ctx.translate(W / 2 + cam.x, H / 2 + cam.y);
   ctx.rotate(cam.rot);
@@ -844,8 +917,8 @@ function drawSky() {
   // Update particles (own life, independent)
   for (let i = 0; i < particles.length; i++) {
     const p = particles[i];
-    p.x += p.vx + Math.sin(time * p.speed * 60 + p.phase) * 0.14;
-    p.y += p.vy + Math.cos(time * p.speed * 55 + p.phase * 1.3) * 0.14;
+    p.x += p.vx + Math.sin(time * p.speed * 60 + p.phase) * 0.12;
+    p.y += p.vy + Math.cos(time * p.speed * 55 + p.phase * 1.3) * 0.12;
 
     if (p.x < -margin) p.x = W + margin;
     if (p.x > W + margin) p.x = -margin;
@@ -855,7 +928,7 @@ function drawSky() {
 
   // Web lines
   const maxDist = Math.min(185, Math.max(125, W * 0.26));
-  ctx.lineWidth = 1;
+  const boost = imp.glow;
   for (let i = 0; i < particles.length; i++) {
     for (let j = i + 1; j < particles.length; j++) {
       const a = particles[i];
@@ -864,12 +937,12 @@ function drawSky() {
       const dy = a.y - b.y;
       const d = Math.sqrt(dx * dx + dy * dy);
       if (d < maxDist) {
-        const alpha = (1 - d / maxDist) * (0.30 + boost * 0.18);
+        const alpha = (1 - d / maxDist) * (0.30 + boost * 0.16);
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(4)})`;
-        ctx.lineWidth = 0.95 + boost * 0.35;
+        ctx.lineWidth = 0.95 + boost * 0.30;
         ctx.stroke();
       }
     }
@@ -881,15 +954,13 @@ function drawSky() {
     const twinkle = 0.78 + Math.sin(time * 1.4 + p.phase) * 0.22;
     const alpha = Math.min(1, p.a * twinkle);
 
-    // glow
     if (p.r > 1.2) {
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * (3.8 + boost * 2.2), 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255,255,255,${(alpha * (0.10 + boost * 0.06)).toFixed(4)})`;
+      ctx.arc(p.x, p.y, p.r * (3.8 + boost * 1.8), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${(alpha * (0.10 + boost * 0.05)).toFixed(4)})`;
       ctx.fill();
     }
 
-    // core
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
     ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(4)})`;
@@ -897,7 +968,6 @@ function drawSky() {
   }
 
   ctx.restore();
-
   requestAnimationFrame(drawSky);
 }
 
@@ -931,6 +1001,7 @@ function go(id) {
     currentScreen = id;
     updateNav(id);
     window.scrollTo({top: 0, behavior: 'smooth'});
+    if (id === 'profile') { initProfile(); }
     isTransitioning = false;
   }, 220);
 }
@@ -942,33 +1013,96 @@ function updateNav(id) {
 }
 
 /* ---------- TELEGRAM / PROFILE ---------- */
-function safeUser() {
+function parseInitDataString(str) {
   try {
-    return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {};
-  } catch (e) {
-    return {};
-  }
+    const params = new URLSearchParams(String(str || ''));
+    const userStr = params.get('user');
+    if (userStr) return JSON.parse(userStr);
+  } catch (e) {}
+  return null;
+}
+
+function safeUser() {
+  const tgApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : tg;
+  try {
+    const u = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
+    if (u && (u.id || u.first_name || u.username)) return u;
+  } catch (e) {}
+  try {
+    const raw = (tgApp && tgApp.initData) ? String(tgApp.initData) : '';
+    if (raw) {
+      const u = parseInitDataString(raw);
+      if (u && (u.id || u.first_name || u.username)) return u;
+    }
+  } catch (e) {}
+  try {
+    const hash = String(location.hash || '');
+    const m = hash.match(/tgWebAppData=([^&]+)/);
+    if (m) {
+      const decoded = decodeURIComponent(m[1]);
+      const u = parseInitDataString(decoded);
+      if (u && u.id) return u;
+    }
+  } catch (e) {}
+  try {
+    const q = String(location.search || '');
+    const m = q.match(/tgWebAppData=([^&]+)/);
+    if (m) {
+      const decoded = decodeURIComponent(m[1]);
+      const u = parseInitDataString(decoded);
+      if (u && u.id) return u;
+    }
+  } catch (e) {}
+  return {};
 }
 
 function initProfile() {
-  const u = safeUser();
-  const first = (u.first_name || '').trim();
-  const last = (u.last_name || '').trim();
-  const fullName = [first, last].filter(Boolean).join(' ').trim();
-  const username = (u.username || '').trim();
-  const id = u.id ? String(u.id) : '—';
-  const lang = (u.language_code || '').trim();
+  try { if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
 
-  const nameText = fullName || (username ? '@' + username : 'Пользователь');
+  const u = safeUser();
+  const first = String(u.first_name || '').trim();
+  const last = String(u.last_name || '').trim();
+  const fullName = [first, last].filter(Boolean).join(' ').trim();
+  const username = String(u.username || '').trim();
+  const id = u.id ? String(u.id) : '';
+  const lang = String(u.language_code || '').trim();
+
+  const hasData = !!(id || fullName || username);
+  const nameText = fullName || (username ? '@' + username : (hasData ? 'Пользователь' : 'Пользователь'));
   const initial = (first || username || 'N').charAt(0).toUpperCase();
 
-  document.getElementById('avatar').textContent = initial;
-  document.getElementById('profileName').textContent = nameText;
-  document.getElementById('profileSub').textContent = username ? '@' + username : 'NEV0R';
-  document.getElementById('pId').textContent = id;
-  document.getElementById('pName').textContent = fullName || '—';
-  document.getElementById('pUser').textContent = username ? '@' + username : '—';
-  document.getElementById('pLang').textContent = lang ? lang.toUpperCase() : '—';
+  const avatar = document.getElementById('avatar');
+  const profileName = document.getElementById('profileName');
+  const profileSub = document.getElementById('profileSub');
+  const pId = document.getElementById('pId');
+  const pName = document.getElementById('pName');
+  const pUser = document.getElementById('pUser');
+  const pLang = document.getElementById('pLang');
+
+  if (avatar) avatar.textContent = initial;
+  if (profileName) profileName.textContent = nameText;
+  if (profileSub) profileSub.textContent = username ? '@' + username : (hasData ? 'Telegram аккаунт' : 'NEV0R');
+  if (pId) pId.textContent = id || '—';
+  if (pName) pName.textContent = fullName || '—';
+  if (pUser) pUser.textContent = username ? '@' + username : '—';
+  if (pLang) pLang.textContent = lang ? lang.toUpperCase() : '—';
+
+  const st = document.getElementById('profileStatus');
+  if (st && !hasData) {
+    // don't overwrite a success/error message from openBotProfile; only show hint when empty
+    if (!st.dataset.sticky) {
+      st.className = 'status show info';
+      const hasInitData = !!(tg && tg.initData && String(tg.initData).length > 10);
+      st.textContent = tg
+        ? (hasInitData
+            ? 'Данные Telegram получены, но профиль не распознан. Нажмите «Обновить».'
+            : 'Telegram не передал данные профиля. Откройте mini app через кнопку «Открыть NEV0R» под полем ввода в чате с ботом (не по прямой ссылке).')
+        : 'Откройте mini app внутри Telegram, чтобы увидеть профиль.';
+    }
+  } else if (st && hasData && !st.dataset.sticky) {
+    st.className = 'status';
+    st.textContent = '';
+  }
 }
 
 /* ---------- HELPERS ---------- */
@@ -992,19 +1126,43 @@ function canSendData() {
 
 function sendToBot(payload) {
   if (!canSendData()) {
-    return { ok: false, reason: 'Откройте mini app через reply-кнопку внизу чата (кнопка «Открыть NEV0R» в боте → затем кнопка внизу).' };
+    return { ok: false, reason: 'Эта кнопка работает только если mini app открыт через кнопку «Открыть NEV0R» под полем ввода в чате с ботом (reply-кнопка). Откройте бота → нажмите «Открыть NEV0R» → затем нажмите нижнюю кнопку.' };
   }
   try {
     tg.sendData(JSON.stringify(payload));
     return { ok: true };
   } catch (e) {
-    return { ok: false, reason: 'Не удалось отправить данные в бот.' };
+    console.log('sendData error', e);
+    return { ok: false, reason: 'Telegram не принял данные. Попробуйте открыть mini app через кнопку под полем ввода в чате с ботом.' };
+  }
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e2) {
+      return false;
+    }
   }
 }
 
 /* ---------- ACTIONS ---------- */
 async function sendSupport() {
-  const text = document.getElementById('supportText').value.trim();
+  const text = (document.getElementById('supportText').value || '').trim();
   clearStatus('supportStatus');
   if (!text) {
     setStatus('supportStatus', 'Напишите текст обращения.', 'err');
@@ -1018,18 +1176,31 @@ async function sendSupport() {
   if (res.ok) {
     setStatus('supportStatus', 'Отправлено. Ответ придёт в чат с ботом.', 'ok');
     document.getElementById('supportText').value = '';
-    try { tg.close(); } catch(e) {}
+    // sendData обычно закрывает mini app сам
+    setTimeout(() => { try { tg.close(); } catch(e) {} }, 250);
   } else {
     setStatus('supportStatus', res.reason, 'err');
+    const st = document.getElementById('supportStatus');
+    if (st) {
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'btn btn-ghost';
+      copyBtn.style.marginTop = '10px';
+      copyBtn.textContent = 'Скопировать текст обращения';
+      copyBtn.onclick = async () => {
+        const ok = await copyText(text);
+        copyBtn.textContent = ok ? 'Скопировано ✓' : 'Не удалось скопировать';
+      };
+      st.appendChild(copyBtn);
+    }
     btn.disabled = false;
     btn.style.opacity = '1';
   }
 }
 
 async function sendOrder() {
-  const name = document.getElementById('orderName').value.trim();
-  const contact = document.getElementById('orderContact').value.trim();
-  const desc = document.getElementById('orderDesc').value.trim();
+  const name = (document.getElementById('orderName').value || '').trim();
+  const contact = (document.getElementById('orderContact').value || '').trim();
+  const desc = (document.getElementById('orderDesc').value || '').trim();
   clearStatus('orderStatus');
 
   if (!name || !contact || !desc) {
@@ -1051,71 +1222,222 @@ async function sendOrder() {
     document.getElementById('orderName').value = '';
     document.getElementById('orderContact').value = '';
     document.getElementById('orderDesc').value = '';
-    try { tg.close(); } catch(e) {}
+    setTimeout(() => { try { tg.close(); } catch(e) {} }, 250);
   } else {
     setStatus('orderStatus', res.reason, 'err');
+    const st = document.getElementById('orderStatus');
+    if (st) {
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'btn btn-ghost';
+      copyBtn.style.marginTop = '10px';
+      copyBtn.textContent = 'Скопировать заявку';
+      copyBtn.onclick = async () => {
+        const text = `Заявка NEV0R\nИмя: ${name}\nКонтакт: ${contact}\nЗадача: ${desc}`;
+        const ok = await copyText(text);
+        copyBtn.textContent = ok ? 'Скопировано ✓' : 'Не удалось скопировать';
+      };
+      st.appendChild(copyBtn);
+    }
     btn.disabled = false;
     btn.style.opacity = '1';
   }
 }
 
 function openBotProfile() {
+  const st = document.getElementById('profileStatus');
+  if (st) { st.dataset.sticky = '1'; }
   clearStatus('profileStatus');
+  if (st) { st.dataset.sticky = '1'; }
   const res = sendToBot({type: 'profile'});
   if (res.ok) {
     setStatus('profileStatus', 'Открываю профиль в боте...', 'ok');
+    if (st) st.dataset.sticky = '1';
     try { tg.close(); } catch(e) {}
   } else {
-    setStatus('profileStatus', 'Откройте бота и нажмите «Профиль». ' + res.reason, 'info');
+    setStatus('profileStatus', 'Не удалось открыть автоматически. ' + (res.reason || 'Откройте бота и нажмите «Профиль».'), 'err');
+    if (st) st.dataset.sticky = '1';
   }
+}
+
+function refreshProfile() {
+  const st = document.getElementById('profileStatus');
+  if (st) { delete st.dataset.sticky; st.className='status'; st.textContent=''; }
+  try { if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
+  initProfile();
+  setTimeout(initProfile, 150);
+  setTimeout(initProfile, 500);
+  setTimeout(initProfile, 1200);
+  setTimeout(() => {
+    const u = safeUser();
+    const hasData = !!(u && (u.id || u.first_name || u.username));
+    const st2 = document.getElementById('profileStatus');
+    if (st2) delete st2.dataset.sticky;
+    if (hasData) {
+      setStatus('profileStatus', 'Данные профиля обновлены.', 'ok');
+    } else {
+      setStatus('profileStatus', tg
+        ? 'Telegram не передал данные профиля в этот запуск. Откройте mini app через кнопку «Открыть NEV0R» под полем ввода в чате с ботом.'
+        : 'Откройте mini app внутри Telegram.', 'info');
+    }
+  }, 1300);
+}
+
+const aiMessages = [];
+const AI_SYSTEM_PROMPT = "Ты — AI-помощник сервиса NEV0R. Отвечай по-русски, кратко, понятно и по делу. Помогай с вопросами о сервисе, заявках, услугах, сайте/mini app и общими вопросами. Если данных недостаточно — уточни, что нужно. Не выдумывай факты о заказах или оплате.";
+
+function appendChatMessage(role, text) {
+  const log = document.getElementById('chatLog');
+  if (!log) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'chat-msg ' + (role === 'user' ? 'user' : 'bot');
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble';
+  bubble.textContent = text;
+  wrap.appendChild(bubble);
+  log.appendChild(wrap);
+  log.scrollTop = log.scrollHeight;
+}
+
+function showTyping() {
+  removeTyping();
+  const log = document.getElementById('chatLog');
+  if (!log) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'chat-msg bot';
+  wrap.id = 'typingRow';
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble typing';
+  bubble.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
+  wrap.appendChild(bubble);
+  log.appendChild(wrap);
+  log.scrollTop = log.scrollHeight;
+}
+
+function removeTyping() {
+  const row = document.getElementById('typingRow');
+  if (row) row.remove();
+}
+
+function autoGrowAI(el) {
+  if (!el) return;
+  el.style.height = '46px';
+  const h = Math.min(el.scrollHeight, 140);
+  el.style.height = h + 'px';
+}
+
+function aiKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    // On mobile soft keyboards Enter may be desired as newline; detect roughly.
+    // Use Enter to send on desktop-like environments.
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    if (!isMobile) {
+      e.preventDefault();
+      askAI();
+    }
+  }
+}
+
+function clearAIChat() {
+  aiMessages.length = 0;
+  const log = document.getElementById('chatLog');
+  if (log) {
+    log.innerHTML = '<div class="chat-msg bot"><div class="chat-bubble">Здравствуйте. Я AI-помощник NEV0R. Чем могу помочь?</div></div>';
+  }
+  clearStatus('aiStatus');
+  const prompt = document.getElementById('aiPrompt');
+  if (prompt) { prompt.value = ''; autoGrowAI(prompt); }
 }
 
 async function askAI() {
   const promptEl = document.getElementById('aiPrompt');
-  const prompt = promptEl.value.trim();
-  const answerEl = document.getElementById('aiAnswer');
+  const prompt = (promptEl ? promptEl.value : '').trim();
   const btn = document.getElementById('aiBtn');
   clearStatus('aiStatus');
-  answerEl.style.display = 'none';
-  answerEl.textContent = '';
 
   if (!prompt) {
-    setStatus('aiStatus', 'Введите вопрос.', 'err');
+    setStatus('aiStatus', 'Введите сообщение.', 'err');
     return;
   }
+  if (btn && btn.disabled) return;
 
-  btn.disabled = true;
-  btn.style.opacity = '.7';
-  btn.textContent = 'Думаю...';
-  setStatus('aiStatus', 'Формирую ответ...', 'info');
+  // Add user message
+  aiMessages.push({ role: 'user', content: prompt });
+  appendChatMessage('user', prompt);
+  if (promptEl) {
+    promptEl.value = '';
+    autoGrowAI(promptEl);
+    promptEl.focus();
+  }
+
+  if (btn) btn.disabled = true;
+  showTyping();
+  setStatus('aiStatus', 'AI печатает...', 'info');
+
+  const history = aiMessages.slice(-16);
+  const messagesForApi = [{ role: 'system', content: AI_SYSTEM_PROMPT }].concat(history);
 
   try {
-    const fullPrompt =
-      "Ты помощник сервиса NEV0R. Отвечай кратко, понятно и по делу. " +
-      "Если данных недостаточно, скажи что нужно уточнить. Вопрос: " + prompt;
+    let text = '';
+    // Try POST chat format first
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 35000);
+      const resp = await fetch('https://text.pollinations.ai/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: messagesForApi, model: 'openai' }),
+        signal: controller.signal
+      });
+      clearTimeout(timeout);
+      if (resp.ok) {
+        text = (await resp.text() || '').trim();
+        // Sometimes API may return JSON; handle it
+        if (text.startsWith('{')) {
+          try {
+            const j = JSON.parse(text);
+            const maybe = j?.choices?.[0]?.message?.content || j?.reply || j?.text || j?.message || '';
+            if (maybe) text = String(maybe).trim();
+          } catch (e) {}
+        }
+      } else {
+        throw new Error('POST HTTP ' + resp.status);
+      }
+    } catch (postErr) {
+      console.log('AI POST failed, fallback to GET', postErr);
+      // Fallback: GET with compact context
+      const context = history.slice(-10).map(m => (m.role === 'user' ? 'Пользователь: ' : 'Ассистент: ') + m.content).join('\n');
+      const fullPrompt = (AI_SYSTEM_PROMPT + "\n\nИстория диалога:\n" + context + "\nАссистент:").slice(-6000);
+      const controller2 = new AbortController();
+      const timeout2 = setTimeout(() => controller2.abort(), 35000);
+      const resp2 = await fetch('https://text.pollinations.ai/' + encodeURIComponent(fullPrompt), {
+        method: 'GET',
+        signal: controller2.signal
+      });
+      clearTimeout(timeout2);
+      if (!resp2.ok) throw new Error('GET HTTP ' + resp2.status);
+      text = (await resp2.text() || '').trim();
+    }
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30000);
-    const resp = await fetch('https://text.pollinations.ai/' + encodeURIComponent(fullPrompt), {
-      method: 'GET',
-      signal: controller.signal
-    });
-    clearTimeout(timeout);
-
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const text = (await resp.text() || '').trim();
     if (!text) throw new Error('Empty response');
+    // Clean common prefixes
+    text = text.replace(/^(Ассистент|Assistant)\s*:\s*/i, '').trim();
 
-    answerEl.textContent = text;
-    answerEl.style.display = 'block';
+    removeTyping();
+    aiMessages.push({ role: 'assistant', content: text });
+    appendChatMessage('assistant', text);
     clearStatus('aiStatus');
   } catch (e) {
     console.log('AI error', e);
-    setStatus('aiStatus', 'Не удалось получить ответ. Попробуйте ещё раз или откройте AI в боте.', 'err');
+    removeTyping();
+    // remove the last user message from history so they can retry naturally? keep it for context.
+    setStatus('aiStatus', 'Не удалось получить ответ. Попробуйте ещё раз.', 'err');
+    appendChatMessage('assistant', 'Не удалось получить ответ. Попробуйте ещё раз чуть позже.');
+    aiMessages.push({ role: 'assistant', content: 'Не удалось получить ответ. Попробуйте ещё раз чуть позже.' });
   } finally {
-    btn.disabled = false;
-    btn.style.opacity = '1';
-    btn.textContent = 'Спросить';
+    removeTyping();
+    if (btn) btn.disabled = false;
+    const log = document.getElementById('chatLog');
+    if (log) log.scrollTop = log.scrollHeight;
   }
 }
 
@@ -1156,16 +1478,42 @@ function showDoc(name) {
 resizeSky();
 makeParticles();
 drawSky();
+let resizeTimer = null;
 window.addEventListener('resize', () => {
-  resizeSky();
-  makeParticles();
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const oldW = W;
+    const oldH = H;
+    resizeSky();
+    // Don't recreate particles on small resizes (keyboard open/close causes jumps)
+    if (Math.abs(oldW - W) > 160 || Math.abs(oldH - H) > 220) {
+      makeParticles();
+    }
+  }, 80);
 });
 
+function updateOpenModeWarning() {
+  const el = document.getElementById('openModeWarning');
+  if (!el) return;
+  const hasInitData = !!(tg && tg.initData && String(tg.initData).length > 10);
+  const hasSendData = !!(tg && typeof tg.sendData === 'function');
+  // Show hint unless opened in a proper Telegram Mini App context
+  el.style.display = (hasInitData && hasSendData) ? 'none' : 'block';
+}
+
 initProfile();
-setTimeout(initProfile, 300);
-setTimeout(initProfile, 1000);
+updateOpenModeWarning();
+setTimeout(() => { initProfile(); updateOpenModeWarning(); }, 300);
+setTimeout(() => { initProfile(); updateOpenModeWarning(); }, 1000);
+setTimeout(() => { initProfile(); updateOpenModeWarning(); }, 2000);
+setTimeout(() => { initProfile(); updateOpenModeWarning(); }, 3500);
+try {
+  if (tg && typeof tg.onEvent === 'function') {
+    tg.onEvent('viewportChanged', () => { initProfile(); updateOpenModeWarning(); });
+  }
+} catch (e) {}
 
 // first paint animation is already set on home
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a122302da6c276',t:'MTc5NzI5MjQ2NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a122302da6c276',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a3dd76cd00b4c9',t:'MTc5NzMyMTEwNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a3dd76cd00b4c9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
