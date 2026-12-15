@@ -23,6 +23,7 @@
     --danger:#ff453a;
     --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;
     --ease:cubic-bezier(.22,1,.36,1);
+    --ease-lag:cubic-bezier(.19,1,.22,1);
     --radius:24px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -94,7 +95,6 @@
     transition:opacity .42s var(--ease),transform .42s var(--ease),visibility 0s linear .42s}
   .panel.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;
     transition:opacity .46s var(--ease),transform .46s var(--ease),visibility 0s 0s}
-  .fade-up{animation:fadeUp .55s var(--ease) both}
   @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
   /* ---------- Карточки ---------- */
@@ -104,7 +104,7 @@
   .card::before{content:"";position:absolute;inset:0;border-radius:var(--radius);
     background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 32%);pointer-events:none}
 
-  /* ---------- Герой + плавающие стикеры ---------- */
+  /* ---------- Герой + белая звезда ---------- */
   .hero{position:relative;padding:26px 22px 24px;margin:6px 0 20px;overflow:hidden}
   .hero .kicker{font-family:var(--mono);font-size:9px;letter-spacing:3.2px;color:var(--muted2);
     display:flex;align-items:center;gap:12px;margin-bottom:14px}
@@ -114,30 +114,51 @@
     -webkit-background-clip:text;background-clip:text;color:transparent}
   .hero p{margin:0;color:var(--muted);font-size:clamp(13px,3.6vw,14.5px);line-height:1.65;max-width:430px}
   .hero .glow{position:absolute;width:230px;height:230px;right:-70px;top:-90px;border-radius:50%;
-    background:radial-gradient(circle,rgba(52,211,153,.12),transparent 65%);pointer-events:none}
+    background:radial-gradient(circle,rgba(52,211,153,.12),transparent 65%);pointer-events:none;
+    animation:breathe 3.6s ease-in-out infinite alternate}
+  @keyframes breathe{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.07)}}
+  .hero-star{position:absolute;right:26px;top:26px;width:30px;height:30px;
+    filter:drop-shadow(0 0 12px rgba(255,255,255,.35))}
+  .hero-star svg{width:100%;height:100%;fill:#ffffff}
 
-  .sticker{position:absolute;font-size:26px;line-height:1;opacity:.9;pointer-events:none;
-    filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));will-change:transform}
-  .sticker.s1{right:22px;top:22px;animation:float1 7s ease-in-out infinite}
-  .sticker.s2{right:64px;top:92px;font-size:20px;opacity:.75;animation:float2 9s ease-in-out infinite}
-  .sticker.s3{right:26px;bottom:20px;font-size:22px;opacity:.8;animation:float3 8s ease-in-out infinite}
-  @keyframes float1{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-13px) rotate(5deg)}}
-  @keyframes float2{0%,100%{transform:translateY(0) translateX(0) rotate(8deg)}50%{transform:translateY(10px) translateX(-7px) rotate(-5deg)}}
-  @keyframes float3{0%,100%{transform:translateY(0) rotate(4deg)}50%{transform:translateY(-9px) rotate(-7deg)}}
+  /* ---------- Живые анимированные стикеры (SVG) ---------- */
+  .st{width:46px;height:46px;display:block;overflow:visible}
+  .st .tf{transform-box:fill-box;transform-origin:center}
+  @keyframes twinkleA{0%,100%{transform:scale(.72) rotate(0deg);opacity:.55}50%{transform:scale(1.14) rotate(12deg);opacity:1}}
+  @keyframes twinkleB{0%,100%{transform:scale(1.05) rotate(-8deg);opacity:1}45%{transform:scale(.68) rotate(6deg);opacity:.5}}
+  @keyframes twinkleC{0%,100%{transform:scale(.8);opacity:.4}52%{transform:scale(1.18);opacity:.95}}
+  @keyframes orbitDot{0%{transform:rotate(0deg) translateX(16px) rotate(0deg)}100%{transform:rotate(360deg) translateX(16px) rotate(-360deg)}}
+  @keyframes writeMove{0%,100%{transform:translateX(-4px) rotate(-2deg)}50%{transform:translateX(5px) rotate(1deg)}}
+  @keyframes drawLine{0%{stroke-dashoffset:44}55%{stroke-dashoffset:0}92%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:.25}}
+  @keyframes wavePulse{0%,100%{opacity:.22;transform:translateX(0)}50%{opacity:1;transform:translateX(2.4px)}}
+  @keyframes gearSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+  @keyframes ringBreathe{0%{transform:scale(.86);opacity:.62}70%{transform:scale(1.22);opacity:0}100%{transform:scale(1.22);opacity:0}}
+  @keyframes bobSoft{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+  .st-spark .sA{animation:twinkleA 2.6s ease-in-out infinite}
+  .st-spark .sB{animation:twinkleB 3.1s ease-in-out infinite}
+  .st-spark .sC{animation:twinkleC 2.2s ease-in-out infinite .4s}
+  .st-spark .orb{animation:orbitDot 5.2s linear infinite;transform-box:fill-box;transform-origin:center}
+  .st-pen .pen{animation:writeMove 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .st-pen .ln{stroke-dasharray:44;animation:drawLine 2.8s ease-in-out infinite}
+  .st-help .w1{animation:wavePulse 1.7s ease-in-out infinite}
+  .st-help .w2{animation:wavePulse 1.7s ease-in-out infinite .28s}
+  .st-help .w3{animation:wavePulse 1.7s ease-in-out infinite .56s}
+  .st-help .gear{animation:gearSpin 9s linear infinite;transform-box:fill-box;transform-origin:center}
+  .st-user .ring{animation:ringBreathe 2.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  .st-user .body{animation:bobSoft 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 
   /* ---------- Плитки-команды ---------- */
   .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
   .tile{position:relative;padding:19px 16px 17px;cursor:pointer;overflow:hidden;
-    transition:transform .22s var(--ease),border-color .22s ease}
+    transition:transform .22s var(--ease),border-color .22s ease;
+    animation:fadeUp .55s var(--ease) both}
+  .tile:nth-child(1){animation-delay:.05s}
+  .tile:nth-child(2){animation-delay:.13s}
+  .tile:nth-child(3){animation-delay:.21s}
+  .tile:nth-child(4){animation-delay:.29s}
   .tile:active{transform:scale(.965);border-color:var(--line2)}
-  .tile-emoji{font-size:29px;line-height:1;margin-bottom:12px;display:inline-block;
-    animation:bob 5.5s ease-in-out infinite;
-    filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
-  .tile:nth-child(2) .tile-emoji{animation-delay:-1.4s}
-  .tile:nth-child(3) .tile-emoji{animation-delay:-2.8s}
-  .tile:nth-child(4) .tile-emoji{animation-delay:-4.2s}
-  @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(4deg)}}
-  .tile h3{margin:0 0 5px;font-size:15px;font-weight:700;letter-spacing:.1px}
+  .tile h3{margin:11px 0 5px;font-size:15px;font-weight:700;letter-spacing:.1px}
   .tile p{margin:0;font-size:11px;color:var(--muted2);line-height:1.5}
 
   .note{padding:15px 17px;font-size:11.5px;color:var(--muted2);line-height:1.7}
@@ -259,7 +280,7 @@
     padding:13px 16px;margin-bottom:6px;font-family:var(--mono);font-size:10px;
     letter-spacing:2.2px;color:var(--muted2)}
 
-  /* ---------- Оверлей ---------- */
+  /* ---------- Оверлей уведомлений ---------- */
   .overlay{position:fixed;inset:0;z-index:50;background:rgba(5,5,5,.82);
     display:none;align-items:center;justify-content:center;padding:28px}
   .overlay.show{display:flex;animation:fadeUp .3s var(--ease) both}
@@ -270,22 +291,53 @@
   .overlay h2{margin:0 0 10px;font-size:19px;font-weight:800}
   .overlay p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.7}
 
-  /* ---------- Нижняя навигация (3 раздела + плавающая точка) ---------- */
+  /* ---------- Документы: окошко в миниаппе ---------- */
+  .doc-overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);
+    opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
+  .doc-overlay.show{opacity:1;visibility:visible;transition:opacity .35s ease,visibility 0s 0s}
+  .doc-sheet{position:absolute;left:50%;bottom:0;width:100%;max-width:560px;
+    max-height:88vh;transform:translateX(-50%) translateY(100%);
+    background:#101010;border:1px solid var(--line);border-bottom:0;
+    border-radius:26px 26px 0 0;display:flex;flex-direction:column;
+    box-shadow:0 -20px 60px rgba(0,0,0,.5);
+    transition:transform .5s var(--ease)}
+  .doc-overlay.show .doc-sheet{transform:translateX(-50%) translateY(0)}
+  .doc-head{display:flex;align-items:center;justify-content:space-between;
+    padding:18px 22px 0}
+  .doc-tag{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--muted2)}
+  .doc-close{width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);
+    background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;font-size:15px;
+    transition:transform .2s var(--ease)}
+  .doc-close:active{transform:scale(.9) rotate(90deg)}
+  .doc-sheet h2{margin:12px 22px 4px;font-size:21px;font-weight:800}
+  .doc-body{overflow-y:auto;padding:12px 22px 20px;font-size:13px;line-height:1.8;
+    color:#c7c7cf;-webkit-overflow-scrolling:touch}
+  .doc-body::-webkit-scrollbar{width:0}
+  .doc-body b{color:#ffffff}
+  .doc-body i{color:var(--muted2)}
+  .doc-foot{padding:12px 22px calc(18px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);font-family:var(--mono);font-size:9px;
+    letter-spacing:1.6px;color:var(--muted2)}
+
+  /* ---------- Нижняя навигация: точка впереди, «капсула» отстаёт ---------- */
   .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(8,8,8,.92);
     border-top:1px solid var(--line)}
   .nav-inner{position:relative;display:flex;gap:8px;max-width:720px;margin:0 auto;
     padding:10px 12px calc(22px + env(safe-area-inset-bottom))}
+  .nav-pill{position:absolute;top:8px;left:0;height:63px;border-radius:18px;
+    background:rgba(255,255,255,.07);opacity:0;pointer-events:none;
+    transition:transform .62s var(--ease-lag) .1s, width .55s var(--ease-lag) .1s, opacity .35s ease}
   .nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;
     background:transparent;border:0;border-radius:18px;color:var(--muted2);cursor:pointer;
-    padding:10px 0 13px;font-size:11px;font-weight:600;
-    transition:color .3s ease,background .3s ease}
-  .nav button.active{color:var(--text);background:rgba(255,255,255,.07)}
+    padding:10px 0 13px;font-size:11px;font-weight:600;position:relative;z-index:1;
+    transition:color .38s ease}
+  .nav button.active{color:var(--text)}
   .nav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;
     stroke-linecap:round;stroke-linejoin:round}
   .nav-dot{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom));left:0;
     width:5px;height:5px;border-radius:50%;background:var(--text);
     box-shadow:0 0 10px rgba(255,255,255,.7);opacity:0;
-    transition:transform .55s var(--ease),opacity .3s ease}
+    transition:transform .38s var(--ease),opacity .3s ease}
 
   @media (min-width:600px){
     .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -328,32 +380,68 @@
     <section class="panel active" id="panel-home">
       <div class="hero card">
         <div class="glow"></div>
-        <div class="sticker s1">✨</div>
-        <div class="sticker s2">💬</div>
-        <div class="sticker s3">⚡</div>
+        <div class="hero-star" aria-hidden="true">
+          <svg viewBox="-12 -12 24 24"><path d="M0,-11 L2.6,-3 L11,-2.2 L4.6,2.6 L6.8,10.6 L0,6 L-6.8,10.6 L-4.6,2.6 L-11,-2.2 L-2.6,-3 Z"/></svg>
+        </div>
         <div class="kicker">PERSONAL DIGITAL ASSISTANT</div>
-        <h1>Чем могу<br>помочь?</h1>
+        <h1>Всё под<br>контролем</h1>
         <p>Заявки, поддержка и общение с ассистентом — в одном аккуратном пространстве.</p>
       </div>
 
       <div class="tiles">
         <div class="tile card" data-go="ai">
-          <div class="tile-emoji">✨</div>
+          <svg class="st st-spark" viewBox="-24 -24 48 48" aria-hidden="true">
+            <g class="tf sA"><path d="M0,-14 L3,-3.6 L14,-2.4 L4.6,3 L7,13 L0,7 L-7,13 L-4.6,3 L-14,-2.4 L-3,-3.6 Z" fill="#ffd66b"/></g>
+            <g class="tf sB"><path d="M12,-14 L13.6,-9 L18.6,-7.4 L13.6,-5.8 L12,-0.8 L10.4,-5.8 L5.4,-7.4 L10.4,-9 Z" fill="#fff3cf"/></g>
+            <g class="tf sC"><path d="M-13,7 L-11.6,11 L-7.6,12.4 L-11.6,13.8 L-13,17.8 L-14.4,13.8 L-18.4,12.4 L-14.4,11 Z" fill="#ffe9a8"/></g>
+            <circle class="orb" cx="0" cy="0" r="1.8" fill="#fff"/>
+          </svg>
           <h3>AI-помощник</h3>
           <p>Контекстный диалог по вопросам сервиса</p>
         </div>
         <div class="tile card" data-go="order">
-          <div class="tile-emoji">📝</div>
+          <svg class="st st-pen" viewBox="-24 -24 48 48" aria-hidden="true">
+            <path class="ln" d="M-15,12 L15,12" stroke="#8a8a92" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <g class="pen">
+              <path d="M-2,-16 L10,-4 L4,2 L-8,-10 Z" fill="#ffd66b"/>
+              <path d="M4,2 L10,-4 L13,-1 L7,5 Z" fill="#f2b34e"/>
+              <path d="M-8,-10 L-2,-16 L-5,-19 L-11,-13 Z" fill="#e9e9ee"/>
+              <path d="M-8.6,10.6 L-8,-10 L-2,-16 L-2.6,4.6 Z" fill="#fff" opacity="0"/>
+              <path d="M-2.6,4.6 L4,2 L-2,10 Z" fill="#3a3a40"/>
+              <path d="M-2,10 L-2.6,4.6 L-0.4,6.8 Z" fill="#111"/>
+            </g>
+          </svg>
           <h3>Заявка</h3>
           <p>Оставить запрос и получить ответ</p>
         </div>
         <div class="tile card" data-go="support">
-          <div class="tile-emoji">🛠️</div>
+          <svg class="st st-help" viewBox="-24 -24 48 48" aria-hidden="true">
+            <g class="tf gear" transform="translate(-6,-2)">
+              <circle cx="0" cy="0" r="7.4" fill="none" stroke="#9cc4ff" stroke-width="3.2"/>
+              <g stroke="#9cc4ff" stroke-width="3" stroke-linecap="round">
+                <path d="M0,-11 L0,-8.4"/><path d="M0,11 L0,8.4"/>
+                <path d="M-11,0 L-8.4,0"/><path d="M11,0 L8.4,0"/>
+                <path d="M-7.8,-7.8 L-6,-6"/><path d="M7.8,7.8 L6,6"/>
+                <path d="M-7.8,7.8 L-6,6"/><path d="M7.8,-7.8 L6,-6"/>
+              </g>
+            </g>
+            <g stroke="#cfe2ff" stroke-width="2.6" stroke-linecap="round" fill="none">
+              <path class="w1" d="M8,14 A8,8 0 0 0 8,-2"/>
+              <path class="w2" d="M13,16 A12,12 0 0 0 13,-4"/>
+              <path class="w3" d="M18,18 A16,16 0 0 0 18,-6"/>
+            </g>
+          </svg>
           <h3>Поддержка</h3>
           <p>Связь напрямую с администратором</p>
         </div>
         <div class="tile card" data-go="profile">
-          <div class="tile-emoji">👤</div>
+          <svg class="st st-user" viewBox="-24 -24 48 48" aria-hidden="true">
+            <circle class="ring" cx="0" cy="0" r="17" fill="none" stroke="#8fb7ff" stroke-width="2"/>
+            <g class="body">
+              <circle cx="0" cy="-5.4" r="6.2" fill="#8fb7ff"/>
+              <path d="M-10,12 C-10,4.6 -5.2,1.2 0,1.2 C5.2,1.2 10,4.6 10,12 Z" fill="#8fb7ff"/>
+            </g>
+          </svg>
           <h3>Профиль</h3>
           <p>Данные, заявки и документы</p>
         </div>
@@ -393,7 +481,6 @@
       <button class="back-btn" data-go="home">← Назад</button>
       <div class="hero card">
         <div class="glow"></div>
-        <div class="sticker s1">📝</div>
         <div class="kicker">НОВЫЙ ЗАПРОС</div>
         <h1>Заявка</h1>
         <p>Заполните три поля — заявка уйдёт администратору, ответ придёт в чат с ботом.</p>
@@ -420,7 +507,6 @@
       <button class="back-btn" data-go="home">← Назад</button>
       <div class="hero card">
         <div class="glow"></div>
-        <div class="sticker s1">🛠️</div>
         <div class="kicker">ОБРАЩЕНИЕ</div>
         <h1>Поддержка</h1>
         <p>Опишите вопрос одним сообщением — я передам его администратору.</p>
@@ -480,7 +566,7 @@
   </div>
 </div>
 
-<!-- ================= ОВЕРЛЕЙ ================= -->
+<!-- ================= ОВЕРЛЕЙ УВЕДОМЛЕНИЙ ================= -->
 <div class="overlay" id="overlay">
   <div class="box">
     <div class="tag" id="overlay-tag">NEV0R · SYSTEM</div>
@@ -489,9 +575,132 @@
   </div>
 </div>
 
+<!-- ================= ДОКУМЕНТЫ (окошко) ================= -->
+<div class="doc-overlay" id="doc-overlay">
+  <div class="doc-sheet">
+    <div class="doc-head">
+      <div class="doc-tag">NEV0R · ДОКУМЕНТ</div>
+      <button class="doc-close" id="doc-close">✕</button>
+    </div>
+    <h2 id="doc-title">Документ</h2>
+    <div class="doc-body" id="doc-body"></div>
+    <div class="doc-foot">АКТУАЛЬНАЯ ВЕРСИЯ · 16.12.2026 · ВОПРОСЫ — В РАЗДЕЛ «ПОДДЕРЖКА»</div>
+  </div>
+</div>
+
+<div hidden id="doc-policy-src">
+<b>Политика конфиденциальности NEV0R</b>
+<i>Дата обновления: 16.12.2026</i>
+
+Оператор персональных данных — администратор сервиса NEV0R (далее — «Оператор»).
+Эта Политика описывает обработку данных в Telegram-боте и Mini App NEV0R.
+
+<b>1. Какие данные обрабатываются</b>
+• Данные Telegram: ID, имя, username и язык, если они доступны.
+• Данные аккаунта: выбранный никнейм, дата регистрации и технические сведения о сессии.
+• Пароль при регистрации преобразуется в стойкий криптографический хэш с индивидуальной солью. Исходный пароль не сохраняется и не отправляется администратору.
+• События использования: открытие разделов, количество заявок и типы действий. Тексты запросов AI не сохраняются в журнале событий.
+• Данные заявки/поддержки, которые вы сами отправляете: имя, контакт и текст задачи/обращения.
+
+<b>2. Зачем используются данные</b>
+• Создать и защитить аккаунт, привязанный к Telegram ID.
+• Предоставить профиль, AI, заявки, услуги и поддержку.
+• Уведомить администратора о регистрации и обработать заявки/обращения.
+• Поддерживать безопасность, ограничивать злоупотребления и вести агрегированную статистику действий.
+
+<b>3. Уведомления администратору</b>
+При регистрации администратор получает никнейм, Telegram ID, доступные имя/username и время регистрации. Пароль и его хэш не передаются. Тексты заявок и обращений передаются администратору только для обработки соответствующего запроса.
+
+<b>4. AI-помощник</b>
+Текст вопроса и контекст диалога передаются настроенному внешнему AI-провайдеру для формирования ответа. Не отправляйте пароли, коды подтверждения, платёжные данные или конфиденциальную информацию. AI-ответы могут быть неточными.
+
+<b>5. Передача и хранение</b>
+Данные аккаунта, событий и заявок хранятся в SQLite на сервере, где запущен бот. Для работы используются Telegram и настроенный AI-провайдер. Администратор отвечает за доступ к серверу и резервным копиям. Данные не продаются.
+
+<b>6. Срок хранения и удаление</b>
+Данные хранятся пока нужны для работы аккаунта и обработки заявок. Запрос на доступ, исправление или удаление данных можно направить через поддержку. Удаление не применяется к данным, которые необходимо сохранить по законным основаниям.
+
+<b>7. Безопасность</b>
+Используйте уникальный пароль. Пароль хранится в виде хэша; токены сессии хранятся в БД только в виде хэша. Передача Mini App/API должна выполняться только через HTTPS.
+
+<b>8. Контакты и изменения</b>
+По вопросам данных используйте раздел «Поддержка» в боте. Актуальная версия Политики публикуется в Mini App.
+
+<b>9. Правовые основания обработки</b>
+Обработка персональных данных осуществляется в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных». Правовыми основаниями являются: согласие субъекта персональных данных (факт добровольного использования сервиса и отправки форм), а также необходимость исполнения его обращений и заявок.
+
+<b>10. Права субъекта персональных данных</b>
+Вы вправе: получать сведения об обработке своих персональных данных; требовать их уточнения, блокирования или удаления; отозвать согласие на обработку; обжаловать действия Оператора в уполномоченный орган по защите прав субъектов персональных данных или в суд. Запрос направляется через раздел «Поддержка»; срок рассмотрения — до 30 дней.
+
+<b>11. Cookie и локальное хранение</b>
+Сервис не использует рекламные cookie. В Mini App может применяться локальное хранение браузера (localStorage) для сохранения контекста диалога с AI-помощником и настроек интерфейса. Эти данные не передаются третьим лицам и удаляются кнопкой «Новый диалог» или очисткой данных браузера.
+
+<b>12. Трансграничная передача и зарубежные сервисы</b>
+Для работы сервиса используются Telegram и внешние AI-провайдеры, серверы которых могут находиться за пределами Российской Федерации. Используя сервис, вы соглашаетесь с передачей данных, указанных в разделе 1, таким сервисам в объёме, необходимом для их работы.
+
+<b>13. Несовершеннолетние</b>
+Сервис предназначен для лиц старше 18 лет. Если вы младше указанного возраста, прекратите использование сервиса.
+
+<b>14. Обновление Политики</b>
+Политика может обновляться. Актуальная версия всегда опубликована в Mini App, дата обновления указана в шапке документа. Продолжение использования сервиса после обновления означает согласие с новой редакцией.
+
+<b>15. Контакты для обращений по данным</b>
+Все обращения по вопросам персональных данных направляйте через раздел «Поддержка» в боте или Mini App. Ответ предоставляется в течение 30 дней.
+</div>
+
+<div hidden id="doc-terms-src">
+<b>Пользовательское соглашение NEV0R</b>
+<i>Дата обновления: 16.12.2026</i>
+
+Используя NEV0R, вы соглашаетесь с условиями ниже. Если вы не согласны, прекратите использование сервиса.
+
+<b>1. Аккаунт</b>
+Для доступа к функциям создаётся аккаунт, привязанный к Telegram ID. Вы выбираете никнейм и пароль. Не сообщайте пароль другим людям; администратор NEV0R не запрашивает его и не получает его.
+
+<b>2. Использование сервиса</b>
+Используйте бота и Mini App законно, не нарушайте права третьих лиц и не пытайтесь обходить ограничения доступа.
+
+<b>3. Заявки и поддержка</b>
+Отправка заявки не означает автоматического подтверждения услуги или её стоимости. Условия, сроки и цена согласуются с менеджером. Текст заявки/обращения передаётся администратору для ответа.
+
+<b>4. AI-помощник</b>
+Вопросы могут обрабатываться внешним AI-провайдером. Не передавайте пароли, коды, платёжные и иные конфиденциальные сведения. Ответы AI носят информационный характер и могут содержать ошибки.
+
+<b>5. Оплата</b>
+В текущей версии Mini App нет автоматической оплаты. Не считайте заявку или отображение статуса подтверждением платежа.
+
+<b>6. Доступность и ответственность</b>
+Сервис предоставляется «как есть»; возможны ошибки и перебои. Пользователь отвечает за сохранность своего пароля и содержание передаваемых данных.
+
+<b>7. Поддержка и изменения</b>
+Для вопросов используйте поддержку NEV0R. Условия могут обновляться; актуальная версия публикуется в Mini App.
+
+<b>8. Интеллектуальная собственность</b>
+Название NEV0R, логотип, дизайн интерфейса, тексты и иные материалы сервиса принадлежат Оператору или используются на законных основаниях. Запрещено их копирование и использование в коммерческих целях без письменного разрешения.
+
+<b>9. Ограничение ответственности</b>
+Ответы AI-помощника носят справочный характер, не являются офертой, юридической, финансовой или иной профессиональной консультацией. Оператор не несёт ответственности за решения, принятые на основании таких ответов.
+
+<b>10. Форс-мажор</b>
+Стороны освобождаются от ответственности за неисполнение обязательств вследствие обстоятельств непреодолимой силы (стихийные бедствия, действия органов власти, сбои сетей связи и иные обстоятельства, которые стороны не могли предотвратить разумными мерами).
+
+<b>11. Применимое право</b>
+К отношениям сторон применяется законодательство Российской Федерации.
+
+<b>12. Разрешение споров</b>
+Претензия направляется через раздел «Поддержка» и рассматривается в течение 30 дней. При недостижении соглашения спор разрешается в суде в порядке, установленном законодательством Российской Федерации.
+
+<b>13. Изменение условий</b>
+Условия могут обновляться; актуальная редакция публикуется в Mini App с указанием даты. Продолжение использования сервиса означает согласие с новой редакцией.
+
+<b>14. Недействительность отдельных положений</b>
+Признание отдельных положений Соглашения недействительными не влияет на действительность остальных положений.
+</div>
+
 <!-- ================= НАВИГАЦИЯ ================= -->
 <nav class="nav">
   <div class="nav-inner" id="nav-inner">
+    <div class="nav-pill" id="nav-pill"></div>
     <button data-go="home" class="active">
       <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
       Главная
@@ -510,11 +719,13 @@
 
 <script>
 /* =========================================================
-   NEV0R Mini App v4 — мягкий визуал + исправления:
-   - адаптив: ничего не нужно двигать/скроллить вбок
-   - заставка плавно перетекает в приложение, не налезает на меню
-   - ИИ-чат: цепочка каналов + умное ожидание лимита + запасной путь через бота
-   - звёздное поле: плавные pose-переходы между разделами
+   NEV0R Mini App v5 — финальная сборка:
+   - ИИ реально отвечает: живой POST-канал + мгновенная база NEV0R
+     при занятой сети + фоновый дожёст AI-ответа + «Через бота»
+   - Политика и Соглашение открываются окошком ВНУТРИ миниаппа
+   - живые анимированные стикеры (SVG), «дышащий» интерфейс
+   - навигация: точка-индикатор впереди, «капсула» чуть отстаёт
+   - адаптив: ничего не нужно двигать; заставка — мягкий кроссфейд
    ========================================================= */
 
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -536,6 +747,8 @@ function haptic(kind) {
   } catch (e) {}
 }
 
+function sleep(ms) { return new Promise(res => setTimeout(res, ms)); }
+
 /* ================= Заставка «терминал» → кроссфейд ================= */
 (function splash() {
   const el = document.getElementById('splash');
@@ -550,8 +763,8 @@ function haptic(kind) {
   const close = () => {
     if (closed) return;
     closed = true;
-    el.classList.add('hide');      // заставка мягко гаснет
-    app.classList.add('show');     // приложение мягко проявляется
+    el.classList.add('hide');
+    app.classList.add('show');
     setTimeout(() => { el.style.display = 'none'; }, 900);
     haptic('light');
   };
@@ -671,7 +884,7 @@ const sky = (function () {
   return { setPose };
 })();
 
-/* ================= Навигация ================= */
+/* ================= Навигация: точка впереди, «капсула» отстаёт ================= */
 const panels = {
   home: document.getElementById('panel-home'),
   ai: document.getElementById('panel-ai'),
@@ -681,9 +894,10 @@ const panels = {
 };
 const navBtns = Array.from(document.querySelectorAll('.nav button'));
 const navDot = document.getElementById('nav-dot');
+const navPill = document.getElementById('nav-pill');
 const MAIN_TABS = { home: 'home', ai: 'ai', profile: 'profile', order: 'home', support: 'home' };
 
-function moveDot(name) {
+function moveIndicator(name) {
   const tab = MAIN_TABS[name];
   const btn = navBtns.find(b => b.dataset.go === tab);
   navBtns.forEach(b => b.classList.toggle('active', b.dataset.go === tab && (name === tab)));
@@ -691,15 +905,19 @@ function moveDot(name) {
     const x = btn.offsetLeft + btn.offsetWidth / 2;
     navDot.style.transform = 'translateX(' + x + 'px) translateX(-50%)';
     navDot.style.opacity = '1';
+    navPill.style.width = btn.offsetWidth + 'px';
+    navPill.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
+    navPill.style.opacity = '1';
   } else {
     navDot.style.opacity = '0';
+    navPill.style.opacity = '0';
   }
 }
 
 function showPanel(name) {
   if (!panels[name]) return;
   Object.keys(panels).forEach(k => panels[k].classList.toggle('active', k === name));
-  moveDot(name);
+  moveIndicator(name);
   sky.setPose(name);
   haptic('light');
   window.scrollTo({ top: 0, behavior: 'auto' });
@@ -709,12 +927,12 @@ document.querySelectorAll('[data-go]').forEach(el => {
   el.addEventListener('click', () => showPanel(el.dataset.go));
 });
 
-window.addEventListener('load', () => moveDot('home'));
+window.addEventListener('load', () => moveIndicator('home'));
 window.addEventListener('resize', () => {
   const current = document.querySelector('.panel.active');
-  if (current) moveDot(current.id.replace('panel-', ''));
+  if (current) moveIndicator(current.id.replace('panel-', ''));
 });
-setTimeout(() => moveDot('home'), 60);
+setTimeout(() => moveIndicator('home'), 60);
 
 /* ================= Профиль ================= */
 (function profile() {
@@ -755,7 +973,27 @@ function updateMeta() {
   el.textContent = 'ИИ-СООБЩЕНИЙ · ' + n;
 }
 
-/* ================= AI: цепочка каналов ================= */
+/* ================= Документы: окошко внутри миниаппа ================= */
+function openDoc(kind) {
+  const src = document.getElementById(kind === 'terms' ? 'doc-terms-src' : 'doc-policy-src');
+  document.getElementById('doc-title').textContent =
+    kind === 'terms' ? 'Пользовательское соглашение' : 'Политика конфиденциальности';
+  const body = document.getElementById('doc-body');
+  body.innerHTML = src.innerHTML;
+  body.scrollTop = 0;
+  document.getElementById('doc-overlay').classList.add('show');
+  haptic('light');
+}
+document.getElementById('doc-close').addEventListener('click', () => {
+  document.getElementById('doc-overlay').classList.remove('show');
+});
+document.getElementById('doc-overlay').addEventListener('click', (e) => {
+  if (e.target.id === 'doc-overlay') {
+    document.getElementById('doc-overlay').classList.remove('show');
+  }
+});
+
+/* ================= AI: живой канал + база NEV0R ================= */
 const AI_POLICY = [
   'Ты — AI-ассистент сервиса NEV0R. NEV0R — персональная цифровая система управления: заявки, услуги, поддержка пользователей, профиль и работа сервиса.',
   'Правила:',
@@ -764,8 +1002,6 @@ const AI_POLICY = [
   '3. Отвечай по делу: коротко для простых вопросов, структурированно — для сложных. Не выдумывай цены, сроки и условия: если данных нет, предложи уточнить у менеджера или в поддержке.',
   '4. Обращайся на «вы», дружелюбно и профессионально. Учитывай контекст диалога.'
 ].join('\n');
-
-const AI_POLICY_SHORT = 'Ты — ассистент NEV0R. Отвечай только по теме NEV0R (заявки, услуги, поддержка, профиль). На посторонние темы вежливо откажи. Отвечай коротко, на «вы».';
 
 const CHAT_KEY = 'nev0r_ai_chat_v1';
 let chat = [];
@@ -840,17 +1076,26 @@ function makeMessages(userText) {
     .concat([{ role: 'user', content: userText }]);
 }
 
-/* Возвращает: { text } | { rate: секунды } | { fail: true } */
-async function askAI(userText) {
+/* Одна попытка: { text } | { rate: секунды } | { fail: true } */
+async function tryAI(userText) {
   const models = ['openai-fast', 'mistral'];
   for (const model of models) {
     try {
-      const resp = await fetchWithTimeout('https://text.pollinations.ai/openai', {
+      const resp = await fetchWithTimeout('https://text.pollinations.ai/openai?referrer=nev0r', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: model, messages: makeMessages(userText), temperature: 0.4 })
-      }, 24000);
-      if (resp.status === 402) return { rate: 46 };
+        body: JSON.stringify({
+          model: model,
+          referrer: 'nev0r',
+          messages: makeMessages(userText),
+          temperature: 0.4
+        })
+      }, 26000);
+      if (resp.status === 402) {
+        const raw = await resp.text();
+        const m = /Retry after (\d+)s/.exec(raw);
+        return { rate: (m ? parseInt(m[1], 10) : 45) + 1 };
+      }
       if (resp.ok) {
         const data = await resp.json();
         const c = data && data.choices && data.choices[0] && data.choices[0].message &&
@@ -859,32 +1104,70 @@ async function askAI(userText) {
       }
     } catch (e) { /* следующий канал */ }
   }
-
-  try {
-    const ctx = chat.slice(-6)
-      .map(m => (m.role === 'user' ? 'Пользователь: ' : 'Ассистент: ') + m.content)
-      .join('\n');
-    const full = AI_POLICY_SHORT + (ctx ? '\nКонтекст:\n' + ctx : '') + '\nПользователь: ' + userText;
-    const url = 'https://text.pollinations.ai/' + encodeURIComponent(full.slice(0, 2400)) +
-      '?model=openai-fast';
-    const r2 = await fetchWithTimeout(url, {}, 24000);
-    if (r2.status === 402) return { rate: 46 };
-    if (r2.ok) {
-      const text = (await r2.text()).trim();
-      if (text && !text.startsWith('{"success":false')) return { text: text };
-    }
-  } catch (e) { /* запасной путь */ }
-
   return { fail: true };
+}
+
+function pushAnswer(text) {
+  addMessage('bot', text);
+  chat.push({ role: 'assistant', content: text.slice(0, 600) });
+  saveChat();
+  haptic('success');
+}
+
+/* Мгновенная база NEV0R — чтобы чат никогда не «умирал» */
+const FAQ = [
+  { keys: ['заявк', 'оформить', 'заказ'], answer:
+    'Оформить заявку просто: откройте раздел «Заявка» (на главном экране или в Профиле), укажите имя, контакт и описание задачи и нажмите «Отправить заявку». Бот подтвердит регистрацию, а условия, сроки и цену согласует менеджер.' },
+  { keys: ['услуг', 'чем занимаетесь', 'что делаете'], answer:
+    'NEV0R работает через заявку: опишите задачу в разделе «Заявка» — менеджер подберёт решение и согласует сроки и стоимость. Универсального каталога нет: услуги формируются под вашу задачу.' },
+  { keys: ['поддержк', 'связаться', 'связи', 'администратор', 'помочь человек'], answer:
+    'Связаться с поддержкой: раздел «Поддержка» → опишите вопрос → «Отправить в поддержку». Администратор ответит в чате с ботом. Можно также написать боту напрямую командой /start.' },
+  { keys: ['что такое', 'nev0r', 'нев0r', 'о сервисе', 'сервис'], answer:
+    'NEV0R — персональная цифровая система управления: Telegram-бот и Mini App. Заявки, поддержка, AI-помощник, профиль и документы — в одном пространстве. Разделы — внизу экрана.' },
+  { keys: ['документ', 'политик', 'конфиденциальн', 'соглашени', 'данн'], answer:
+    'Политика конфиденциальности и Пользовательское соглашение — в разделе «Профиль». Они откроются прямо в миниаппе. По вопросам ваших данных — раздел «Поддержка».' },
+  { keys: ['оплат', 'цен', 'стоимост', 'тариф'], answer:
+    'Условия, сроки и стоимость согласуются с менеджером после заявки. Автоматической оплаты в Mini App нет.' },
+  { keys: ['профил', 'аккаунт', 'id'], answer:
+    'Профиль: раздел «Профиль» внизу — данные Telegram, ID (нажмите, чтобы скопировать), меню заявок и документов.' }
+];
+
+function faqAnswer(q) {
+  const s = q.toLowerCase();
+  for (const f of FAQ) {
+    if (f.keys.some(k => s.includes(k))) return f.answer;
+  }
+  return null;
+}
+
+/* Фоновый дожёст настоящего AI-ответа (когда сеть освободится) */
+function scheduleBackgroundAI(text, delayMs) {
+  setTimeout(async () => {
+    const res = await tryAI(text);
+    if (res.text) {
+      addMessage('sys', '✦ ОТВЕТ ИИ');
+      pushAnswer(res.text);
+      return;
+    }
+    if (res.rate) {
+      setTimeout(async () => {
+        const res2 = await tryAI(text);
+        if (res2.text) {
+          addMessage('sys', '✦ ОТВЕТ ИИ');
+          pushAnswer(res2.text);
+        }
+      }, Math.min(res.rate, 50) * 1000);
+    }
+  }, delayMs);
 }
 
 function waitSeconds(sec) {
   return new Promise(res => {
     let left = sec;
-    const div = addMessage('sys', 'СВОБОДНЫЙ ЛИМИТ ИИ: 1 ОТВЕТ В 45 СЕК · АВТОПОВТОР ЧЕРЕЗ ' + left + ' С');
+    const div = addMessage('sys', 'СЕТЬ ИИ ЗАНЯТА · ЖДУ СВОБОДНОГО ОКНА · АВТОПОВТОР ЧЕРЕЗ ' + left + ' С');
     const timer = setInterval(() => {
       left -= 1;
-      div.textContent = 'СВОБОДНЫЙ ЛИМИТ ИИ: 1 ОТВЕТ В 45 СЕК · АВТОПОВТОР ЧЕРЕЗ ' + Math.max(left, 0) + ' С';
+      div.textContent = 'СЕТЬ ИИ ЗАНЯТА · ЖДУ СВОБОДНОГО ОКНА · АВТОПОВТОР ЧЕРЕЗ ' + Math.max(left, 0) + ' С';
       if (left <= 0) { clearInterval(timer); div.remove(); res(); }
     }, 1000);
   });
@@ -906,32 +1189,52 @@ async function sendChat(textArg) {
   btnSend.disabled = true;
   showTyping();
 
-  let res = await askAI(text.slice(0, 1200));
+  // 1) живая попытка
+  let res = await tryAI(text.slice(0, 1200));
 
-  if (res.rate) {
+  // 2) сеть занята быстро (402) → сразу решаем: база или ожидание
+  if (!res.text && res.rate) {
     hideTyping();
-    await waitSeconds(res.rate);
+    const fq = faqAnswer(text);
+    if (fq) {
+      busy = false;
+      btnSend.disabled = false;
+      pushAnswer(fq);
+      addMessage('sys', '⚙ БЫСТРЫЙ ОТВЕТ ИЗ БАЗЫ NEV0R · ИИ ОТВЕТЯТ ДОПОЛНИТЕЛЬНО');
+      scheduleBackgroundAI(text.slice(0, 1200), Math.min(res.rate, 50) * 1000);
+      return;
+    }
+    await waitSeconds(Math.min(res.rate, 50));
     showTyping();
-    res = await askAI(text.slice(0, 1200));
+    res = await tryAI(text.slice(0, 1200));
+    hideTyping();
+  } else if (!res.text && res.fail) {
+    // 3) сетевая ошибка → одна тихая повторная попытка
+    hideTyping();
+    addMessage('sys', 'СЕТЬ МЕДЛИТ · ПРОБУЮ ЕЩЁ РАЗ…');
+    await sleep(6000);
+    showTyping();
+    res = await tryAI(text.slice(0, 1200));
+    hideTyping();
   }
 
-  hideTyping();
   busy = false;
   btnSend.disabled = false;
 
   if (res.text) {
-    addMessage('bot', res.text);
-    chat.push({ role: 'assistant', content: res.text.slice(0, 600) });
-    saveChat();
-    haptic('success');
+    pushAnswer(res.text);
     return;
   }
 
-  if (res.rate) {
-    addMessage('err', 'Лимит снова активен · подождите несколько минут или спросите через бота.');
-  } else {
-    addMessage('err', 'Не удалось связаться с ИИ. Проверьте интернет и попробуйте ещё раз — или напишите в раздел «Поддержка».');
+  const fq = faqAnswer(text);
+  if (fq) {
+    pushAnswer(fq);
+    addMessage('sys', '⚙ БЫСТРЫЙ ОТВЕТ ИЗ БАЗЫ NEV0R · ИИ ОТВЕТЯТ ДОПОЛНИТЕЛЬНО');
+    scheduleBackgroundAI(text.slice(0, 1200), 45000);
+    return;
   }
+
+  addMessage('err', 'Не удалось получить ответ ИИ прямо сейчас. Попробуйте ещё раз — или спросите через бота, он ответит в чате.');
   haptic('error');
   addSysActions([
     ['⟳ ПОВТОРИТЬ', () => sendChat(text)],
@@ -967,7 +1270,7 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 
 renderChat();
 
-/* ================= sendData: заявки, поддержка, профиль, документы ================= */
+/* ================= sendData: заявки, поддержка, профиль ================= */
 function sendData(payload) {
   const data = JSON.stringify(payload);
   if (tg && tg.sendData) {
@@ -1026,14 +1329,8 @@ document.getElementById('btn-profile').addEventListener('click', () => {
   haptic('light');
   sendData({ type: 'profile' });
 });
-document.getElementById('btn-policy').addEventListener('click', () => {
-  haptic('light');
-  sendData({ type: 'docs', doc: 'policy' });
-});
-document.getElementById('btn-terms').addEventListener('click', () => {
-  haptic('light');
-  sendData({ type: 'docs', doc: 'agreement' });
-});
+document.getElementById('btn-policy').addEventListener('click', () => openDoc('policy'));
+document.getElementById('btn-terms').addEventListener('click', () => openDoc('terms'));
 </script>
 </body>
 </html>
