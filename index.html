@@ -2,1128 +2,955 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>NEV0R</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   :root{
-    --bg:#030304;
-    --text:#f5f5f7;
-    --muted:#9a9aa3;
-    --muted2:#6d6d75;
-    --card:rgba(255,255,255,.045);
-    --card2:rgba(255,255,255,.07);
+    --bg:#050505;
+    --card:rgba(17,17,17,.78);
+    --card2:#161616;
     --line:rgba(255,255,255,.09);
-    --green:#34d399;
-    --ease:cubic-bezier(.22,.8,.26,1);
+    --line2:rgba(255,255,255,.16);
+    --text:#ffffff;
+    --muted:#a1a1aa;
+    --muted2:#71717a;
+    --ok:#34c759;
+    --danger:#ff453a;
+    --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;
+    --ease:cubic-bezier(.22,1,.36,1);
   }
-  html,body{ height:100%; }
-  body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-    overflow:hidden;
-    overscroll-behavior:none;
-    -webkit-font-smoothing:antialiased;
-  }
-  button{ font-family:inherit; }
-  ::selection{ background:rgba(255,255,255,.85); color:#000; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
+  body{min-height:100vh;overflow-x:hidden}
+  button,input,textarea{font:inherit;color:inherit}
+  input,textarea{outline:none}
+  ::selection{background:rgba(255,255,255,.18)}
 
-  /* ---------- ЖИВОЙ ФОН: звёздное небо-паутинка ---------- */
-  #sky{ position:fixed; inset:0; z-index:0; display:block; }
-  .orb{ position:fixed; border-radius:50%; filter:blur(70px); z-index:1; pointer-events:none; opacity:.55; }
-  .orb-a{ width:340px; height:340px; left:-120px; top:-80px; background:radial-gradient(circle,rgba(120,160,255,.20),transparent 65%); animation:driftA 26s ease-in-out infinite alternate; }
-  .orb-b{ width:300px; height:300px; right:-110px; bottom:6%; background:radial-gradient(circle,rgba(255,255,255,.10),transparent 65%); animation:driftB 32s ease-in-out infinite alternate; }
-  @keyframes driftA{ from{ transform:translate(0,0) scale(1);} to{ transform:translate(70px,50px) scale(1.15);} }
-  @keyframes driftB{ from{ transform:translate(0,0) scale(1.1);} to{ transform:translate(-60px,-40px) scale(.95);} }
-  .vignette{ position:fixed; inset:0; z-index:1; pointer-events:none;
-    background:radial-gradient(120% 90% at 50% 30%, transparent 55%, rgba(0,0,0,.55) 100%); }
+  /* ---------- Фон: звёздное поле ---------- */
+  #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% -8%, rgba(255,255,255,.055), transparent 62%),
+      linear-gradient(180deg, rgba(0,0,0,.02) 0%, rgba(0,0,0,.30) 100%);}
 
-  /* ---------- ЗАСТАВКА-ТЕРМИНАЛ ---------- */
-  #splash{
-    position:fixed; inset:0; z-index:50;
-    background:linear-gradient(180deg, rgba(0,0,0,.72), rgba(0,0,0,.88));
-    display:flex; align-items:center; justify-content:center;
-    transition:opacity .7s ease, visibility .7s;
-    cursor:pointer;
-  }
-  #splash.done{ opacity:0; visibility:hidden; }
-  #splash.done .splash-inner{ transform:scale(.94); filter:blur(6px); opacity:0; }
-  .splash-inner{ text-align:left; width:min(330px,82vw); transition:transform .7s var(--ease), opacity .6s ease, filter .7s ease; }
-  .splash-logo{ font-size:30px; font-weight:900; letter-spacing:-.5px; margin-bottom:26px; }
-  .splash-logo span{ color:var(--muted); }
-  .splash-logo small{ display:block; font-size:10px; font-weight:600; letter-spacing:4px; color:var(--muted2); margin-top:6px; }
-  .terminal{ font-family:'JetBrains Mono',monospace; font-size:13px; line-height:2; color:#b9b9c2; min-height:112px; }
-  .tline{ white-space:nowrap; overflow:hidden; }
-  .tline.final{ color:#fff; font-weight:600; }
-  .cursor{ display:inline-block; width:8px; height:15px; background:#fff; margin-left:4px; vertical-align:-2px; animation:blink 1s steps(1) infinite; box-shadow:0 0 10px rgba(255,255,255,.8); }
-  @keyframes blink{ 50%{ opacity:0; } }
-  .splash-bar{ margin-top:26px; width:180px; height:2px; border-radius:2px; background:rgba(255,255,255,.12); overflow:hidden; }
-  .splash-bar i{ display:block; height:100%; width:0%; background:#fff; border-radius:2px; transition:width .18s linear; box-shadow:0 0 8px rgba(255,255,255,.7); }
-  .splash-hint{ position:absolute; bottom:calc(26px + env(safe-area-inset-bottom)); left:0; right:0; text-align:center; font-size:11px; letter-spacing:2px; color:var(--muted2); animation:hintPulse 2.4s ease-in-out infinite; }
-  @keyframes hintPulse{ 0%,100%{opacity:.45;} 50%{opacity:.9;} }
+  /* ---------- Заставка «терминал» ---------- */
+  #splash{position:fixed;inset:0;z-index:90;background:rgba(5,5,5,.55);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+    transition:opacity .7s ease, visibility 0s linear .7s;}
+  #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .splash-mark{width:58px;height:58px;border:1px solid var(--line2);display:flex;
+    align-items:center;justify-content:center;font-weight:800;font-size:22px;letter-spacing:1px}
+  .splash-lines{font-family:var(--mono);font-size:12.5px;line-height:2.1;color:var(--muted);
+    min-width:262px;letter-spacing:.4px}
+  .splash-lines .ln{opacity:0;white-space:nowrap}
+  .splash-lines .ln.show{opacity:1}
+  .splash-lines .ok{color:var(--ok)}
+  .caret{display:inline-block;width:8px;height:14px;background:var(--text);
+    vertical-align:-2px;margin-left:4px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
 
-  /* ---------- КАРКАС ---------- */
-  .app{
-    position:relative; z-index:2; height:100vh; height:100dvh;
-    display:flex; flex-direction:column;
-    opacity:0; transform:translateY(18px) scale(.996);
-    transition:opacity .85s ease .05s, transform .85s var(--ease) .05s;
-  }
-  body.ready .app{ opacity:1; transform:none; }
+  /* ---------- Каркас ---------- */
+  .app{position:relative;z-index:2;min-height:100vh;padding:14px 18px 118px;max-width:720px;margin:0 auto}
 
-  .topbar{ display:flex; align-items:center; justify-content:space-between; padding:calc(14px + env(safe-area-inset-top)) 20px 8px; }
-  .brand{ display:flex; align-items:center; gap:12px; }
-  .logo-badge{ width:44px; height:44px; border-radius:14px; background:#fff; color:#000; font-size:23px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 24px rgba(255,255,255,.18); }
-  .brand-name{ font-size:21px; font-weight:800; letter-spacing:-.4px; line-height:1; }
-  .brand-sub{ font-size:9px; font-weight:600; letter-spacing:3.5px; color:var(--muted); margin-top:4px; }
-  .online{ display:flex; align-items:center; gap:7px; padding:8px 13px; border-radius:999px; background:rgba(52,211,153,.10); border:1px solid rgba(52,211,153,.28); color:#7ee2bb; font-size:11px; font-weight:700; letter-spacing:1.6px; }
-  .online i{ width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(52,211,153,.6); animation:pulseDot 2s infinite; }
-  @keyframes pulseDot{ 0%{ box-shadow:0 0 0 0 rgba(52,211,153,.55);} 70%{ box-shadow:0 0 0 8px rgba(52,211,153,0);} 100%{ box-shadow:0 0 0 0 rgba(52,211,153,0);} }
+  /* ---------- Шапка ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;margin:2px 0 22px;
+    animation:fadeDown .6s var(--ease) both}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--line2);font-weight:800;font-size:18px;letter-spacing:.5px}
+  .brand-name{font-size:19px;font-weight:800;letter-spacing:.2px}
+  .brand-sub{font-family:var(--mono);font-size:8.5px;color:var(--muted2);letter-spacing:3px;margin-top:2px}
+  .chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border:1px solid var(--line);
+    font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--muted)}
+  .chip .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);
+    box-shadow:0 0 9px rgba(52,199,89,.8);animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 
-  .stage{ position:relative; flex:1; overflow:hidden; }
-  .screen{
-    position:absolute; inset:0; overflow-y:auto; overflow-x:hidden;
-    padding:8px 0 18px; scrollbar-width:none;
-    opacity:0; transform:translateY(20px) scale(.992); pointer-events:none;
-    transition:opacity .5s ease, transform .6s var(--ease);
-    -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
-  }
-  .screen::-webkit-scrollbar{ display:none; }
-  .screen.active{ opacity:1; transform:none; pointer-events:auto; }
-  .screen.active .rise{ opacity:0; animation:riseIn .7s var(--ease) both; animation-delay:var(--d,0s); }
-  @keyframes riseIn{ from{ opacity:0; transform:translateY(24px);} to{ opacity:1; transform:none;} }
+  /* ---------- Секции: мягкий кроссфейд ---------- */
+  .stack{display:grid}
+  .panel{grid-area:1/1;opacity:0;visibility:hidden;pointer-events:none;
+    transform:translate3d(0,18px,0);will-change:opacity,transform;
+    transition:opacity .42s var(--ease),transform .42s var(--ease),visibility 0s linear .42s}
+  .panel.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;
+    transition:opacity .46s var(--ease),transform .46s var(--ease),visibility 0s 0s}
+  .fade-up{animation:fadeUp .55s var(--ease) both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-  /* ---------- ГЛАВНАЯ ---------- */
-  .hero{
-    margin:12px 20px 0; border-radius:28px; padding:26px 24px 22px; position:relative; overflow:hidden;
-    background:linear-gradient(155deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 55%, rgba(255,255,255,.04));
-    border:1px solid rgba(255,255,255,.11);
-  }
-  .hero::before{ content:''; position:absolute; width:260px; height:260px; right:-90px; top:-110px; border-radius:50%;
-    background:radial-gradient(circle, rgba(255,255,255,.14), transparent 65%); }
-  .hero::after{ content:''; position:absolute; inset:0;
-    background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.07) 48%, transparent 62%);
-    transform:translateX(-120%); animation:shine 7s ease-in-out infinite; }
-  @keyframes shine{ 0%,55%{ transform:translateX(-120%);} 85%,100%{ transform:translateX(120%);} }
-  .hero-kicker{ display:flex; align-items:center; gap:10px; font-size:10px; font-weight:700; letter-spacing:3px; color:var(--muted); }
-  .hero-kicker::before{ content:''; width:22px; height:1px; background:var(--muted); }
-  .hero h1{ font-size:35px; font-weight:800; line-height:1.04; letter-spacing:-.8px; margin:16px 0 12px; position:relative; z-index:1; }
-  .hero p{ font-size:15px; line-height:1.5; color:#c6c6cd; max-width:300px; position:relative; z-index:1; }
-  .hero-foot{ display:flex; align-items:flex-end; justify-content:space-between; margin-top:22px; position:relative; z-index:1; }
-  .hero-sign{ font-size:13px; font-style:italic; color:var(--muted); }
-  .hero-pill{ padding:9px 15px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.05); font-size:11px; font-weight:700; letter-spacing:2px; color:var(--text); cursor:pointer; transition:transform .25s var(--ease), background .25s; }
-  .hero-pill:active{ transform:scale(.94); background:rgba(255,255,255,.12); }
+  /* ---------- Герой ---------- */
+  .hero{margin:10px 0 26px;position:relative;padding:20px 4px 4px}
+  .hero .kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:3.4px;color:var(--muted2);
+    display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .hero .kicker::before{content:"";width:34px;height:1px;background:var(--line2)}
+  .hero h1{margin:0 0 12px;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.6px}
+  .hero h1 .soft{color:var(--muted2)}
+  .hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.65;max-width:430px}
+  .corner{position:absolute;width:14px;height:14px;border:1px solid var(--line2)}
+  .corner.tl{top:0;left:0;border-right:0;border-bottom:0}
+  .corner.br{bottom:0;right:0;border-left:0;border-top:0}
 
-  .section-label{ display:flex; align-items:center; gap:14px; padding:24px 22px 12px; font-size:10.5px; font-weight:700; letter-spacing:3.5px; color:var(--muted); }
-  .section-label::after{ content:''; flex:1; height:1px; background:linear-gradient(90deg, rgba(255,255,255,.16), transparent); }
+  /* ---------- Списки-действия ---------- */
+  .list-title{font-family:var(--mono);font-size:9.5px;letter-spacing:3px;color:var(--muted2);
+    margin:26px 2px 10px;display:flex;align-items:center;gap:12px}
+  .list-title::after{content:"";flex:1;height:1px;background:var(--line)}
+  .row{display:flex;align-items:center;gap:15px;padding:17px 6px;cursor:pointer;
+    border-bottom:1px solid var(--line);transition:background .18s ease,padding-left .22s var(--ease)}
+  .row:first-of-type{border-top:1px solid var(--line)}
+  .row:active{background:rgba(255,255,255,.035);padding-left:12px}
+  .row .num{font-family:var(--mono);font-size:10px;color:var(--muted2);letter-spacing:1px;width:22px}
+  .row .rt{flex:1}
+  .row .rt h3{margin:0 0 3px;font-size:14.5px;font-weight:700;letter-spacing:.1px}
+  .row .rt p{margin:0;font-size:11px;color:var(--muted2);line-height:1.5}
+  .row .arrow{color:var(--muted2);font-family:var(--mono);font-size:15px;
+    transition:transform .22s var(--ease)}
+  .row:active .arrow{transform:translateX(4px)}
 
-  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 20px; }
-  .card{
-    position:relative; border-radius:24px; padding:18px; min-height:138px;
-    background:var(--card); border:1px solid var(--line);
-    display:flex; flex-direction:column; cursor:pointer; text-align:left; color:var(--text); width:100%;
-    transition:transform .3s var(--ease), background .3s, border-color .3s;
-  }
-  .card:active{ transform:scale(.965); background:var(--card2); }
-  .card-ico{ width:45px; height:45px; border-radius:15px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.08); display:flex; align-items:center; justify-content:center; }
-  .card-ico svg{ width:22px; height:22px; stroke:#fff; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .card-arrow{ position:absolute; top:16px; right:16px; color:var(--muted2); }
-  .card-arrow svg{ width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; }
-  .card h3{ font-size:17px; font-weight:700; margin-top:auto; padding-top:16px; }
-  .card p{ font-size:12.5px; line-height:1.45; color:var(--muted); margin-top:5px; }
+  .note{margin-top:22px;padding:15px 16px;border:1px solid var(--line);
+    font-size:11.5px;color:var(--muted2);line-height:1.65}
+  .note b{color:var(--muted)}
 
-  .wide-card{
-    margin:12px 20px 0; width:calc(100% - 40px); border-radius:24px; padding:18px;
-    background:linear-gradient(120deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
-    border:1px solid rgba(255,255,255,.11); color:var(--text);
-    display:flex; align-items:center; gap:14px; cursor:pointer; text-align:left;
-    transition:transform .3s var(--ease), background .3s;
-  }
-  .wide-card:active{ transform:scale(.98); }
-  .wide-ico{ width:48px; height:48px; flex:none; border-radius:50%; background:#fff; color:#000; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 26px rgba(255,255,255,.22); }
-  .wide-ico svg{ width:23px; height:23px; stroke:#000; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
-  .wide-card h3{ font-size:16.5px; font-weight:700; }
-  .wide-card p{ font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.4; }
-  .wide-arrow{ margin-left:auto; flex:none; width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.05); display:flex; align-items:center; justify-content:center; }
-  .wide-arrow svg{ width:15px; height:15px; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; }
+  /* ---------- AI-чат ---------- */
+  .chat-head{display:flex;align-items:center;justify-content:space-between;margin:2px 0 16px}
+  .chat-title h2{margin:0;font-size:17px;font-weight:800;letter-spacing:.2px}
+  .chat-title span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:2.6px;
+    color:var(--muted2);margin-top:4px}
+  .reset-btn{width:42px;height:42px;border:1px solid var(--line);background:transparent;
+    color:var(--muted);cursor:pointer;font-size:16px;transition:transform .3s var(--ease)}
+  .reset-btn:active{transform:rotate(-140deg)}
 
-  .status-strip{
-    margin:12px 20px 4px; border-radius:20px; padding:15px 18px;
-    background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07);
-    display:flex; align-items:center; gap:11px; font-size:13px; color:#cfcfd6;
-  }
-  .status-strip i{ width:8px; height:8px; flex:none; border-radius:50%; background:var(--green); animation:pulseDot 2s infinite; }
-  .status-strip b{ color:#fff; font-weight:700; }
-  .status-strip span{ margin-left:auto; font-size:12px; color:var(--muted); white-space:nowrap; }
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip-q{flex:0 0 auto;padding:10px 15px;border:1px solid var(--line);background:rgba(255,255,255,.03);
+    font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;
+    transition:border-color .18s ease,color .18s ease,transform .18s var(--ease)}
+  .chip-q:active{transform:scale(.96);border-color:var(--line2);color:var(--text)}
 
-  /* ---------- AI ---------- */
-  .screen-ai{ display:flex; flex-direction:column; overflow:hidden; padding:8px 20px 10px; }
-  .ai-head{ display:flex; align-items:center; justify-content:space-between; padding:6px 2px 2px; }
-  .ai-head h2{ font-size:21px; font-weight:800; letter-spacing:-.3px; }
-  .ai-head p{ font-size:12px; color:var(--muted); margin-top:3px; }
-  .ghost-btn{ width:40px; height:40px; flex:none; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.05); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .3s var(--ease), background .3s; }
-  .ghost-btn:active{ transform:scale(.9) rotate(-40deg); background:rgba(255,255,255,.12); }
-  .ghost-btn svg{ width:18px; height:18px; stroke:#fff; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
-  .chips{ display:flex; gap:8px; overflow-x:auto; padding:12px 2px 4px; scrollbar-width:none; flex:none; }
-  .chips::-webkit-scrollbar{ display:none; }
-  .chip{ flex:none; padding:9px 14px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.05); color:#e8e8ec; font-size:12.5px; font-weight:600; cursor:pointer; transition:transform .25s var(--ease), background .25s; }
-  .chip:active{ transform:scale(.94); background:rgba(255,255,255,.13); }
-  .msgs{ flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:12px 2px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-  .msgs::-webkit-scrollbar{ display:none; }
-  .msg{ max-width:84%; padding:12px 16px; border-radius:21px; font-size:14.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word; animation:msgIn .45s var(--ease) both; }
-  @keyframes msgIn{ from{ opacity:0; transform:translateY(12px) scale(.97);} to{ opacity:1; transform:none;} }
-  .msg.user{ align-self:flex-end; background:#fff; color:#000; border-bottom-right-radius:8px; font-weight:500; }
-  .msg.ai{ align-self:flex-start; background:rgba(255,255,255,.065); border:1px solid rgba(255,255,255,.08); border-bottom-left-radius:8px; }
-  .msg.err{ align-self:flex-start; background:rgba(255,120,120,.10); border:1px solid rgba(255,120,120,.25); border-bottom-left-radius:8px; }
-  .typing{ display:inline-flex; gap:5px; align-items:center; padding:4px 2px; }
-  .typing i{ width:7px; height:7px; border-radius:50%; background:#d8d8de; animation:tp 1.2s ease-in-out infinite; }
-  .typing i:nth-child(2){ animation-delay:.15s; } .typing i:nth-child(3){ animation-delay:.3s; }
-  @keyframes tp{ 0%,60%,100%{ transform:translateY(0); opacity:.4;} 30%{ transform:translateY(-5px); opacity:1;} }
-  .composer{ display:flex; gap:10px; align-items:flex-end; padding-top:8px; flex:none; }
-  .composer textarea{
-    flex:1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.11); border-radius:23px;
-    padding:13px 17px; color:#fff; font-family:inherit; font-size:15px; line-height:1.35; resize:none;
-    max-height:110px; outline:none; transition:border-color .3s;
-  }
-  .composer textarea:focus{ border-color:rgba(255,255,255,.35); }
-  .composer textarea::placeholder{ color:var(--muted2); }
-  .send-btn{ width:46px; height:46px; flex:none; border:none; border-radius:50%; background:#fff; color:#000; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 8px 24px rgba(255,255,255,.20); transition:transform .25s var(--ease), opacity .25s; }
-  .send-btn:active{ transform:scale(.9); }
-  .send-btn:disabled{ opacity:.35; box-shadow:none; }
-  .send-btn svg{ width:19px; height:19px; stroke:#000; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
-  .ai-note{ text-align:center; font-size:10.5px; color:var(--muted2); padding-top:9px; flex:none; }
+  .chat-\boxed{background:var(--card);border:1px solid var(--line);padding:16px 14px;
+    height:min(50vh,460px);overflow-y:auto;scroll-behavior:smooth}
+  .chat-box::-webkit-scrollbar{width:0}
+  .msg{max-width:87%;padding:12px 15px;font-size:13.8px;line-height:1.62;margin-bottom:11px;
+    white-space:pre-wrap;word-break:break-word;animation:msgIn .32s var(--ease) both}
+  @keyframes msgIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+  .msg.user{margin-left:auto;background:#fff;color:#000;font-weight:500}
+  .msg.bot{background:var(--card2);border:1px solid var(--line)}
+  .msg.sys{max-width:100%;background:transparent;border:1px dashed var(--line2);color:var(--muted2);
+    font-family:var(--mono);font-size:11px;text-align:center;padding:10px 14px;line-height:1.7}
+  .sys-actions{display:flex;gap:8px;justify-content:center;margin:2px 0 12px;
+    animation:msgIn .32s var(--ease) both}
+  .sys-actions button{padding:9px 14px;border:1px solid var(--line2);background:rgba(255,255,255,.05);
+    color:var(--text);font-family:var(--mono);font-size:11px;letter-spacing:.5px;cursor:pointer}
+  .typing{display:flex;gap:5px;align-items:center;padding:4px 2px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:var(--muted2);animation:blink2 1.15s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}
+  .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes blink2{0%,80%,100%{opacity:.22}40%{opacity:1}}
 
-  /* ---------- ПРОФИЛЬ ---------- */
-  .profile-card{
-    margin:12px 20px 0; border-radius:28px; padding:28px 22px 24px; text-align:center; position:relative; overflow:hidden;
-    background:linear-gradient(165deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 60%);
-    border:1px solid rgba(255,255,255,.11);
-  }
-  .profile-card::before{ content:''; position:absolute; width:240px; height:240px; left:50%; top:-150px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.15), transparent 65%); }
-  .ava{ width:86px; height:86px; margin:0 auto; border-radius:50%; background:#fff; color:#000; font-size:35px; font-weight:900; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; box-shadow:0 12px 34px rgba(255,255,255,.20); }
-  .ava img{ width:100%; height:100%; object-fit:cover; }
-  .profile-card h2{ font-size:22px; font-weight:800; margin-top:16px; letter-spacing:-.3px; position:relative; }
-  .profile-card .uname{ font-size:13.5px; color:var(--muted); margin-top:4px; position:relative; }
-  .id-chip{ display:inline-flex; align-items:center; gap:8px; margin-top:14px; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.05); font-family:'JetBrains Mono',monospace; font-size:12px; color:#dcdce2; cursor:pointer; position:relative; transition:transform .25s var(--ease), background .25s; }
-  .id-chip:active{ transform:scale(.94); background:rgba(255,255,255,.12); }
-  .id-chip svg{ width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .stats{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:12px 20px 0; }
-  .stat{ border-radius:20px; padding:15px 8px; text-align:center; background:var(--card); border:1px solid rgba(255,255,255,.07); }
-  .stat b{ font-size:16.5px; font-weight:800; display:block; }
-  .stat span{ font-size:10.5px; color:var(--muted); display:block; margin-top:4px; letter-spacing:.4px; }
-  .menu{ margin:10px 20px 0; border-radius:24px; background:var(--card); border:1px solid rgba(255,255,255,.07); padding:6px 18px; }
-  .menu-item{ display:flex; align-items:center; gap:13px; width:100%; padding:15px 0; background:none; border:none; border-bottom:1px solid rgba(255,255,255,.06); color:var(--text); font-size:15px; font-weight:600; cursor:pointer; text-align:left; transition:opacity .25s, transform .25s var(--ease); }
-  .menu-item:last-child{ border-bottom:none; }
-  .menu-item:active{ opacity:.6; transform:translateX(3px); }
-  .menu-ico{ width:39px; height:39px; flex:none; border-radius:13px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.07); display:flex; align-items:center; justify-content:center; }
-  .menu-ico svg{ width:18px; height:18px; stroke:#fff; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .menu-item .chev{ margin-left:auto; color:var(--muted2); }
-  .menu-item .chev svg{ width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; }
-  .profile-ver{ text-align:center; font-size:11px; color:var(--muted2); letter-spacing:2px; padding:20px 0 6px; }
+  .chat-input{display:flex;gap:10px;margin-top:13px}
+  .chat-input textarea{flex:1;background:rgba(255,255,255,.045);border:1px solid var(--line);
+    padding:14px 15px;font-size:14px;min-height:52px;max-height:118px;resize:none;line-height:1.5;
+    transition:border-color .18s ease}
+  .chat-input textarea:focus{border-color:rgba(255,255,255,.3)}
+  .send-btn{width:52px;height:52px;flex:0 0 52px;border:0;background:#fff;color:#000;
+    font-size:17px;cursor:pointer;transition:transform .16s var(--ease),opacity .16s ease}
+  .send-btn:active{transform:scale(.91)}
+  .send-btn:disabled{opacity:.35}
+  .hint{font-family:var(--mono);font-size:9.5px;color:var(--muted2);letter-spacing:.6px;
+    line-height:1.7;margin:12px 2px 0}
 
-  /* ---------- НИЖНЯЯ ПАНЕЛЬ: 3 раздела + плавающая точка ---------- */
-  .tabbar{
-    position:relative; margin:8px 16px calc(12px + env(safe-area-inset-bottom));
-    height:70px; border-radius:999px; padding:6px;
-    background:rgba(16,16,19,.68); border:1px solid rgba(255,255,255,.10);
-    backdrop-filter:blur(24px) saturate(150%); -webkit-backdrop-filter:blur(24px) saturate(150%);
-    display:flex; box-shadow:0 18px 44px rgba(0,0,0,.55);
-    flex:none; z-index:5;
-  }
-  .tab-pill{
-    position:absolute; top:6px; bottom:6px; left:6px; width:60px; border-radius:999px;
-    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.09);
-    transition:left .65s cubic-bezier(.68,0,.22,1.12), width .65s cubic-bezier(.68,0,.22,1.12);
-    z-index:1;
-  }
-  .tab-dot-el{
-    position:absolute; bottom:5px; left:0; width:5px; height:5px; border-radius:50%;
-    background:#fff; box-shadow:0 0 9px rgba(255,255,255,.95), 0 0 3px rgba(255,255,255,1);
-    transform:translateX(-50%);
-    transition:left .65s cubic-bezier(.45,1.45,.4,1);
-    z-index:3; pointer-events:none;
-  }
-  .tab{
-    flex:1; position:relative; z-index:2; background:none; border:none; cursor:pointer;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-    color:#8b8b93; font-size:11px; font-weight:600; padding-bottom:7px;
-    transition:color .4s ease, transform .3s var(--ease);
-  }
-  .tab:active{ transform:scale(.93); }
-  .tab svg{ width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:transform .45s var(--ease); }
-  .tab.active{ color:#fff; }
-  .tab.active svg{ transform:translateY(-1px) scale(1.08); }
+  /* ---------- Формы ---------- */
+  .field{margin-bottom:16px}
+  .field label{display:block;font-family:var(--mono);font-size:9px;letter-spacing:2.4px;
+    color:var(--muted2);margin:0 1px 9px}
+  .field input,.field textarea{width:100%;background:rgba(255,255,255,.04);
+    border:1px solid var(--line);padding:14px 15px;font-size:14.5px;
+    transition:border-color .18s ease,background .18s ease}
+  .field input:focus,.field textarea:focus{border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.065)}
+  .field textarea{min-height:116px;resize:none;line-height:1.55}
+  .btn{width:100%;border:0;padding:17px 18px;font-size:14px;font-weight:700;cursor:pointer;
+    letter-spacing:.4px;transition:transform .16s var(--ease),opacity .16s ease}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:#fff;color:#000}
+  .btn-back{display:inline-flex;align-items:center;gap:8px;background:transparent;border:0;
+    color:var(--muted2);font-family:var(--mono);font-size:10.5px;letter-spacing:2px;
+    cursor:pointer;padding:4px 0;margin-bottom:14px}
 
-  /* ---------- ВЫЕЗЖАЮЩАЯ ПАНЕЛЬ ---------- */
-  #backdrop{ position:fixed; inset:0; z-index:55; background:rgba(0,0,0,.55); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); opacity:0; pointer-events:none; transition:opacity .45s ease; }
-  #backdrop.open{ opacity:1; pointer-events:auto; }
-  #sheet{
-    position:fixed; left:0; right:0; bottom:0; z-index:60;
-    background:#101013; border-top:1px solid rgba(255,255,255,.12); border-radius:30px 30px 0 0;
-    transform:translateY(106%); transition:transform .58s cubic-bezier(.32,.72,.22,1);
-    max-height:88vh; max-height:88dvh; display:flex; flex-direction:column;
-    box-shadow:0 -20px 60px rgba(0,0,0,.6);
-  }
-  #sheet.open{ transform:none; }
-  .sheet-grab{ width:42px; height:4.5px; border-radius:4px; background:rgba(255,255,255,.22); margin:11px auto 4px; flex:none; }
-  .sheet-head{ display:flex; align-items:center; justify-content:space-between; padding:8px 22px 6px; flex:none; }
-  .sheet-head h3{ font-size:19px; font-weight:800; letter-spacing:-.2px; }
-  .x-btn{ width:35px; height:35px; border-radius:50%; border:none; background:rgba(255,255,255,.08); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .3s var(--ease); }
-  .x-btn:active{ transform:scale(.88) rotate(90deg); }
-  .x-btn svg{ width:15px; height:15px; stroke:#fff; fill:none; stroke-width:2.2; stroke-linecap:round; }
-  .sheet-body{ overflow-y:auto; padding:12px 22px calc(22px + env(safe-area-inset-bottom)); scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-  .sheet-body::-webkit-scrollbar{ display:none; }
-  .f-label{ font-size:12px; font-weight:600; color:var(--muted); margin:0 0 7px 2px; letter-spacing:.3px; }
-  .f-input, .f-select, .f-area{
-    width:100%; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.11); border-radius:16px;
-    padding:13px 16px; color:#fff; font-family:inherit; font-size:15px; outline:none; margin-bottom:15px;
-    transition:border-color .3s, background .3s; appearance:none; -webkit-appearance:none;
-  }
-  .f-area{ resize:vertical; min-height:96px; line-height:1.45; }
-  .f-input:focus, .f-select:focus, .f-area:focus{ border-color:rgba(255,255,255,.38); background:rgba(255,255,255,.08); }
-  .f-select option{ color:#000; }
-  .btn-primary{
-    width:100%; padding:15px; border:none; border-radius:18px; background:#fff; color:#000;
-    font-size:15.5px; font-weight:700; cursor:pointer; margin-top:2px;
-    box-shadow:0 10px 28px rgba(255,255,255,.16); transition:transform .25s var(--ease), opacity .25s;
-  }
-  .btn-primary:active{ transform:scale(.975); }
-  .svc-row{ display:flex; gap:13px; padding:15px 0; border-bottom:1px solid rgba(255,255,255,.06); align-items:flex-start; }
-  .svc-row:last-of-type{ border-bottom:none; }
-  .svc-row b{ font-size:15px; font-weight:700; display:block; }
-  .svc-row p{ font-size:12.5px; color:var(--muted); line-height:1.45; margin-top:3px; }
-  .svc-price{ margin-left:auto; flex:none; font-size:12.5px; color:#d8d8de; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); padding:6px 11px; border-radius:999px; white-space:nowrap; }
-  .doc-switch{ display:flex; gap:8px; margin-bottom:16px; }
-  .doc-chip{ flex:1; padding:11px; border-radius:15px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--text); font-size:13.5px; font-weight:600; cursor:pointer; transition:background .3s, color .3s, transform .25s var(--ease); }
-  .doc-chip:active{ transform:scale(.96); }
-  .doc-chip.sel{ background:#fff; color:#000; }
-  .doc-text{ font-size:13.5px; line-height:1.65; color:#d3d3da; }
-  .doc-text h4{ color:#fff; font-size:14.5px; margin:16px 0 6px; }
-  .doc-text h4:first-child{ margin-top:0; }
-  .doc-text p{ margin-bottom:8px; }
+  /* ---------- Профиль ---------- */
+  .identity{position:relative;border:1px solid var(--line);background:var(--card);
+    padding:34px 20px 26px;text-align:center;margin-bottom:14px}
+  .avatar{width:96px;height:96px;border-radius:50%;margin:0 auto 16px;overflow:hidden;
+    border:1px solid var(--line2);background:var(--card2);position:relative;
+    box-shadow:0 0 44px rgba(255,255,255,.10)}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .avatar .fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+    font-size:34px;font-weight:800}
+  .identity h2{margin:0 0 5px;font-size:23px;font-weight:800;letter-spacing:-.2px}
+  .identity .uname{margin:0 0 18px;color:var(--muted2);font-size:13.5px}
+  .id-chip{display:inline-flex;align-items:center;gap:11px;border:1px solid var(--line2);
+    padding:10px 16px;font-family:var(--mono);font-size:12px;letter-spacing:1.2px;cursor:pointer;
+    transition:background .18s ease}
+  .id-chip:active{background:rgba(255,255,255,.07)}
+  .id-chip .lbl{color:var(--muted2)}
+  .id-chip .cp{color:var(--muted2);font-size:10px}
 
-  /* ---------- ТОСТ + УСПЕХ ---------- */
-  #toast{
-    position:fixed; left:50%; bottom:104px; z-index:75; transform:translate(-50%,16px);
-    background:#fff; color:#000; padding:11px 19px; border-radius:999px;
-    font-size:13.5px; font-weight:600; opacity:0; pointer-events:none;
-    transition:opacity .4s ease, transform .45s var(--ease); box-shadow:0 14px 34px rgba(0,0,0,.5);
-    max-width:86vw; text-align:center;
-  }
-  #toast.show{ opacity:1; transform:translate(-50%,0); }
-  #success{ position:fixed; inset:0; z-index:80; background:rgba(0,0,0,.72); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; opacity:0; pointer-events:none; transition:opacity .45s ease; }
-  #success.show{ opacity:1; pointer-events:auto; }
-  #success h3{ font-size:18px; font-weight:800; margin-top:8px; }
-  #success p{ font-size:13.5px; color:var(--muted); text-align:center; max-width:270px; line-height:1.5; }
-  .check-svg{ width:88px; height:88px; }
-  .check-svg circle{ fill:none; stroke:#fff; stroke-width:2; stroke-dasharray:290; stroke-dashoffset:290; }
-  .check-svg path{ fill:none; stroke:#fff; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:60; stroke-dashoffset:60; }
-  #success.show circle{ animation:draw 0.7s var(--ease) forwards; }
-  #success.show path{ animation:draw 0.5s var(--ease) .55s forwards; }
-  @keyframes draw{ to{ stroke-dashoffset:0; } }
+  .meta-line{font-family:var(--mono);font-size:9.5px;letter-spacing:2.2px;color:var(--muted2);
+    text-align:center;margin:0 0 22px}
 
-  @media (max-width:360px){
-    .hero h1{ font-size:30px; }
-    .card{ min-height:128px; padding:15px; }
-  }
+  /* ---------- Оверлей ---------- */
+  .overlay{position:fixed;inset:0;z-index:50;background:rgba(5,5,5,.86);
+    display:none;align-items:center;justify-content:center;padding:28px}
+  .overlay.show{display:flex;animation:fadeUp .3s var(--ease) both}
+  .overlay .\boxed{border:1px solid var(--line2);background:#0c0c0c;padding:32px 26px;
+    text-align:center;max-width:320px;width:100%}
+  .overlay .tag{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--muted2);margin-bottom:12px}
+  .overlay h2{margin:0 0 10px;font-size:19px;font-weight:800}
+  .overlay p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.7}
+
+  /* ---------- Нижняя навигация (3 раздела + плавающая точка) ---------- */
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(8,8,8,.94);
+    border-top:1px solid var(--line)}
+  .nav-inner{position:relative;display:flex;max-width:720px;margin:0 auto;
+    padding:16px 8px calc(15px + env(safe-area-inset-bottom))}
+  .nav button{flex:1;background:transparent;border:0;color:var(--muted2);cursor:pointer;
+    padding:6px 0 10px;font-family:var(--mono);font-size:9.5px;letter-spacing:2.4px;
+    transition:color .3s ease}
+  .nav button.active{color:var(--text)}
+  .nav-dot{position:absolute;bottom:calc(9px + env(safe-area-inset-bottom));left:0;
+    width:5px;height:5px;border-radius:50%;background:var(--text);
+    box-shadow:0 0 10px rgba(255,255,255,.7);opacity:0;
+    transition:transform .55s var(--ease),opacity .3s ease}
+
   @media (prefers-reduced-motion: reduce){
-    *{ animation-duration:.01s !important; transition-duration:.15s !important; }
+    *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
   }
 </style>
 </head>
 <body>
 
 <canvas id="sky"></canvas>
-<div class="orb orb-a"></div>
-<div class="orb orb-b"></div>
 <div class="vignette"></div>
 
-<!-- ЗАСТАВКА -->
+<!-- ================= ЗАСТАВКА ================= -->
 <div id="splash">
-  <div class="splash-inner">
-    <div class="splash-logo">nev0r<span>.</span><small>PERSONAL DIGITAL ASSISTANT</small></div>
-    <div class="terminal" id="termBox"><span class="cursor" id="termCursor"></span></div>
-    <div class="splash-bar"><i id="splashFill"></i></div>
+  <div class="splash-mark">n</div>
+  <div class="splash-lines" id="splash-lines">
+    <div class="ln">&gt; init nev0r.sys ... <span class="ok">ok</span></div>
+    <div class="ln">&gt; load assistant core ... <span class="ok">ok</span></div>
+    <div class="ln">&gt; терминал готов к работе<span class="caret"></span></div>
   </div>
-  <div class="splash-hint">НАЖМИТЕ, ЧТОБЫ ПРОПУСТИТЬ</div>
 </div>
 
-<!-- ПРИЛОЖЕНИЕ -->
-<div class="app" id="app">
-
-  <header class="topbar">
+<div class="app">
+  <!-- ================= ШАПКА ================= -->
+  <div class="top">
     <div class="brand">
-      <div class="logo-badge">n</div>
+      <div class="logo">n</div>
       <div>
         <div class="brand-name">nev0r.</div>
         <div class="brand-sub">DIGITAL ASSISTANT</div>
       </div>
     </div>
-    <div class="online"><i></i>ONLINE</div>
-  </header>
-
-  <main class="stage">
-
-    <!-- ===== ГЛАВНАЯ ===== -->
-    <section class="screen active" id="screen-home">
-      <div class="hero rise" style="--d:.02s">
-        <div class="hero-kicker">PERSONAL DIGITAL ASSISTANT</div>
-        <h1>Всё под<br>контролем.</h1>
-        <p>Заявки, поддержка и сервис — в одном аккуратном пространстве.</p>
-        <div class="hero-foot">
-          <span class="hero-sign">Simplicity is power.</span>
-          <button class="hero-pill" id="heroPill" type="button">✦ NEV0R</button>
-        </div>
-      </div>
-
-      <div class="section-label rise" style="--d:.10s">РАЗДЕЛЫ</div>
-
-      <div class="grid">
-        <button class="card rise" style="--d:.14s" type="button" data-open="support">
-          <span class="card-arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
-          <span class="card-ico"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.2 0-2.4-.25-3.4-.72L3 20l.74-6.1A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.2 11.5h.01M12 11.5h.01M15.8 11.5h.01"/></svg></span>
-          <h3>Поддержка</h3>
-          <p>Связь с администратором</p>
-        </button>
-
-        <button class="card rise" style="--d:.20s" type="button" data-open="order">
-          <span class="card-arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
-          <span class="card-ico"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
-          <h3>Заявка</h3>
-          <p>Запрос на услугу</p>
-        </button>
-
-        <button class="card rise" style="--d:.26s" type="button" data-open="services">
-          <span class="card-arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
-          <span class="card-ico"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.15 12.1a1.9 1.9 0 0 1-1.9 1.7H8.05a1.9 1.9 0 0 1-1.9-1.7z"/><path d="M9 10.5V6.5a3 3 0 0 1 6 0v4"/></svg></span>
-          <h3>Услуги</h3>
-          <p>Как оформить покупку</p>
-        </button>
-
-        <button class="card rise" style="--d:.32s" type="button" data-open="docs">
-          <span class="card-arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
-          <span class="card-ico"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.7 12.5h5.6M9.7 16h5.6"/></svg></span>
-          <h3>Документы</h3>
-          <p>Политика и соглашение</p>
-        </button>
-      </div>
-
-      <button class="wide-card rise" style="--d:.38s" type="button" id="goAI">
-        <span class="wide-ico"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.7 4.9 4.9 1.7-4.9 1.7L12 16.7l-1.7-4.9-4.9-1.7 4.9-1.7z"/><path d="M18.6 15.6l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>
-        <span>
-          <h3>NEV0R AI</h3>
-          <p>Помнит диалог и отвечает по делу — спросите о заявках и услугах</p>
-        </span>
-        <span class="wide-arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
-      </button>
-
-      <div class="status-strip rise" style="--d:.44s">
-        <i></i>
-        <div>Система <b>NEV0R</b> работает</div>
-        <span>ответ ~15 мин</span>
-      </div>
-    </section>
-
-    <!-- ===== AI ===== -->
-    <section class="screen screen-ai" id="screen-ai">
-      <div class="ai-head rise" style="--d:.02s">
-        <div>
-          <h2>NEV0R AI</h2>
-          <p>Контекстный помощник · помнит диалог</p>
-        </div>
-        <button class="ghost-btn" id="btnReset" type="button" aria-label="Новый диалог">
-          <svg viewBox="0 0 24 24"><path d="M4.5 5.5v4.6h4.6"/><path d="M4.9 10.1a8 8 0 1 1-.6 4.9"/></svg>
-        </button>
-      </div>
-
-      <div class="chips rise" style="--d:.08s" id="chips">
-        <button class="chip" type="button">Как оформить заявку?</button>
-        <button class="chip" type="button">Какие есть услуги?</button>
-        <button class="chip" type="button">Как связаться с поддержкой?</button>
-        <button class="chip" type="button">Где мои документы?</button>
-      </div>
-
-      <div class="msgs" id="msgs"></div>
-
-      <div class="composer rise" style="--d:.14s">
-        <textarea id="chatText" rows="1" placeholder="Спросите о NEV0R…"></textarea>
-        <button class="send-btn" id="btnSend" type="button" aria-label="Отправить">
-          <svg viewBox="0 0 24 24"><path d="M12 20V5M5.5 11L12 4.5 18.5 11"/></svg>
-        </button>
-      </div>
-      <div class="ai-note">AI отвечает только по темам NEV0R · не отправляйте пароли и коды</div>
-    </section>
-
-    <!-- ===== ПРОФИЛЬ ===== -->
-    <section class="screen" id="screen-profile">
-      <div class="profile-card rise" style="--d:.02s">
-        <div class="ava" id="ava">N</div>
-        <h2 id="pName">Гость NEV0R</h2>
-        <div class="uname" id="pUser">@preview</div>
-        <button class="id-chip" id="idChip" type="button">
-          ID&nbsp;<span id="pId">—</span>
-          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
-        </button>
-      </div>
-
-      <div class="stats">
-        <div class="stat rise" style="--d:.10s"><b style="color:var(--green)">Online</b><span>СТАТУС</span></div>
-        <div class="stat rise" style="--d:.16s"><b id="statAi">0</b><span>СООБЩЕНИЙ ИИ</span></div>
-        <div class="stat rise" style="--d:.22s"><b>3</b><span>РАЗДЕЛА</span></div>
-      </div>
-
-      <div class="section-label rise" style="--d:.26s">МЕНЮ</div>
-
-      <div class="menu rise" style="--d:.30s">
-        <button class="menu-item" type="button" data-open="order">
-          <span class="menu-ico"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
-          Новая заявка
-          <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
-        </button>
-        <button class="menu-item" type="button" data-open="support">
-          <span class="menu-ico"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.2 0-2.4-.25-3.4-.72L3 20l.74-6.1A8.5 8.5 0 1 1 21 11.5z"/></svg></span>
-          Поддержка
-          <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
-        </button>
-        <button class="menu-item" type="button" data-open="docs">
-          <span class="menu-ico"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.7 12.5h5.6M9.7 16h5.6"/></svg></span>
-          Документы
-          <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
-        </button>
-        <button class="menu-item" type="button" id="menuReset">
-          <span class="menu-ico"><svg viewBox="0 0 24 24"><path d="M4.5 5.5v4.6h4.6"/><path d="M4.9 10.1a8 8 0 1 1-.6 4.9"/></svg></span>
-          Сбросить диалог ИИ
-          <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
-        </button>
-      </div>
-
-      <div class="profile-ver">NEV0R · v2.0</div>
-    </section>
-
-  </main>
-
-  <!-- НИЖНЯЯ ПАНЕЛЬ -->
-  <nav class="tabbar" id="tabbar">
-    <div class="tab-pill" id="tabPill"></div>
-    <div class="tab-dot-el" id="tabDot"></div>
-    <button class="tab active" type="button" data-tab="home">
-      <svg viewBox="0 0 24 24"><path d="M4 11l8-7.5L20 11"/><path d="M6.2 9.4V20h11.6V9.4"/><path d="M10 20v-5h4v5"/></svg>
-      Главная
-    </button>
-    <button class="tab" type="button" data-tab="ai">
-      <svg viewBox="0 0 24 24"><path d="M12 3.5l1.7 4.9 4.9 1.7-4.9 1.7L12 16.7l-1.7-4.9-4.9-1.7 4.9-1.7z"/><path d="M18.6 15.6l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>
-      AI
-    </button>
-    <button class="tab" type="button" data-tab="profile">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.4c1.4-3.9 4.6-5.4 7.2-5.4s5.8 1.5 7.2 5.4"/></svg>
-      Профиль
-    </button>
-  </nav>
-
-</div>
-
-<!-- ВЫЕЗЖАЮЩАЯ ПАНЕЛЬ -->
-<div id="backdrop"></div>
-<div id="sheet">
-  <div class="sheet-grab"></div>
-  <div class="sheet-head">
-    <h3 id="sheetTitle">Панель</h3>
-    <button class="x-btn" id="sheetClose" type="button" aria-label="Закрыть">
-      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
+    <div class="chip"><span class="dot"></span> ONLINE</div>
   </div>
-  <div class="sheet-body" id="sheetBody"></div>
+
+  <div class="stack">
+    <!-- ================= ГЛАВНАЯ ================= -->
+    <section class="panel active" id="panel-home">
+      <div class="hero">
+        <div class="corner tl"></div>
+        <div class="corner br"></div>
+        <div class="kicker">PERSONAL DIGITAL ASSISTANT</div>
+        <h1>Всё под<br>контролем.<span class="soft"> ▍</span></h1>
+        <p>Заявки, поддержка и общение с ассистентом — в одном аккуратном пространстве.</p>
+      </div>
+
+      <div class="list-title">КОМАНДЫ</div>
+      <div class="row" data-go="ai">
+        <div class="num">01</div>
+        <div class="rt"><h3>AI-помощник</h3><p>Контекстный диалог по вопросам сервиса</p></div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="row" data-go="order">
+        <div class="num">02</div>
+        <div class="rt"><h3>Заявка</h3><p>Оставить запрос и получить ответ</p></div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="row" data-go="support">
+        <div class="num">03</div>
+        <div class="rt"><h3>Поддержка</h3><p>Связь напрямую с администратором</p></div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="row" data-go="profile">
+        <div class="num">04</div>
+        <div class="rt"><h3>Профиль</h3><p>Данные, заявки и документы</p></div>
+        <div class="arrow">→</div>
+      </div>
+
+      <div class="note"><b>✦ NEV0R AI</b> отвечает только по вопросам сервиса: заявки, услуги, поддержка и профиль. На посторонние темы ассистент вежливо откажет.</div>
+    </section>
+
+    <!-- ================= AI ================= -->
+    <section class="panel" id="panel-ai">
+      <div class="chat-head">
+        <div class="chat-title">
+          <h2>NEV0R AI</h2>
+          <span>КОНТЕКСТНЫЙ ПОМОЩНИК · ПОМНИТ ДИАЛОГ</span>
+        </div>
+        <button class="reset-btn" id="btn-reset" title="Новый диалог">⟳</button>
+      </div>
+
+      <div class="chips" id="chips">
+        <div class="chip-q">Как оформить заявку?</div>
+        <div class="chip-q">Какие есть услуги?</div>
+        <div class="chip-q">Как связаться с поддержкой?</div>
+        <div class="chip-q">Что такое NEV0R?</div>
+      </div>
+
+      <div class="chat-box" id="chat-box">
+        <div class="msg sys">Диалог с ассистентом NEV0R. Вопросы — только по сервису: заявки, услуги, поддержка, профиль.</div>
+      </div>
+
+      <div class="chat-input">
+        <textarea id="chat-text" rows="1" placeholder="Спросите о NEV0R…"></textarea>
+        <button class="send-btn" id="btn-send">↑</button>
+      </div>
+      <div class="hint">ИИ ПОМНИТ КОНТЕКСТ · ОЧИСТИТЬ ДИАЛОГ — КНОПКА ⟳</div>
+    </section>
+
+    <!-- ================= ЗАЯВКА ================= -->
+    <section class="panel" id="panel-order">
+      <button class="btn-back" data-go="home">← НАЗАД</button>
+      <div class="hero">
+        <div class="corner tl"></div>
+        <div class="kicker">НОВЫЙ ЗАПРОС</div>
+        <h1>Заявка<span class="soft"> ▍</span></h1>
+        <p>Заполните три поля — заявка уйдёт администратору, ответ придёт в чат с ботом.</p>
+      </div>
+
+      <div class="field">
+        <label>КАК К ВАМ ОБРАЩАТЬСЯ</label>
+        <input id="order-name" type="text" maxlength="100" placeholder="Ваше имя">
+      </div>
+      <div class="field">
+        <label>КОНТАКТ ДЛЯ СВЯЗИ</label>
+        <input id="order-contact" type="text" maxlength="200" placeholder="Телефон, email или @username">
+      </div>
+      <div class="field">
+        <label>ОПИСАНИЕ ЗАДАЧИ</label>
+        <textarea id="order-desc" maxlength="1500" placeholder="Кратко опишите задачу или запрос"></textarea>
+      </div>
+      <button class="btn btn-primary" id="btn-order">ОТПРАВИТЬ ЗАЯВКУ</button>
+      <div class="hint">ОТПРАВКА ЗАЯВКИ НЕ ОЗНАЧАЕТ АВТОМАТИЧЕСКОГО ПОДТВЕРЖДЕНИЯ УСЛУГИ ИЛИ СТОИМОСТИ — УСЛОВИЯ СОГЛАСУЕТ МЕНЕДЖЕР.</div>
+    </section>
+
+    <!-- ================= ПОДДЕРЖКА ================= -->
+    <section class="panel" id="panel-support">
+      <button class="btn-back" data-go="home">← НАЗАД</button>
+      <div class="hero">
+        <div class="corner tl"></div>
+        <div class="kicker">ОБРАЩЕНИЕ</div>
+        <h1>Поддержка<span class="soft"> ▍</span></h1>
+        <p>Опишите вопрос одним сообщением — я передам его администратору.</p>
+      </div>
+
+      <div class="field">
+        <label>ВАШЕ ОБРАЩЕНИЕ</label>
+        <textarea id="support-text" maxlength="2000" placeholder="В чём вопрос?"></textarea>
+      </div>
+      <button class="btn btn-primary" id="btn-support">ОТПРАВИТЬ В ПОДДЕРЖКУ</button>
+      <div class="hint">ОТВЕТ ПРИДЁТ В ЧАТ С БОТОМ · НЕ ОТПРАВЛЯЙТЕ ПАРОЛИ И ПЛАТЁЖНЫЕ ДАННЫЕ.</div>
+    </section>
+
+    <!-- ================= ПРОФИЛЬ ================= -->
+    <section class="panel" id="panel-profile">
+      <div class="identity">
+        <div class="corner tl"></div>
+        <div class="corner br"></div>
+        <div class="avatar" id="avatar"><div class="fallback">n</div></div>
+        <h2 id="p-name">—</h2>
+        <div class="uname" id="p-username">@—</div>
+        <div class="id-chip" id="id-chip" title="Нажмите, чтобы скопировать">
+          <span class="lbl">ID</span><span id="p-id">—</span><span class="cp">⧉</span>
+        </div>
+      </div>
+      <div class="meta-line" id="p-meta">ИИ-СООБЩЕНИЙ: 0</div>
+
+      <div class="list-title">МЕНЮ</div>
+      <div class="row" data-go="order">
+        <div class="num">01</div>
+        <div class="rt"><h3>Новая заявка</h3><p>Оставить запрос на услугу</p></div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="row" data-go="support">
+        <div class="num">02</div>
+        <div class="rt"><h3>Поддержка</h3><p>Связь с администратором</p></div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="row" id="btn-policy">
+        <div class="num">03</div>
+        <div class="rt"><h3>Политика</h3><p>Конфиденциальность и данные</p></div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="row" id="btn-terms">
+        <div class="num">04</div>
+        <div class="rt"><h3>Соглашение</h3><p>Условия использования</p></div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="row" id="btn-profile">
+        <div class="num">05</div>
+        <div class="rt"><h3>Профиль в чате</h3><p>Полная карточка с заявками от бота</p></div>
+        <div class="arrow">→</div>
+      </div>
+
+      <div class="note">Документы также доступны в меню бота. По вопросам данных используйте раздел «Поддержка».</div>
+    </section>
+  </div>
 </div>
 
-<div id="toast"></div>
-
-<div id="success">
-  <svg class="check-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M32 51l13 13 24-27"/></svg>
-  <h3 id="successTitle">Готово</h3>
-  <p id="successText"></p>
+<!-- ================= ОВЕРЛЕЙ ================= -->
+<div class="overlay" id="overlay">
+  <div class="box">
+    <div class="tag" id="overlay-tag">NEV0R · SYSTEM</div>
+    <h2 id="overlay-title">Отправлено</h2>
+    <p id="overlay-text">Ответ придёт в чат с ботом.</p>
+  </div>
 </div>
 
-<noscript><div style="position:fixed;inset:0;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;z-index:99;font-family:sans-serif">NEV0R требует включённого JavaScript</div></noscript>
+<!-- ================= НАВИГАЦИЯ ================= -->
+<nav class="nav">
+  <div class="nav-inner" id="nav-inner">
+    <button data-go="home" class="active">ГЛАВНАЯ</button>
+    <button data-go="ai">ИИ</button>
+    <button data-go="profile">ПРОФИЛЬ</button>
+    <div class="nav-dot" id="nav-dot"></div>
+  </div>
+</nav>
 
 <script>
-(function(){
-'use strict';
+/* =========================================================
+   NEV0R Mini App v3
+   - ИИ-чат: цепочка каналов + умное ожидание лимита + запасной путь через бота
+   - Звёздное поле: плавные pose-переходы между разделами
+   - Заявки/поддержка/профиль/документы → боту через sendData
+   ========================================================= */
 
-/* ================= TELEGRAM ================= */
-var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) {
   try {
-    tg.ready();
-    tg.expand();
-    if (tg.setHeaderColor) tg.setHeaderColor('#000000');
-    if (tg.setBackgroundColor) tg.setBackgroundColor('#000000');
+    tg.ready(); tg.expand();
+    if (tg.setHeaderColor) tg.setHeaderColor('#050505');
+    if (tg.setBackgroundColor) tg.setBackgroundColor('#050505');
   } catch (e) {}
 }
+
 function haptic(kind) {
-  if (!tg || !tg.HapticFeedback) return;
   try {
-    if (kind === 'success') tg.HapticFeedback.notificationOccurred('success');
-    else if (kind === 'error') tg.HapticFeedback.notificationOccurred('error');
-    else tg.HapticFeedback.impactOccurred('light');
+    if (tg && tg.HapticFeedback) {
+      if (kind === 'success') tg.HapticFeedback.notificationOccurred('success');
+      else if (kind === 'error') tg.HapticFeedback.notificationOccurred('error');
+      else tg.HapticFeedback.impactOccurred(kind || 'light');
+    }
   } catch (e) {}
 }
-function sendData(payload) {
-  if (tg && tg.sendData && tg.initData) {
-    try { tg.sendData(JSON.stringify(payload)); return true; } catch (e) {}
-  }
-  return false;
-}
 
-/* ================= ЗВЁЗДНОЕ НЕБО-ПАУТИНКА ================= */
-var cv = document.getElementById('sky');
-var ctx = cv.getContext('2d');
-var W = 0, H = 0, stars = [], angle = 0, lastT = 0, running = true;
-var parX = 0, parY = 0, parTX = 0, parTY = 0;
+/* ================= Заставка «терминал» ================= */
+(function splash() {
+  const el = document.getElementById('splash');
+  const lines = document.querySelectorAll('#splash-lines .ln');
+  let t = 320;
+  lines.forEach((ln) => {
+    setTimeout(() => ln.classList.add('show'), t);
+    t += 620;
+  });
+  const close = () => {
+    el.classList.add('hide');
+    haptic('light');
+  };
+  setTimeout(close, 2650);
+  el.addEventListener('click', close);
+})();
 
-var MODES = {
-  splash:  { scale: 1.14, rot: 0.00030,  speed: 0.8,  link: 132 },
-  home:    { scale: 1.00, rot: 0.00020,  speed: 1.0,  link: 118 },
-  ai:      { scale: 0.80, rot: -0.00010, speed: 0.55, link: 152 },
-  profile: { scale: 1.58, rot: 0.00150,  speed: 1.7,  link: 96  }
-};
-var cam  = { scale: 1.14, rot: 0.00030, speed: 0.8, link: 132 };
-var camT = { scale: 1.14, rot: 0.00030, speed: 0.8, link: 132 };
+/* ================= Звёздное поле ================= */
+const sky = (function () {
+  const canvas = document.getElementById('sky');
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, dpr = 1;
+  let stars = [];
 
-function buildStars() {
-  var R = Math.hypot(W, H) * 0.62;
-  var count = Math.max(55, Math.min(115, Math.floor(W * H / 15000)));
-  stars = [];
-  for (var i = 0; i < count; i++) {
-    stars.push({
-      x: (Math.random() * 2 - 1) * R,
-      y: (Math.random() * 2 - 1) * R,
-      z: 0.35 + Math.random() * 0.85,
-      r: 0.6 + Math.random() * 1.5,
-      vx: (Math.random() - 0.5) * 0.14,
-      vy: (Math.random() - 0.5) * 0.14,
-      ph: Math.random() * Math.PI * 2,
-      ps: 0.4 + Math.random() * 0.9,
-      blue: Math.random() < 0.28
-    });
-  }
-}
-function resizeSky() {
-  var DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth; H = window.innerHeight;
-  cv.width = W * DPR; cv.height = H * DPR;
-  cv.style.width = W + 'px'; cv.style.height = H + 'px';
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  buildStars();
-}
-function skyLoop(t) {
-  requestAnimationFrame(skyLoop);
-  if (!running) { lastT = t; return; }
-  var dt = Math.min(34, t - lastT || 16.7); lastT = t;
-  var f = dt / 16.7, i, j, s;
+  // Позы разделов: zoom — приближение, spin — скорость медленного вращения
+  const POSES = {
+    home:    { zoom: 1.00, spin: 0.020 },
+    ai:      { zoom: 0.93, spin: 0.011 },
+    order:   { zoom: 1.06, spin: 0.017 },
+    support: { zoom: 1.03, spin: 0.017 },
+    profile: { zoom: 1.18, spin: 0.008 }
+  };
 
-  cam.scale += (camT.scale - cam.scale) * 0.045;
-  cam.rot   += (camT.rot   - cam.rot)   * 0.045;
-  cam.speed += (camT.speed - cam.speed) * 0.045;
-  cam.link  += (camT.link  - cam.link)  * 0.045;
-  parX += (parTX - parX) * 0.04;
-  parY += (parTY - parY) * 0.04;
-  angle += cam.rot * dt;
+  let zoom = 1, zoomT = 1;
+  let rot = 0, rotVel = 0.02, spinT = 0.02;
 
-  var cx = W / 2 + parX, cy = H / 2 + parY;
-  var cos = Math.cos(angle), sin = Math.sin(angle);
-  var R = Math.hypot(W, H) * 0.62;
-  var pos = new Array(stars.length);
-
-  ctx.clearRect(0, 0, W, H);
-
-  for (i = 0; i < stars.length; i++) {
-    s = stars[i];
-    s.x += s.vx * cam.speed * f;
-    s.y += s.vy * cam.speed * f;
-    if (s.x >  R) s.x = -R; if (s.x < -R) s.x =  R;
-    if (s.y >  R) s.y = -R; if (s.y < -R) s.y =  R;
-    var sx = cx + (s.x * cos - s.y * sin) * cam.scale;
-    var sy = cy + (s.x * sin + s.y * cos) * cam.scale;
-    pos[i] = [sx, sy];
-    var tw = 0.62 + 0.38 * Math.sin(t * 0.001 * s.ps + s.ph);
-    var a = (0.25 + 0.75 * s.z) * tw;
-    ctx.beginPath();
-    ctx.arc(sx, sy, s.r * s.z * (0.7 + cam.scale * 0.35), 0, 6.2832);
-    ctx.fillStyle = s.blue ? 'rgba(175,205,255,' + a.toFixed(3) + ')' : 'rgba(255,255,255,' + a.toFixed(3) + ')';
-    ctx.fill();
+  function resize() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(70, Math.min(115, Math.round(w * h / 12500)));
+    stars = [];
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: (Math.random() * 2 - 1),
+        y: (Math.random() * 2 - 1),
+        z: 0.18 + Math.random() * 0.82,
+        ph: Math.random() * Math.PI * 2,
+        sp: 0.4 + Math.random() * 0.9
+      });
+    }
   }
 
-  var link = cam.link;
-  ctx.lineWidth = 1;
-  for (i = 0; i < stars.length; i++) {
-    for (j = i + 1; j < stars.length; j++) {
-      var dx = pos[i][0] - pos[j][0], dy = pos[i][1] - pos[j][1];
-      var d2 = dx * dx + dy * dy;
-      if (d2 < link * link) {
-        var la = (1 - Math.sqrt(d2) / link) * 0.17;
-        ctx.strokeStyle = 'rgba(165,195,255,' + la.toFixed(3) + ')';
+  function setPose(name) {
+    const p = POSES[name] || POSES.home;
+    zoomT = p.zoom;
+    spinT = p.spin;
+    rotVel += 0.5;            // быстрый лёгкий поворот при смене раздела, затем гаснет
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    let dt = (now - last) / 1000;
+    last = now;
+    if (document.hidden) return;
+    dt = Math.min(0.05, Math.max(0.001, dt));
+
+    // Плавное торможение вращения к целевой скорости
+    rotVel += (spinT - rotVel) * (1 - Math.exp(-dt * 1.15));
+    rot += rotVel * dt;
+    // Плавное приближение/отдаление + едва заметное «дыхание»
+    const breathe = Math.sin(now * 0.00022) * 0.012;
+    zoom += (zoomT + breathe - zoom) * (1 - Math.exp(-dt * 2.1));
+
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2;
+    const base = Math.min(w, h) * 0.62;
+    const pts = [];
+
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const par = 0.55 + s.z * 0.5;
+      const a = rot * par;
+      const cos = Math.cos(a), sin = Math.sin(a);
+      const x = s.x * cos - s.y * sin;
+      const y = s.x * sin + s.y * cos;
+      const scale = zoom * (0.35 + s.z * 0.85) * base;
+      const px = cx + x * scale;
+      const py = cy + y * scale;
+      pts.push(px, py, s.z);
+
+      const tw = 0.5 + 0.5 * Math.sin(now * 0.001 * s.sp + s.ph);
+      const alpha = (0.22 + s.z * 0.5) * (0.55 + 0.45 * tw);
+      const r = 0.5 + s.z * 1.35;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, 6.2832);
+      ctx.fill();
+    }
+
+    // Паутинка: линии между близкими звёздами
+    ctx.lineWidth = 1;
+    for (let i = 0; i < pts.length; i += 3) {
+      for (let j = i + 3; j < pts.length; j += 3) {
+        const dz = Math.abs(pts[i + 2] - pts[j + 2]);
+        if (dz > 0.26) continue;
+        const dx = pts[i] - pts[j];
+        const dy = pts[i + 1] - pts[j + 1];
+        const d2 = dx * dx + dy * dy;
+        if (d2 > 14400) continue; // 120px
+        const d = Math.sqrt(d2);
+        ctx.globalAlpha = (1 - d / 120) * 0.12;
+        ctx.strokeStyle = '#fff';
         ctx.beginPath();
-        ctx.moveTo(pos[i][0], pos[i][1]);
-        ctx.lineTo(pos[j][0], pos[j][1]);
+        ctx.moveTo(pts[i], pts[i + 1]);
+        ctx.lineTo(pts[j], pts[j + 1]);
         ctx.stroke();
       }
     }
+    ctx.globalAlpha = 1;
   }
-}
-window.addEventListener('resize', function(){ resizeSky(); movePill(); });
-document.addEventListener('visibilitychange', function(){ running = !document.hidden; });
-window.addEventListener('pointermove', function(e){
-  parTX = (e.clientX / Math.max(1, W) - 0.5) * 18;
-  parTY = (e.clientY / Math.max(1, H) - 0.5) * 18;
-}, { passive: true });
 
-/* ================= ВКЛАДКИ: 3 раздела + плавающая точка ================= */
-var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-var pill = document.getElementById('tabPill');
-var dot  = document.getElementById('tabDot');
-var curTab = 'home';
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(frame);
+  return { setPose };
+})();
 
-function movePill() {
-  var active = document.querySelector('.tab.active');
-  if (!active) return;
-  pill.style.left = active.offsetLeft + 'px';
-  pill.style.width = active.offsetWidth + 'px';
-  dot.style.left = (active.offsetLeft + active.offsetWidth / 2) + 'px';
-}
-function setCamMode(name) {
-  var m = MODES[name] || MODES.home;
-  camT.scale = m.scale; camT.rot = m.rot; camT.speed = m.speed; camT.link = m.link;
-}
-function setTab(name) {
-  curTab = name;
-  tabs.forEach(function(t){ t.classList.toggle('active', t.dataset.tab === name); });
-  ['home', 'ai', 'profile'].forEach(function(n){
-    document.getElementById('screen-' + n).classList.toggle('active', n === name);
-  });
-  movePill();
-  setCamMode(name);
-  haptic('light');
-  if (name === 'ai') { scrollMsgs(false); }
-  if (name === 'profile') { updateProfileStats(); }
-}
-tabs.forEach(function(t){
-  t.addEventListener('click', function(){ setTab(t.dataset.tab); });
-});
-document.getElementById('goAI').addEventListener('click', function(){ setTab('ai'); });
-document.getElementById('heroPill').addEventListener('click', function(){
-  haptic('light');
-  showToast('NEV0R · персональная система управления');
-});
-
-/* ================= ТОСТ / УСПЕХ ================= */
-var toastEl = document.getElementById('toast'), toastTimer = null;
-function showToast(text) {
-  toastEl.textContent = text;
-  toastEl.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2300);
-}
-var successEl = document.getElementById('success');
-function showSuccess(title, text) {
-  document.getElementById('successTitle').textContent = title;
-  document.getElementById('successText').textContent = text;
-  successEl.classList.remove('show');
-  void successEl.offsetWidth;
-  successEl.classList.add('show');
-  haptic('success');
-  setTimeout(function(){ successEl.classList.remove('show'); }, 2100);
-}
-
-/* ================= ВЫЕЗЖАЮЩАЯ ПАНЕЛЬ ================= */
-var backdrop = document.getElementById('backdrop');
-var sheet = document.getElementById('sheet');
-var sheetTitle = document.getElementById('sheetTitle');
-var sheetBody = document.getElementById('sheetBody');
-var sheetOpen = false;
-
-var DOC_POLICY = '<h4>Политика конфиденциальности NEV0R</h4>'
-  + '<p><i>Дата обновления: 15.12.2026</i></p>'
-  + '<h4>1. Какие данные обрабатываются</h4><p>Данные Telegram: ID, имя, username и язык. Данные заявки и поддержки, которые вы сами отправляете: имя, контакт и текст. Тексты вопросов AI обрабатываются для формирования ответа и не сохраняются.</p>'
-  + '<h4>2. Зачем используются данные</h4><p>Чтобы предоставить профиль, AI, заявки, услуги и поддержку; уведомить администратора; поддерживать безопасность сервиса.</p>'
-  + '<h4>3. Уведомления администратору</h4><p>Тексты заявок и обращений передаются администратору только для обработки соответствующего запроса.</p>'
-  + '<h4>4. AI-помощник</h4><p>Текст вопроса и контекст диалога передаются внешнему AI-провайдеру. Не отправляйте пароли, коды подтверждения и платёжные данные. Ответы AI могут быть неточными.</p>'
-  + '<h4>5. Хранение</h4><p>Данные заявок хранятся в базе на сервере, где запущен бот. Данные не продаются третьим лицам.</p>'
-  + '<h4>6. Удаление данных</h4><p>Запрос на доступ, исправление или удаление данных можно направить через раздел «Поддержка».</p>';
-
-var DOC_TERMS = '<h4>Пользовательское соглашение NEV0R</h4>'
-  + '<p><i>Дата обновления: 15.12.2026</i></p>'
-  + '<h4>1. Использование сервиса</h4><p>Используя NEV0R, вы соглашаетесь с этими условиями. Используйте бота и Mini App законно и не пытайтесь обходить ограничения доступа.</p>'
-  + '<h4>2. Заявки и поддержка</h4><p>Отправка заявки не означает автоматического подтверждения услуги или её стоимости. Условия, сроки и цена согласуются с менеджером.</p>'
-  + '<h4>3. AI-помощник</h4><p>Вопросы обрабатываются внешним AI-провайдером. Не передавайте пароли, коды и конфиденциальные сведения. Ответы носят информационный характер. AI отвечает только на вопросы о сервисе NEV0R.</p>'
-  + '<h4>4. Оплата</h4><p>В текущей версии Mini App нет автоматической оплаты. Заявка не является подтверждением платежа.</p>'
-  + '<h4>5. Доступность</h4><p>Сервис предоставляется «как есть»; возможны ошибки и перебои в работе.</p>'
-  + '<h4>6. Изменения</h4><p>Условия могут обновляться; актуальная версия публикуется в этом разделе.</p>';
-
-var SHEETS = {
-  order: {
-    title: 'Новая заявка',
-    html:
-      '<p class="f-label">Ваше имя *</p><input class="f-input" id="fName" type="text" placeholder="Как к вам обращаться" maxlength="80">'
-      + '<p class="f-label">Контакт для связи *</p><input class="f-input" id="fContact" type="text" placeholder="@username или телефон" maxlength="120">'
-      + '<p class="f-label">Тип услуги</p><select class="f-select" id="fService">'
-      + '<option>Консультация</option><option>Разработка</option><option>Дизайн</option><option>Техническая поддержка</option><option>Другое</option></select>'
-      + '<p class="f-label">Опишите задачу *</p><textarea class="f-area" id="fDesc" placeholder="Что нужно сделать, сроки, детали…" maxlength="1500"></textarea>'
-      + '<button class="btn-primary" id="fSubmit" type="button">Отправить заявку</button>'
-  },
-  support: {
-    title: 'Поддержка',
-    html:
-      '<p class="f-label">Тема обращения</p><input class="f-input" id="sTopic" type="text" placeholder="Коротко о вопросе" maxlength="120">'
-      + '<p class="f-label">Сообщение *</p><textarea class="f-area" id="sText" placeholder="Опишите ситуацию как можно подробнее…" maxlength="2000"></textarea>'
-      + '<button class="btn-primary" id="sSubmit" type="button">Отправить в поддержку</button>'
-  },
-  services: {
-    title: 'Услуги NEV0R',
-    html:
-      '<div class="svc-row"><div><b>Консультация</b><p>Разбор задачи, оценка сроков и стоимости до старта работы.</p></div><span class="svc-price">бесплатно</span></div>'
-      + '<div class="svc-row"><div><b>Разработка</b><p>Боты, Mini App, автоматизация и персональные цифровые инструменты.</p></div><span class="svc-price">по запросу</span></div>'
-      + '<div class="svc-row"><div><b>Дизайн интерфейсов</b><p>Минималистичный premium-дизайн в фирменном стиле NEV0R.</p></div><span class="svc-price">по запросу</span></div>'
-      + '<div class="svc-row"><div><b>Сопровождение</b><p>Поддержка, обновления и развитие уже запущенных проектов.</p></div><span class="svc-price">по запросу</span></div>'
-      + '<button class="btn-primary" id="svcOrder" type="button" style="margin-top:16px">Оформить заявку</button>'
-  },
-  docs: {
-    title: 'Документы',
-    html:
-      '<div class="doc-switch"><button class="doc-chip sel" id="docPolicyBtn" type="button">Политика</button><button class="doc-chip" id="docTermsBtn" type="button">Соглашение</button></div>'
-      + '<div class="doc-text" id="docText">' + DOC_POLICY + '</div>'
-  }
+/* ================= Навигация ================= */
+const panels = {
+  home: document.getElementById('panel-home'),
+  ai: document.getElementById('panel-ai'),
+  order: document.getElementById('panel-order'),
+  support: document.getElementById('panel-support'),
+  profile: document.getElementById('panel-profile')
 };
+const navBtns = Array.from(document.querySelectorAll('.nav button'));
+const navDot = document.getElementById('nav-dot');
+const MAIN_TABS = { home: 'home', ai: 'ai', profile: 'profile', order: 'home', support: 'home' };
 
-function openSheet(name) {
-  var cfg = SHEETS[name];
-  if (!cfg) return;
-  sheetTitle.textContent = cfg.title;
-  sheetBody.innerHTML = cfg.html;
-  sheetBody.scrollTop = 0;
-  backdrop.classList.add('open');
-  sheet.classList.add('open');
-  sheetOpen = true;
+function moveDot(name) {
+  const tab = MAIN_TABS[name];
+  const btn = navBtns.find(b => b.dataset.go === tab);
+  navBtns.forEach(b => b.classList.toggle('active', b.dataset.go === tab && (name === tab)));
+  if (btn && name === tab) {
+    const x = btn.offsetLeft + btn.offsetWidth / 2;
+    navDot.style.transform = 'translateX(' + x + 'px) translateX(-50%)';
+    navDot.style.opacity = '1';
+  } else {
+    navDot.style.opacity = '0';
+  }
+}
+
+function showPanel(name) {
+  if (!panels[name]) return;
+  Object.keys(panels).forEach(k => panels[k].classList.toggle('active', k === name));
+  moveDot(name);
+  sky.setPose(name);
   haptic('light');
-  if (tg && tg.BackButton) { try { tg.BackButton.show(); } catch (e) {} }
-  bindSheet(name);
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
-function closeSheet() {
-  backdrop.classList.remove('open');
-  sheet.classList.remove('open');
-  sheetOpen = false;
-  if (tg && tg.BackButton) { try { tg.BackButton.hide(); } catch (e) {} }
-}
-document.getElementById('sheetClose').addEventListener('click', closeSheet);
-backdrop.addEventListener('click', closeSheet);
-if (tg && tg.BackButton) { try { tg.BackButton.onClick(function(){ if (sheetOpen) closeSheet(); }); } catch (e) {} }
 
-function bindSheet(name) {
-  if (name === 'order') {
-    document.getElementById('fSubmit').addEventListener('click', function(){
-      var n = document.getElementById('fName').value.trim();
-      var c = document.getElementById('fContact').value.trim();
-      var s = document.getElementById('fService').value;
-      var d = document.getElementById('fDesc').value.trim();
-      if (!n || !c || !d) { haptic('error'); showToast('Заполните имя, контакт и описание задачи'); return; }
-      closeSheet();
-      showSuccess('Заявка отправлена', 'Менеджер NEV0R свяжется с вами в ближайшее время.');
-      setTimeout(function(){ sendData({ type: 'order', name: n.slice(0, 100), contact: c.slice(0, 200), service: s, text: d.slice(0, 1500) }); }, 500);
-    });
-  }
-  if (name === 'support') {
-    document.getElementById('sSubmit').addEventListener('click', function(){
-      var topic = document.getElementById('sTopic').value.trim();
-      var text = document.getElementById('sText').value.trim();
-      if (!text) { haptic('error'); showToast('Напишите текст обращения'); return; }
-      closeSheet();
-      showSuccess('Сообщение отправлено', 'Поддержка NEV0R ответит вам в ближайшее время.');
-      setTimeout(function(){ sendData({ type: 'support', topic: topic.slice(0, 120), text: text.slice(0, 2000) }); }, 500);
-    });
-  }
-  if (name === 'services') {
-    document.getElementById('svcOrder').addEventListener('click', function(){ openSheet('order'); });
-  }
-  if (name === 'docs') {
-    var dt = document.getElementById('docText');
-    var bp = document.getElementById('docPolicyBtn');
-    var bt = document.getElementById('docTermsBtn');
-    bp.addEventListener('click', function(){ bp.classList.add('sel'); bt.classList.remove('sel'); dt.innerHTML = DOC_POLICY; haptic('light'); });
-    bt.addEventListener('click', function(){ bt.classList.add('sel'); bp.classList.remove('sel'); dt.innerHTML = DOC_TERMS; haptic('light'); });
-  }
-}
-document.querySelectorAll('[data-open]').forEach(function(el){
-  el.addEventListener('click', function(){ openSheet(el.dataset.open); });
+document.querySelectorAll('[data-go]').forEach(el => {
+  el.addEventListener('click', () => showPanel(el.dataset.go));
 });
 
-/* ================= AI: контекстный, только по делу NEV0R ================= */
-var AI_POLICY = [
-  'Ты — NEV0R AI, официальный ассистент персональной системы NEV0R внутри Telegram Mini App.',
-  'Отвечай ТОЛЬКО на темы NEV0R: как оформить заявку, услуги (консультация, разработка, дизайн, сопровождение), поддержка, профиль, документы (политика и соглашение), разделы приложения (Главная, AI, Профиль).',
-  'Если вопрос не связан с NEV0R (погода, новости, рецепты, программирование не по проекту, общие знания и т.п.) — вежливо откажи одной фразой и предложи помощь по NEV0R. Пример отказа: «Я помогаю только по вопросам NEV0R. Могу подсказать по заявкам, услугам или поддержке».',
-  'Факты: заявка оформляется в разделе «Заявка» на главной или в профиле; поддержка — в разделе «Поддержка»; документы — в разделе «Документы»; точные цены и сроки согласовываются с менеджером после заявки; автоматической оплаты в приложении нет.',
-  'Стиль: кратко, дружелюбно, по-русски, обращайся на «вы». Не придумывайте цены и сроки, которых нет в фактах.'
+window.addEventListener('load', () => moveDot('home'));
+setTimeout(() => moveDot('home'), 60);
+
+/* ================= Профиль (локальные данные Telegram) ================= */
+(function profile() {
+  const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (!u) return;
+  const nameEl = document.getElementById('p-name');
+  const unameEl = document.getElementById('p-username');
+  const idEl = document.getElementById('p-id');
+  const av = document.getElementById('avatar');
+
+  nameEl.textContent = [u.first_name, u.last_name].filter(Boolean).join(' ') || '—';
+  unameEl.textContent = u.username ? '@' + u.username : 'без username';
+  idEl.textContent = u.id;
+
+  if (u.photo_url) {
+    const img = document.createElement('img');
+    img.src = u.photo_url;
+    img.alt = '';
+    img.onerror = () => { av.innerHTML = '<div class="fallback">n</div>'; };
+    av.innerHTML = '';
+    av.appendChild(img);
+  }
+
+  document.getElementById('id-chip').addEventListener('click', () => {
+    const text = String(u.id);
+    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+    haptic('success');
+    showOverlay('NEV0R · ID', 'Скопировано', 'Telegram ID ' + text + ' скопирован в буфер обмена.');
+  });
+})();
+
+function updateMeta() {
+  const el = document.getElementById('p-meta');
+  if (!el) return;
+  let n = 0;
+  try { n = (JSON.parse(localStorage.getItem('nev0r_ai_chat_v1') || '[]') || [])
+    .filter(m => m.role === 'assistant').length; } catch (e) {}
+  el.textContent = 'ИИ-СООБЩЕНИЙ: ' + n;
+}
+
+/* ================= AI: цепочка каналов ================= */
+const AI_POLICY = [
+  'Ты — AI-ассистент сервиса NEV0R. NEV0R — персональная цифровая система управления: заявки, услуги, поддержка пользователей, профиль и работа сервиса.',
+  'Правила:',
+  '1. Отвечай ТОЛЬКО на вопросы, связанные с NEV0R: заявки, услуги, поддержка, профиль, работа бота и Mini App.',
+  '2. Если вопрос не по теме (погода, новости, рецепты, программирование, переводы и прочее) — вежливо откажись и предложи задать вопрос по NEV0R. Пример: «Я помогаю только по вопросам NEV0R. Расскажите, чем помочь — заявка, услуги или поддержка?»',
+  '3. Отвечай по делу: коротко для простых вопросов, структурированно — для сложных. Не выдумывай цены, сроки и условия: если данных нет, предложи уточнить у менеджера или в поддержке.',
+  '4. Обращайся на «вы», дружелюбно и профессионально. Учитывай контекст диалога.'
 ].join('\n');
-var AI_POLICY_SHORT = 'Ты — ассистент NEV0R. Отвечай только по теме NEV0R (заявки, услуги, поддержка, профиль, документы). На посторонние темы вежливо откажи одной фразой. Кратко, на «вы», по-русски.';
 
-var CHAT_KEY = 'nev0r_ai_chat_v2';
-var msgsEl = document.getElementById('msgs');
-var chatText = document.getElementById('chatText');
-var btnSend = document.getElementById('btnSend');
-var chat = [];
-var aiBusy = false;
+const AI_POLICY_SHORT = 'Ты — ассистент NEV0R. Отвечай только по теме NEV0R (заявки, услуги, поддержка, профиль). На посторонние темы вежливо откажи. Отвечай коротко, на «вы».';
 
-try {
-  var saved = localStorage.getItem(CHAT_KEY);
-  if (saved) chat = JSON.parse(saved) || [];
-} catch (e) { chat = []; }
+const CHAT_KEY = 'nev0r_ai_chat_v1';
+let chat = [];
+try { chat = JSON.parse(localStorage.getItem(CHAT_KEY) || '[]') || []; } catch (e) { chat = []; }
 
 function saveChat() {
   try { localStorage.setItem(CHAT_KEY, JSON.stringify(chat.slice(-20))); } catch (e) {}
+  updateMeta();
 }
-function scrollMsgs(smooth) {
-  requestAnimationFrame(function(){
-    msgsEl.scrollTo({ top: msgsEl.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+
+const chatBox = document.getElementById('chat-box');
+const chatText = document.getElementById('chat-text');
+const btnSend = document.getElementById('btn-send');
+
+function scrollChat() { chatBox.scrollTop = chatBox.scrollHeight; }
+
+function addMessage(role, text) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role === 'user' ? 'user' : role === 'sys' ? 'sys' : 'bot');
+  div.textContent = text;
+  chatBox.appendChild(div);
+  scrollChat();
+  return div;
+}
+
+function addSysActions(buttons) {
+  const div = document.createElement('div');
+  div.className = 'sys-actions';
+  buttons.forEach(([label, fn]) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.addEventListener('click', () => { div.remove(); fn(); });
+    div.appendChild(b);
   });
+  chatBox.appendChild(div);
+  scrollChat();
 }
-function addMsgEl(role, text) {
-  var d = document.createElement('div');
-  d.className = 'msg ' + (role === 'user' ? 'user' : (role === 'err' ? 'err' : 'ai'));
-  d.textContent = text;
-  msgsEl.appendChild(d);
-  scrollMsgs(true);
-  return d;
-}
+
 function renderChat() {
-  msgsEl.innerHTML = '';
-  chat.forEach(function(m){ addMsgEl(m.role, m.text); });
-  scrollMsgs(false);
+  chatBox.querySelectorAll('.msg:not(.sys), .sys-actions').forEach(m => m.remove());
+  chat.forEach(m => addMessage(m.role === 'user' ? 'user' : 'bot', m.content));
+  updateMeta();
 }
-var typingEl = null;
+
 function showTyping() {
-  typingEl = document.createElement('div');
-  typingEl.className = 'msg ai';
-  typingEl.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
-  msgsEl.appendChild(typingEl);
-  scrollMsgs(true);
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.id = 'typing-msg';
+  div.innerHTML = '<div class="typing"><i></i><i></i><i></i></div>';
+  chatBox.appendChild(div);
+  scrollChat();
 }
 function hideTyping() {
-  if (typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl);
-  typingEl = null;
+  const t = document.getElementById('typing-msg');
+  if (t) t.remove();
 }
 
-async function askAI(userText) {
-  var messages = [{ role: 'system', content: AI_POLICY }]
-    .concat(chat.slice(-10).map(function(m){ return { role: m.role === 'user' ? 'user' : 'assistant', content: m.text }; }))
+function fetchWithTimeout(url, opts, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, Object.assign({}, opts, { signal: ctrl.signal }))
+    .finally(() => clearTimeout(timer));
+}
+
+function makeMessages(userText) {
+  return [{ role: 'system', content: AI_POLICY }]
+    .concat(chat.slice(-10))
     .concat([{ role: 'user', content: userText }]);
-
-  var ctrl = ('AbortController' in window) ? new AbortController() : null;
-  var to = ctrl ? setTimeout(function(){ ctrl.abort(); }, 30000) : null;
-  try {
-    var resp = await fetch('https://text.pollinations.ai/openai', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'openai', messages: messages }),
-      signal: ctrl ? ctrl.signal : undefined
-    });
-    if (to) clearTimeout(to);
-    if (!resp.ok) throw new Error('post ' + resp.status);
-    var data = await resp.json();
-    var answer = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-    if (answer && String(answer).trim()) return String(answer).trim();
-    throw new Error('empty');
-  } catch (e) {
-    if (to) clearTimeout(to);
-    var ctx = chat.slice(-6).map(function(m){ return (m.role === 'user' ? 'Пользователь: ' : 'NEV0R AI: ') + m.text; }).join('\n');
-    var full = AI_POLICY_SHORT + (ctx ? '\nКонтекст диалога:\n' + ctx : '') + '\nПользователь: ' + userText;
-    var resp2 = await fetch('https://text.pollinations.ai/' + encodeURIComponent(full.slice(0, 2200)));
-    if (!resp2.ok) throw new Error('get ' + resp2.status);
-    var txt = await resp2.text();
-    if (!txt || !txt.trim()) throw new Error('empty get');
-    return txt.trim();
-  }
 }
 
-async function sendChat(prefill) {
-  if (aiBusy) return;
-  var text = (typeof prefill === 'string' ? prefill : chatText.value).trim();
-  if (!text) return;
+/* Возвращает: { text } | { rate: секунды } | { fail: true } */
+async function askAI(userText) {
+  // 1) POST на прямой эндпоинт (модели по порядку)
+  const models = ['openai-fast', 'mistral'];
+  for (const model of models) {
+    try {
+      const resp = await fetchWithTimeout('https://text.pollinations.ai/openai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: model, messages: makeMessages(userText), temperature: 0.4 })
+      }, 24000);
+      if (resp.status === 402) return { rate: 46 };
+      if (resp.ok) {
+        const data = await resp.json();
+        const c = data && data.choices && data.choices[0] && data.choices[0].message &&
+          data.choices[0].message.content;
+        if (c && c.trim()) return { text: c.trim() };
+      }
+    } catch (e) { /* следующий канал */ }
+  }
+
+  // 2) GET-эндпоинт с явной моделью и контекстом в адресе
+  try {
+    const ctx = chat.slice(-6)
+      .map(m => (m.role === 'user' ? 'Пользователь: ' : 'Ассистент: ') + m.content)
+      .join('\n');
+    const full = AI_POLICY_SHORT + (ctx ? '\nКонтекст:\n' + ctx : '') + '\nПользователь: ' + userText;
+    const url = 'https://text.pollinations.ai/' + encodeURIComponent(full.slice(0, 2400)) +
+      '?model=openai-fast';
+    const r2 = await fetchWithTimeout(url, {}, 24000);
+    if (r2.status === 402) return { rate: 46 };
+    if (r2.ok) {
+      const text = (await r2.text()).trim();
+      if (text && !text.startsWith('{"success":false')) return { text: text };
+    }
+  } catch (e) { /* запасной путь */ }
+
+  return { fail: true };
+}
+
+function waitSeconds(sec) {
+  return new Promise(res => {
+    let left = sec;
+    const div = addMessage('sys', 'СВОБОДНЫЙ ЛИМИТ ИИ: 1 ОТВЕТ В 45 СЕК · АВТОПОВТОР ЧЕРЕЗ ' + left + ' С');
+    const timer = setInterval(() => {
+      left -= 1;
+      div.textContent = 'СВОБОДНЫЙ ЛИМИТ ИИ: 1 ОТВЕТ В 45 СЕК · АВТОПОВТОР ЧЕРЕЗ ' + Math.max(left, 0) + ' С';
+      if (left <= 0) { clearInterval(timer); div.remove(); res(); }
+    }, 1000);
+  });
+}
+
+let busy = false;
+
+async function sendChat(textArg) {
+  const text = (textArg !== undefined ? textArg : chatText.value).trim();
+  if (!text || busy) return;
+
   chatText.value = '';
   autoGrow();
-  chat.push({ role: 'user', text: text });
+  addMessage('user', text);
+  chat.push({ role: 'user', content: text.slice(0, 400) });
   saveChat();
-  addMsgEl('user', text);
-  aiBusy = true;
+
+  busy = true;
   btnSend.disabled = true;
   showTyping();
-  try {
-    var answer = await askAI(text);
+
+  let res = await askAI(text.slice(0, 1200));
+
+  // Лимит сервиса — ждём и повторяем один раз
+  if (res.rate) {
     hideTyping();
-    chat.push({ role: 'assistant', text: answer });
-    saveChat();
-    addMsgEl('assistant', answer);
-    haptic('success');
-  } catch (e) {
-    hideTyping();
-    addMsgEl('err', 'Не удалось связаться с AI. Проверьте интернет и попробуйте ещё раз — или напишите в раздел «Поддержка».');
-    haptic('error');
+    await waitSeconds(res.rate);
+    showTyping();
+    res = await askAI(text.slice(0, 1200));
   }
-  aiBusy = false;
+
+  hideTyping();
+  busy = false;
   btnSend.disabled = false;
-  updateProfileStats();
+
+  if (res.text) {
+    addMessage('bot', res.text);
+    chat.push({ role: 'assistant', content: res.text.slice(0, 600) });
+    saveChat();
+    haptic('success');
+    return;
+  }
+
+  if (res.rate) {
+    addMessage('sys', 'ЛИМИТ СНОВА АКТИВЕН · ПОДОЖДИТЕ НЕСКОЛЬКО МИНУТ ИЛИ СПРОСИТЕ ЧЕРЕЗ БОТА');
+  } else {
+    addMessage('sys', 'НЕ УДАЛОСЬ СВЯЗАТЬСЯ С ИИ · ПРОВЕРЬТЕ ИНТЕРНЕТ ИЛИ ИСПОЛЬЗУЙТЕ ЗАПАСНОЙ КАНАЛ');
+  }
+  haptic('error');
+  addSysActions([
+    ['⟳ ПОВТОРИТЬ', () => sendChat(text)],
+    ['💬 ЧЕРЕЗ БОТА', () => {
+      addMessage('sys', 'ВОПРОС ОТПРАВЛЕН БОТУ · ОТВЕТ ПРИДЁТ В ЧАТ');
+      sendData({ type: 'ai', prompt: text.slice(0, 2000) });
+    }]
+  ]);
 }
-btnSend.addEventListener('click', function(){ sendChat(); });
-chatText.addEventListener('keydown', function(e){
+
+btnSend.addEventListener('click', () => sendChat());
+chatText.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
 });
+
 function autoGrow() {
   chatText.style.height = 'auto';
-  chatText.style.height = Math.min(chatText.scrollHeight, 110) + 'px';
+  chatText.style.height = Math.min(chatText.scrollHeight, 118) + 'px';
 }
 chatText.addEventListener('input', autoGrow);
 
-document.querySelectorAll('#chips .chip').forEach(function(ch){
-  ch.addEventListener('click', function(){ haptic('light'); sendChat(ch.textContent.trim()); });
+document.querySelectorAll('.chip-q').forEach(chip => {
+  chip.addEventListener('click', () => sendChat(chip.textContent));
 });
 
-function resetAI() {
+document.getElementById('btn-reset').addEventListener('click', () => {
   chat = [];
   saveChat();
-  chat.push({ role: 'assistant', text: 'Диалог очищен. Я NEV0R AI — помогу с заявками, услугами, поддержкой и документами. Что подсказать?' });
-  saveChat();
   renderChat();
-  updateProfileStats();
-  showToast('Диалог ИИ очищен');
+  addMessage('sys', 'КОНТЕКСТ ДИАЛОГА ОЧИЩЕН · ЗАДАЙТЕ НОВЫЙ ВОПРОС');
   haptic('light');
-}
-document.getElementById('btnReset').addEventListener('click', resetAI);
-document.getElementById('menuReset').addEventListener('click', function(){ setTab('ai'); resetAI(); });
+});
 
-if (!chat.length) {
-  chat.push({ role: 'assistant', text: 'Привет! Я NEV0R AI. Помню наш диалог и помогаю только по делу: заявки, услуги, поддержка, профиль и документы. Спросите, например: «Как оформить заявку?»' });
-  saveChat();
-}
 renderChat();
 
-/* ================= ПРОФИЛЬ ================= */
-var tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
-function fillProfile() {
-  var nameEl = document.getElementById('pName');
-  var userEl = document.getElementById('pUser');
-  var idEl = document.getElementById('pId');
-  var avaEl = document.getElementById('ava');
-  if (tgUser) {
-    var full = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Пользователь NEV0R';
-    nameEl.textContent = full;
-    userEl.textContent = tgUser.username ? '@' + tgUser.username : 'Telegram-пользователь';
-    idEl.textContent = tgUser.id;
-    if (tgUser.photo_url) {
-      avaEl.innerHTML = '';
-      var img = document.createElement('img');
-      img.src = tgUser.photo_url;
-      img.alt = '';
-      avaEl.appendChild(img);
-    } else {
-      avaEl.textContent = (full[0] || 'N').toUpperCase();
-    }
+/* ================= sendData: заявки, поддержка, профиль, документы ================= */
+function sendData(payload) {
+  const data = JSON.stringify(payload);
+  if (tg && tg.sendData) {
+    try {
+      tg.sendData(data);
+      return true;
+    } catch (e) {}
   }
+  addMessage('sys', 'ОТКРОЙТЕ MINI APP ИЗ ЧАТА С БОТОМ, ЧТОБЫ ОТПРАВЛЯТЬ ДАННЫЕ');
+  return false;
 }
-function updateProfileStats() {
-  var n = chat.filter(function(m){ return m.role === 'user'; }).length;
-  document.getElementById('statAi').textContent = n;
-}
-document.getElementById('idChip').addEventListener('click', function(){
-  var id = document.getElementById('pId').textContent;
-  haptic('light');
-  if (id && id !== '—' && navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(id).then(function(){ showToast('ID скопирован: ' + id); }, function(){ showToast('Ваш ID: ' + id); });
-  } else {
-    showToast(id && id !== '—' ? 'Ваш ID: ' + id : 'Откройте приложение из Telegram, чтобы увидеть ID');
-  }
-});
-fillProfile();
-updateProfileStats();
 
-/* ================= ЗАСТАВКА: ввод текста терминала ================= */
-var splash = document.getElementById('splash');
-var termBox = document.getElementById('termBox');
-var termCursor = document.getElementById('termCursor');
-var splashFill = document.getElementById('splashFill');
-var splashDone = false;
-var termTimers = [];
-var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-var TERM_LINES = [
-  'nev0r.os · v2.0',
-  'инициализация модулей ... ok',
-  'синхронизация интерфейса ... ok',
-  'терминал готов к работе'
-];
-function later(fn, ms) { termTimers.push(setTimeout(fn, ms)); }
-function finishSplash() {
-  if (splashDone) return;
-  splashDone = true;
-  termTimers.forEach(function(id){ clearTimeout(id); });
-  splash.classList.add('done');
-  document.body.classList.add('ready');
-  setCamMode(curTab);
-  setTimeout(function(){
-    splash.style.display = 'none';
-    movePill();
-  }, 760);
+function showOverlay(tag, title, text) {
+  document.getElementById('overlay-tag').textContent = tag;
+  document.getElementById('overlay-title').textContent = title;
+  document.getElementById('overlay-text').textContent = text;
+  const ov = document.getElementById('overlay');
+  ov.classList.add('show');
+  clearTimeout(showOverlay._t);
+  showOverlay._t = setTimeout(() => ov.classList.remove('show'), 2700);
 }
-function startSplash() {
-  if (reduced) {
-    TERM_LINES.forEach(function(l, idx){
-      var d = document.createElement('div');
-      d.className = 'tline' + (idx === TERM_LINES.length - 1 ? ' final' : '');
-      d.textContent = '> ' + l;
-      termBox.appendChild(d);
-    });
-    splashFill.style.width = '100%';
-    later(finishSplash, 600);
+
+/* Заявка */
+document.getElementById('btn-order').addEventListener('click', () => {
+  const name = document.getElementById('order-name').value.trim();
+  const contact = document.getElementById('order-contact').value.trim();
+  const desc = document.getElementById('order-desc').value.trim();
+
+  if (!name || !contact || !desc) {
+    haptic('error');
+    showOverlay('NEV0R · ЗАЯВКА', 'Заполните все поля', 'Имя, контакт и описание обязательны.');
     return;
   }
-  var total = TERM_LINES.join('').length;
-  var typed = 0, li = 0, ci = 0, cur = null;
-  function step() {
-    if (splashDone) return;
-    if (li >= TERM_LINES.length) { later(finishSplash, 600); return; }
-    if (ci === 0) {
-      cur = document.createElement('div');
-      cur.className = 'tline';
-      termBox.appendChild(cur);
-    }
-    var line = TERM_LINES[li];
-    ci++; typed++;
-    cur.textContent = '> ' + line.slice(0, ci);
-    cur.appendChild(termCursor);
-    splashFill.style.width = Math.round(typed / total * 100) + '%';
-    if (ci >= line.length) {
-      if (li === TERM_LINES.length - 1) cur.classList.add('final');
-      li++; ci = 0;
-      later(step, 170);
-    } else {
-      later(step, 15);
-    }
+  haptic('success');
+  showOverlay('NEV0R · ЗАЯВКА', 'Заявка отправляется', 'Бот подтвердит регистрацию заявки в чате.');
+  setTimeout(() => sendData({
+    type: 'order',
+    name: name.slice(0, 100),
+    contact: contact.slice(0, 200),
+    desc: desc.slice(0, 1500)
+  }), 550);
+});
+
+/* Поддержка */
+document.getElementById('btn-support').addEventListener('click', () => {
+  const text = document.getElementById('support-text').value.trim();
+  if (!text) {
+    haptic('error');
+    showOverlay('NEV0R · ПОДДЕРЖКА', 'Пустое обращение', 'Опишите вопрос — и я передам его.');
+    return;
   }
-  later(step, 300);
-}
-splash.addEventListener('click', finishSplash);
+  haptic('success');
+  showOverlay('NEV0R · ПОДДЕРЖКА', 'Обращение отправляется', 'Администратор ответит в чате с ботом.');
+  setTimeout(() => sendData({ type: 'support', text: text.slice(0, 2000) }), 550);
+});
 
-/* ================= СТАРТ ================= */
-resizeSky();
-requestAnimationFrame(skyLoop);
-requestAnimationFrame(function(){ movePill(); });
-window.addEventListener('load', function(){ movePill(); });
-startSplash();
-
-})();
+/* Профиль и документы */
+document.getElementById('btn-profile').addEventListener('click', () => {
+  haptic('light');
+  sendData({ type: 'profile' });
+});
+document.getElementById('btn-policy').addEventListener('click', () => {
+  haptic('light');
+  sendData({ type: 'docs', doc: 'policy' });
+});
+document.getElementById('btn-terms').addEventListener('click', () => {
+  haptic('light');
+  sendData({ type: 'docs', doc: 'agreement' });
+});
 </script>
 </body>
 </html>
