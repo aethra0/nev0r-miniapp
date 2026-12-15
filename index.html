@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
 <title>NEV0R</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,23 +11,27 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#050505;
-    --card:rgba(17,17,17,.78);
-    --card2:#161616;
-    --line:rgba(255,255,255,.09);
-    --line2:rgba(255,255,255,.16);
+    --bg:#060606;
+    --card:rgba(18,18,18,.92);
+    --card2:#141414;
+    --line:rgba(255,255,255,.08);
+    --line2:rgba(255,255,255,.15);
     --text:#ffffff;
-    --muted:#a1a1aa;
-    --muted2:#71717a;
-    --ok:#34c759;
+    --muted:#9a9aa2;
+    --muted2:#6e6e76;
+    --ok:#34d399;
     --danger:#ff453a;
     --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;
     --ease:cubic-bezier(.22,1,.36,1);
+    --radius:24px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
-    font-family:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
-  body{min-height:100vh;overflow-x:hidden}
+  html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;
+    background:var(--bg);color:var(--text);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;
+    -webkit-text-size-adjust:100%}
+  body{min-height:100vh;min-height:100dvh}
+  img{max-width:100%;display:block}
   button,input,textarea{font:inherit;color:inherit}
   input,textarea{outline:none}
   ::selection{background:rgba(255,255,255,.18)}
@@ -35,195 +40,256 @@
   #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
   .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
     background:
-      radial-gradient(ellipse 90% 55% at 50% -8%, rgba(255,255,255,.055), transparent 62%),
-      linear-gradient(180deg, rgba(0,0,0,.02) 0%, rgba(0,0,0,.30) 100%);}
+      radial-gradient(ellipse 95% 55% at 50% -10%, rgba(255,255,255,.05), transparent 60%),
+      linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.28) 100%)}
 
-  /* ---------- Заставка «терминал» ---------- */
-  #splash{position:fixed;inset:0;z-index:90;background:rgba(5,5,5,.55);
+  /* ---------- Заставка «терминал» (кроссфейд с приложением) ---------- */
+  #splash{position:fixed;inset:0;z-index:90;background:rgba(5,5,5,.66);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
-    transition:opacity .7s ease, visibility 0s linear .7s;}
+    transition:opacity .55s ease, visibility 0s linear .55s}
   #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
   .splash-mark{width:58px;height:58px;border:1px solid var(--line2);display:flex;
-    align-items:center;justify-content:center;font-weight:800;font-size:22px;letter-spacing:1px}
+    align-items:center;justify-content:center;font-weight:800;font-size:22px;letter-spacing:1px;
+    background:rgba(255,255,255,.04)}
   .splash-lines{font-family:var(--mono);font-size:12.5px;line-height:2.1;color:var(--muted);
-    min-width:262px;letter-spacing:.4px}
-  .splash-lines .ln{opacity:0;white-space:nowrap}
-  .splash-lines .ln.show{opacity:1}
+    min-width:min(280px,84vw);letter-spacing:.4px}
+  .splash-lines .ln{opacity:0;white-space:nowrap;transform:translateY(5px);
+    transition:opacity .45s ease, transform .45s var(--ease)}
+  .splash-lines .ln.show{opacity:1;transform:none}
   .splash-lines .ok{color:var(--ok)}
   .caret{display:inline-block;width:8px;height:14px;background:var(--text);
     vertical-align:-2px;margin-left:4px;animation:blink 1s steps(1) infinite}
   @keyframes blink{50%{opacity:0}}
 
-  /* ---------- Каркас ---------- */
-  .app{position:relative;z-index:2;min-height:100vh;padding:14px 18px 118px;max-width:720px;margin:0 auto}
+  /* ---------- Каркас: плавное появление после заставки ---------- */
+  .app{position:relative;z-index:2;width:100%;max-width:720px;margin:0 auto;
+    min-height:100vh;min-height:100dvh;padding:14px 16px calc(116px + env(safe-area-inset-bottom));
+    opacity:0;transform:translateY(10px);
+    transition:opacity .55s var(--ease), transform .55s var(--ease)}
+  .app.show{opacity:1;transform:none}
 
   /* ---------- Шапка ---------- */
-  .top{display:flex;align-items:center;justify-content:space-between;margin:2px 0 22px;
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 22px;
     animation:fadeDown .6s var(--ease) both}
-  .brand{display:flex;align-items:center;gap:12px}
-  .logo{width:44px;height:44px;display:flex;align-items:center;justify-content:center;
-    border:1px solid var(--line2);font-weight:800;font-size:18px;letter-spacing:.5px}
-  .brand-name{font-size:19px;font-weight:800;letter-spacing:.2px}
-  .brand-sub{font-family:var(--mono);font-size:8.5px;color:var(--muted2);letter-spacing:3px;margin-top:2px}
-  .chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border:1px solid var(--line);
-    font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--muted)}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:#fff;color:#000;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:21px;
+    box-shadow:0 6px 22px rgba(255,255,255,.12)}
+  .brand-text{min-width:0}
+  .brand-name{font-size:clamp(17px,5vw,20px);font-weight:800;letter-spacing:.2px}
+  .brand-sub{font-family:var(--mono);font-size:8.5px;color:var(--muted2);letter-spacing:3px;
+    margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;
+    border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.12);
+    font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--ok);flex:0 0 auto}
   .chip .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);
-    box-shadow:0 0 9px rgba(52,199,89,.8);animation:pulse 2.4s ease-in-out infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+    box-shadow:0 0 9px rgba(52,211,153,.9);animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}
   @keyframes fadeDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 
   /* ---------- Секции: мягкий кроссфейд ---------- */
-  .stack{display:grid}
-  .panel{grid-area:1/1;opacity:0;visibility:hidden;pointer-events:none;
-    transform:translate3d(0,18px,0);will-change:opacity,transform;
+  .stack{display:grid;grid-template-columns:minmax(0,1fr)}
+  .panel{grid-area:1/1;min-width:0;opacity:0;visibility:hidden;pointer-events:none;
+    transform:translate3d(0,16px,0);will-change:opacity,transform;
     transition:opacity .42s var(--ease),transform .42s var(--ease),visibility 0s linear .42s}
   .panel.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;
     transition:opacity .46s var(--ease),transform .46s var(--ease),visibility 0s 0s}
   .fade-up{animation:fadeUp .55s var(--ease) both}
   @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-  /* ---------- Герой ---------- */
-  .hero{margin:10px 0 26px;position:relative;padding:20px 4px 4px}
-  .hero .kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:3.4px;color:var(--muted2);
-    display:flex;align-items:center;gap:12px;margin-bottom:16px}
-  .hero .kicker::before{content:"";width:34px;height:1px;background:var(--line2)}
-  .hero h1{margin:0 0 12px;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.6px}
-  .hero h1 .soft{color:var(--muted2)}
-  .hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.65;max-width:430px}
-  .corner{position:absolute;width:14px;height:14px;border:1px solid var(--line2)}
-  .corner.tl{top:0;left:0;border-right:0;border-bottom:0}
-  .corner.br{bottom:0;right:0;border-left:0;border-top:0}
+  /* ---------- Карточки ---------- */
+  .card{position:relative;background:linear-gradient(180deg,#141414 0%,#0e0e0e 100%);
+    border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:0 14px 40px rgba(0,0,0,.35)}
+  .card::before{content:"";position:absolute;inset:0;border-radius:var(--radius);
+    background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 32%);pointer-events:none}
 
-  /* ---------- Списки-действия ---------- */
-  .list-title{font-family:var(--mono);font-size:9.5px;letter-spacing:3px;color:var(--muted2);
-    margin:26px 2px 10px;display:flex;align-items:center;gap:12px}
-  .list-title::after{content:"";flex:1;height:1px;background:var(--line)}
-  .row{display:flex;align-items:center;gap:15px;padding:17px 6px;cursor:pointer;
-    border-bottom:1px solid var(--line);transition:background .18s ease,padding-left .22s var(--ease)}
-  .row:first-of-type{border-top:1px solid var(--line)}
-  .row:active{background:rgba(255,255,255,.035);padding-left:12px}
-  .row .num{font-family:var(--mono);font-size:10px;color:var(--muted2);letter-spacing:1px;width:22px}
-  .row .rt{flex:1}
-  .row .rt h3{margin:0 0 3px;font-size:14.5px;font-weight:700;letter-spacing:.1px}
-  .row .rt p{margin:0;font-size:11px;color:var(--muted2);line-height:1.5}
-  .row .arrow{color:var(--muted2);font-family:var(--mono);font-size:15px;
-    transition:transform .22s var(--ease)}
-  .row:active .arrow{transform:translateX(4px)}
+  /* ---------- Герой + плавающие стикеры ---------- */
+  .hero{position:relative;padding:26px 22px 24px;margin:6px 0 20px;overflow:hidden}
+  .hero .kicker{font-family:var(--mono);font-size:9px;letter-spacing:3.2px;color:var(--muted2);
+    display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .hero .kicker::before{content:"";width:30px;height:1px;background:var(--line2)}
+  .hero h1{margin:0 0 12px;font-size:clamp(25px,7.6vw,34px);line-height:1.12;font-weight:800;
+    letter-spacing:-.5px;background:linear-gradient(180deg,#ffffff 30%,#b9b9c2 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin:0;color:var(--muted);font-size:clamp(13px,3.6vw,14.5px);line-height:1.65;max-width:430px}
+  .hero .glow{position:absolute;width:230px;height:230px;right:-70px;top:-90px;border-radius:50%;
+    background:radial-gradient(circle,rgba(52,211,153,.12),transparent 65%);pointer-events:none}
 
-  .note{margin-top:22px;padding:15px 16px;border:1px solid var(--line);
-    font-size:11.5px;color:var(--muted2);line-height:1.65}
+  .sticker{position:absolute;font-size:26px;line-height:1;opacity:.9;pointer-events:none;
+    filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));will-change:transform}
+  .sticker.s1{right:22px;top:22px;animation:float1 7s ease-in-out infinite}
+  .sticker.s2{right:64px;top:92px;font-size:20px;opacity:.75;animation:float2 9s ease-in-out infinite}
+  .sticker.s3{right:26px;bottom:20px;font-size:22px;opacity:.8;animation:float3 8s ease-in-out infinite}
+  @keyframes float1{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-13px) rotate(5deg)}}
+  @keyframes float2{0%,100%{transform:translateY(0) translateX(0) rotate(8deg)}50%{transform:translateY(10px) translateX(-7px) rotate(-5deg)}}
+  @keyframes float3{0%,100%{transform:translateY(0) rotate(4deg)}50%{transform:translateY(-9px) rotate(-7deg)}}
+
+  /* ---------- Плитки-команды ---------- */
+  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+  .tile{position:relative;padding:19px 16px 17px;cursor:pointer;overflow:hidden;
+    transition:transform .22s var(--ease),border-color .22s ease}
+  .tile:active{transform:scale(.965);border-color:var(--line2)}
+  .tile-emoji{font-size:29px;line-height:1;margin-bottom:12px;display:inline-block;
+    animation:bob 5.5s ease-in-out infinite;
+    filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+  .tile:nth-child(2) .tile-emoji{animation-delay:-1.4s}
+  .tile:nth-child(3) .tile-emoji{animation-delay:-2.8s}
+  .tile:nth-child(4) .tile-emoji{animation-delay:-4.2s}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+  .tile h3{margin:0 0 5px;font-size:15px;font-weight:700;letter-spacing:.1px}
+  .tile p{margin:0;font-size:11px;color:var(--muted2);line-height:1.5}
+
+  .note{padding:15px 17px;font-size:11.5px;color:var(--muted2);line-height:1.7}
   .note b{color:var(--muted)}
 
+  /* ---------- Строки-меню (профиль) ---------- */
+  .list-title{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--muted2);
+    margin:24px 4px 11px;display:flex;align-items:center;gap:12px}
+  .list-title::after{content:"";flex:1;height:1px;background:var(--line)}
+  .menu-card{padding:6px 18px}
+  .mrow{display:flex;align-items:center;gap:15px;padding:15px 2px;cursor:pointer;
+    border-bottom:1px solid var(--line);transition:opacity .18s ease,transform .22s var(--ease)}
+  .mrow:last-child{border-bottom:0}
+  .mrow:active{opacity:.65;transform:translateX(3px)}
+  .mrow .ico{width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#1d1d1f;
+    display:flex;align-items:center;justify-content:center}
+  .mrow .ico svg{width:19px;height:19px;stroke:#d8d8dd;fill:none;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  .mrow .mt{flex:1;min-width:0}
+  .mrow .mt h3{margin:0 0 2px;font-size:15px;font-weight:700}
+  .mrow .mt p{margin:0;font-size:11px;color:var(--muted2);line-height:1.5}
+  .mrow .chev{color:var(--muted2);font-size:17px;transition:transform .22s var(--ease)}
+  .mrow:active .chev{transform:translateX(4px)}
+
   /* ---------- AI-чат ---------- */
-  .chat-head{display:flex;align-items:center;justify-content:space-between;margin:2px 0 16px}
-  .chat-title h2{margin:0;font-size:17px;font-weight:800;letter-spacing:.2px}
-  .chat-title span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:2.6px;
-    color:var(--muted2);margin-top:4px}
-  .reset-btn{width:42px;height:42px;border:1px solid var(--line);background:transparent;
-    color:var(--muted);cursor:pointer;font-size:16px;transition:transform .3s var(--ease)}
-  .reset-btn:active{transform:rotate(-140deg)}
+  .chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 15px}
+  .chat-title{min-width:0}
+  .chat-title h2{margin:0;font-size:clamp(19px,5.6vw,23px);font-weight:800;letter-spacing:.1px}
+  .chat-title span{display:block;font-size:11.5px;color:var(--muted2);margin-top:4px}
+  .reset-btn{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card2);color:var(--muted);cursor:pointer;font-size:16px;
+    transition:transform .35s var(--ease),opacity .18s ease}
+  .reset-btn:active{transform:rotate(-160deg) scale(.93)}
 
-  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none;min-width:0}
   .chips::-webkit-scrollbar{display:none}
-  .chip-q{flex:0 0 auto;padding:10px 15px;border:1px solid var(--line);background:rgba(255,255,255,.03);
-    font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;
-    transition:border-color .18s ease,color .18s ease,transform .18s var(--ease)}
-  .chip-q:active{transform:scale(.96);border-color:var(--line2);color:var(--text)}
+  .chip-q{flex:0 0 auto;padding:10px 16px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.03);font-size:12px;color:var(--muted);cursor:pointer;
+    white-space:nowrap;transition:border-color .18s ease,color .18s ease,transform .18s var(--ease)}
+  .chip-q:active{transform:scale(.95);border-color:var(--line2);color:var(--text)}
 
-  .chat-\boxed{background:var(--card);border:1px solid var(--line);padding:16px 14px;
-    height:min(50vh,460px);overflow-y:auto;scroll-behavior:smooth}
+  .chat-\boxed{background:rgba(14,14,14,.9);border:1px solid var(--line);border-radius:20px;
+    padding:16px 13px;height:clamp(300px,46vh,460px);overflow-y:auto;scroll-behavior:smooth}
   .chat-box::-webkit-scrollbar{width:0}
-  .msg{max-width:87%;padding:12px 15px;font-size:13.8px;line-height:1.62;margin-bottom:11px;
+  .msg{max-width:88%;padding:12px 16px;font-size:13.8px;line-height:1.62;margin-bottom:11px;
     white-space:pre-wrap;word-break:break-word;animation:msgIn .32s var(--ease) both}
-  @keyframes msgIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
-  .msg.user{margin-left:auto;background:#fff;color:#000;font-weight:500}
-  .msg.bot{background:var(--card2);border:1px solid var(--line)}
-  .msg.sys{max-width:100%;background:transparent;border:1px dashed var(--line2);color:var(--muted2);
-    font-family:var(--mono);font-size:11px;text-align:center;padding:10px 14px;line-height:1.7}
-  .sys-actions{display:flex;gap:8px;justify-content:center;margin:2px 0 12px;
+  @keyframes msgIn{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:none}}
+  .msg.user{margin-left:auto;background:#fff;color:#000;font-weight:500;border-radius:20px 20px 6px 20px}
+  .msg.bot{background:var(--card2);border:1px solid var(--line);border-radius:20px 20px 20px 6px}
+  .msg.sys{max-width:100%;background:rgba(255,255,255,.03);border:1px dashed var(--line2);
+    color:var(--muted2);font-family:var(--mono);font-size:10.5px;text-align:center;
+    padding:11px 14px;line-height:1.8;border-radius:14px}
+  .msg.err{max-width:88%;background:rgba(255,69,58,.1);border:1px solid rgba(255,69,58,.22);
+    color:#ffb0aa;border-radius:16px}
+  .sys-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:2px 0 12px;
     animation:msgIn .32s var(--ease) both}
-  .sys-actions button{padding:9px 14px;border:1px solid var(--line2);background:rgba(255,255,255,.05);
-    color:var(--text);font-family:var(--mono);font-size:11px;letter-spacing:.5px;cursor:pointer}
+  .sys-actions button{padding:10px 16px;border-radius:999px;border:1px solid var(--line2);
+    background:rgba(255,255,255,.05);color:var(--text);font-family:var(--mono);
+    font-size:11px;letter-spacing:.5px;cursor:pointer;transition:transform .16s var(--ease)}
+  .sys-actions button:active{transform:scale(.94)}
   .typing{display:flex;gap:5px;align-items:center;padding:4px 2px}
   .typing i{width:6px;height:6px;border-radius:50%;background:var(--muted2);animation:blink2 1.15s infinite}
   .typing i:nth-child(2){animation-delay:.15s}
   .typing i:nth-child(3){animation-delay:.3s}
   @keyframes blink2{0%,80%,100%{opacity:.22}40%{opacity:1}}
 
-  .chat-input{display:flex;gap:10px;margin-top:13px}
-  .chat-input textarea{flex:1;background:rgba(255,255,255,.045);border:1px solid var(--line);
-    padding:14px 15px;font-size:14px;min-height:52px;max-height:118px;resize:none;line-height:1.5;
-    transition:border-color .18s ease}
-  .chat-input textarea:focus{border-color:rgba(255,255,255,.3)}
-  .send-btn{width:52px;height:52px;flex:0 0 52px;border:0;background:#fff;color:#000;
-    font-size:17px;cursor:pointer;transition:transform .16s var(--ease),opacity .16s ease}
-  .send-btn:active{transform:scale(.91)}
+  .chat-input{display:flex;gap:10px;margin-top:13px;align-items:flex-end}
+  .chat-input textarea{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--line);
+    border-radius:18px;padding:14px 17px;font-size:14px;min-height:50px;max-height:118px;
+    resize:none;line-height:1.5;transition:border-color .18s ease}
+  .chat-input textarea:focus{border-color:rgba(255,255,255,.28)}
+  .send-btn{width:50px;height:50px;flex:0 0 50px;border:0;border-radius:50%;background:#fff;
+    color:#000;font-size:18px;cursor:pointer;
+    transition:transform .16s var(--ease),opacity .16s ease;
+    box-shadow:0 8px 22px rgba(255,255,255,.14)}
+  .send-btn:active{transform:scale(.9)}
   .send-btn:disabled{opacity:.35}
-  .hint{font-family:var(--mono);font-size:9.5px;color:var(--muted2);letter-spacing:.6px;
-    line-height:1.7;margin:12px 2px 0}
+  .hint{font-family:var(--mono);font-size:9px;color:var(--muted2);letter-spacing:.6px;
+    line-height:1.8;margin:12px 6px 0}
 
   /* ---------- Формы ---------- */
-  .field{margin-bottom:16px}
+  .back-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:0;
+    color:var(--muted2);font-size:12px;cursor:pointer;padding:6px 2px;margin-bottom:12px;
+    transition:transform .18s var(--ease)}
+  .back-btn:active{transform:translateX(-4px)}
+  .field{margin-bottom:15px}
   .field label{display:block;font-family:var(--mono);font-size:9px;letter-spacing:2.4px;
-    color:var(--muted2);margin:0 1px 9px}
-  .field input,.field textarea{width:100%;background:rgba(255,255,255,.04);
-    border:1px solid var(--line);padding:14px 15px;font-size:14.5px;
+    color:var(--muted2);margin:0 4px 9px}
+  .field input,.field textarea{width:100%;max-width:100%;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);border-radius:16px;padding:15px 17px;font-size:14.5px;
     transition:border-color .18s ease,background .18s ease}
-  .field input:focus,.field textarea:focus{border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.065)}
+  .field input:focus,.field textarea:focus{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.075)}
   .field textarea{min-height:116px;resize:none;line-height:1.55}
-  .btn{width:100%;border:0;padding:17px 18px;font-size:14px;font-weight:700;cursor:pointer;
-    letter-spacing:.4px;transition:transform .16s var(--ease),opacity .16s ease}
-  .btn:active{transform:scale(.98)}
-  .btn-primary{background:#fff;color:#000}
-  .btn-back{display:inline-flex;align-items:center;gap:8px;background:transparent;border:0;
-    color:var(--muted2);font-family:var(--mono);font-size:10.5px;letter-spacing:2px;
-    cursor:pointer;padding:4px 0;margin-bottom:14px}
+  .btn{width:100%;border:0;border-radius:999px;padding:17px 18px;font-size:14px;font-weight:700;
+    cursor:pointer;letter-spacing:.3px;transition:transform .16s var(--ease),opacity .16s ease}
+  .btn:active{transform:scale(.975)}
+  .btn-primary{background:#fff;color:#000;box-shadow:0 10px 28px rgba(255,255,255,.12)}
 
   /* ---------- Профиль ---------- */
-  .identity{position:relative;border:1px solid var(--line);background:var(--card);
-    padding:34px 20px 26px;text-align:center;margin-bottom:14px}
-  .avatar{width:96px;height:96px;border-radius:50%;margin:0 auto 16px;overflow:hidden;
+  .identity{padding:32px 20px 26px;text-align:center;margin-bottom:13px}
+  .avatar{width:94px;height:94px;border-radius:50%;margin:0 auto 15px;overflow:hidden;
     border:1px solid var(--line2);background:var(--card2);position:relative;
-    box-shadow:0 0 44px rgba(255,255,255,.10)}
+    box-shadow:0 0 44px rgba(255,255,255,.12)}
   .avatar img{width:100%;height:100%;object-fit:cover;display:block}
   .avatar .fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
-    font-size:34px;font-weight:800}
+    font-size:33px;font-weight:800}
   .identity h2{margin:0 0 5px;font-size:23px;font-weight:800;letter-spacing:-.2px}
-  .identity .uname{margin:0 0 18px;color:var(--muted2);font-size:13.5px}
-  .id-chip{display:inline-flex;align-items:center;gap:11px;border:1px solid var(--line2);
-    padding:10px 16px;font-family:var(--mono);font-size:12px;letter-spacing:1.2px;cursor:pointer;
-    transition:background .18s ease}
-  .id-chip:active{background:rgba(255,255,255,.07)}
+  .identity .uname{margin:0 0 17px;color:var(--muted2);font-size:13.5px}
+  .id-chip{display:inline-flex;align-items:center;gap:11px;max-width:100%;
+    border:1px solid var(--line2);border-radius:999px;padding:10px 17px;
+    font-family:var(--mono);font-size:12px;letter-spacing:1.2px;cursor:pointer;
+    transition:background .18s ease,transform .16s var(--ease)}
+  .id-chip:active{background:rgba(255,255,255,.07);transform:scale(.97)}
   .id-chip .lbl{color:var(--muted2)}
-  .id-chip .cp{color:var(--muted2);font-size:10px}
+  .id-chip .val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .id-chip .cp{color:var(--muted2);font-size:10px;flex:0 0 auto}
 
-  .meta-line{font-family:var(--mono);font-size:9.5px;letter-spacing:2.2px;color:var(--muted2);
-    text-align:center;margin:0 0 22px}
+  .meta-strip{display:flex;align-items:center;justify-content:center;gap:9px;
+    padding:13px 16px;margin-bottom:6px;font-family:var(--mono);font-size:10px;
+    letter-spacing:2.2px;color:var(--muted2)}
 
   /* ---------- Оверлей ---------- */
-  .overlay{position:fixed;inset:0;z-index:50;background:rgba(5,5,5,.86);
+  .overlay{position:fixed;inset:0;z-index:50;background:rgba(5,5,5,.82);
     display:none;align-items:center;justify-content:center;padding:28px}
   .overlay.show{display:flex;animation:fadeUp .3s var(--ease) both}
-  .overlay .\boxed{border:1px solid var(--line2);background:#0c0c0c;padding:32px 26px;
-    text-align:center;max-width:320px;width:100%}
+  .overlay .\boxed{border:1px solid var(--line2);border-radius:22px;background:#0e0e0e;
+    padding:30px 24px;text-align:center;max-width:320px;width:100%;
+    box-shadow:0 24px 60px rgba(0,0,0,.5)}
   .overlay .tag{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--muted2);margin-bottom:12px}
   .overlay h2{margin:0 0 10px;font-size:19px;font-weight:800}
   .overlay p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.7}
 
   /* ---------- Нижняя навигация (3 раздела + плавающая точка) ---------- */
-  .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(8,8,8,.94);
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(8,8,8,.92);
     border-top:1px solid var(--line)}
-  .nav-inner{position:relative;display:flex;max-width:720px;margin:0 auto;
-    padding:16px 8px calc(15px + env(safe-area-inset-bottom))}
-  .nav button{flex:1;background:transparent;border:0;color:var(--muted2);cursor:pointer;
-    padding:6px 0 10px;font-family:var(--mono);font-size:9.5px;letter-spacing:2.4px;
-    transition:color .3s ease}
-  .nav button.active{color:var(--text)}
-  .nav-dot{position:absolute;bottom:calc(9px + env(safe-area-inset-bottom));left:0;
+  .nav-inner{position:relative;display:flex;gap:8px;max-width:720px;margin:0 auto;
+    padding:10px 12px calc(22px + env(safe-area-inset-bottom))}
+  .nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;
+    background:transparent;border:0;border-radius:18px;color:var(--muted2);cursor:pointer;
+    padding:10px 0 13px;font-size:11px;font-weight:600;
+    transition:color .3s ease,background .3s ease}
+  .nav button.active{color:var(--text);background:rgba(255,255,255,.07)}
+  .nav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;
+    stroke-linecap:round;stroke-linejoin:round}
+  .nav-dot{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom));left:0;
     width:5px;height:5px;border-radius:50%;background:var(--text);
     box-shadow:0 0 10px rgba(255,255,255,.7);opacity:0;
     transition:transform .55s var(--ease),opacity .3s ease}
 
+  @media (min-width:600px){
+    .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
   }
@@ -249,7 +315,7 @@
   <div class="top">
     <div class="brand">
       <div class="logo">n</div>
-      <div>
+      <div class="brand-text">
         <div class="brand-name">nev0r.</div>
         <div class="brand-sub">DIGITAL ASSISTANT</div>
       </div>
@@ -260,37 +326,40 @@
   <div class="stack">
     <!-- ================= ГЛАВНАЯ ================= -->
     <section class="panel active" id="panel-home">
-      <div class="hero">
-        <div class="corner tl"></div>
-        <div class="corner br"></div>
+      <div class="hero card">
+        <div class="glow"></div>
+        <div class="sticker s1">✨</div>
+        <div class="sticker s2">💬</div>
+        <div class="sticker s3">⚡</div>
         <div class="kicker">PERSONAL DIGITAL ASSISTANT</div>
-        <h1>Всё под<br>контролем.<span class="soft"> ▍</span></h1>
+        <h1>Чем могу<br>помочь?</h1>
         <p>Заявки, поддержка и общение с ассистентом — в одном аккуратном пространстве.</p>
       </div>
 
-      <div class="list-title">КОМАНДЫ</div>
-      <div class="row" data-go="ai">
-        <div class="num">01</div>
-        <div class="rt"><h3>AI-помощник</h3><p>Контекстный диалог по вопросам сервиса</p></div>
-        <div class="arrow">→</div>
-      </div>
-      <div class="row" data-go="order">
-        <div class="num">02</div>
-        <div class="rt"><h3>Заявка</h3><p>Оставить запрос и получить ответ</p></div>
-        <div class="arrow">→</div>
-      </div>
-      <div class="row" data-go="support">
-        <div class="num">03</div>
-        <div class="rt"><h3>Поддержка</h3><p>Связь напрямую с администратором</p></div>
-        <div class="arrow">→</div>
-      </div>
-      <div class="row" data-go="profile">
-        <div class="num">04</div>
-        <div class="rt"><h3>Профиль</h3><p>Данные, заявки и документы</p></div>
-        <div class="arrow">→</div>
+      <div class="tiles">
+        <div class="tile card" data-go="ai">
+          <div class="tile-emoji">✨</div>
+          <h3>AI-помощник</h3>
+          <p>Контекстный диалог по вопросам сервиса</p>
+        </div>
+        <div class="tile card" data-go="order">
+          <div class="tile-emoji">📝</div>
+          <h3>Заявка</h3>
+          <p>Оставить запрос и получить ответ</p>
+        </div>
+        <div class="tile card" data-go="support">
+          <div class="tile-emoji">🛠️</div>
+          <h3>Поддержка</h3>
+          <p>Связь напрямую с администратором</p>
+        </div>
+        <div class="tile card" data-go="profile">
+          <div class="tile-emoji">👤</div>
+          <h3>Профиль</h3>
+          <p>Данные, заявки и документы</p>
+        </div>
       </div>
 
-      <div class="note"><b>✦ NEV0R AI</b> отвечает только по вопросам сервиса: заявки, услуги, поддержка и профиль. На посторонние темы ассистент вежливо откажет.</div>
+      <div class="note card"><b>✦ NEV0R AI</b> отвечает только по вопросам сервиса: заявки, услуги, поддержка и профиль. На посторонние темы ассистент вежливо откажет.</div>
     </section>
 
     <!-- ================= AI ================= -->
@@ -298,7 +367,7 @@
       <div class="chat-head">
         <div class="chat-title">
           <h2>NEV0R AI</h2>
-          <span>КОНТЕКСТНЫЙ ПОМОЩНИК · ПОМНИТ ДИАЛОГ</span>
+          <span>Контекстный помощник · помнит диалог</span>
         </div>
         <button class="reset-btn" id="btn-reset" title="Новый диалог">⟳</button>
       </div>
@@ -310,24 +379,23 @@
         <div class="chip-q">Что такое NEV0R?</div>
       </div>
 
-      <div class="chat-box" id="chat-box">
-        <div class="msg sys">Диалог с ассистентом NEV0R. Вопросы — только по сервису: заявки, услуги, поддержка, профиль.</div>
-      </div>
+      <div class="chat-box" id="chat-box"></div>
 
       <div class="chat-input">
         <textarea id="chat-text" rows="1" placeholder="Спросите о NEV0R…"></textarea>
         <button class="send-btn" id="btn-send">↑</button>
       </div>
-      <div class="hint">ИИ ПОМНИТ КОНТЕКСТ · ОЧИСТИТЬ ДИАЛОГ — КНОПКА ⟳</div>
+      <div class="hint">ИИ ПОМНИТ КОНТЕКСТ · НЕ ОТПРАВЛЯЙТЕ ПАРОЛИ И КОДЫ</div>
     </section>
 
     <!-- ================= ЗАЯВКА ================= -->
     <section class="panel" id="panel-order">
-      <button class="btn-back" data-go="home">← НАЗАД</button>
-      <div class="hero">
-        <div class="corner tl"></div>
+      <button class="back-btn" data-go="home">← Назад</button>
+      <div class="hero card">
+        <div class="glow"></div>
+        <div class="sticker s1">📝</div>
         <div class="kicker">НОВЫЙ ЗАПРОС</div>
-        <h1>Заявка<span class="soft"> ▍</span></h1>
+        <h1>Заявка</h1>
         <p>Заполните три поля — заявка уйдёт администратору, ответ придёт в чат с ботом.</p>
       </div>
 
@@ -349,11 +417,12 @@
 
     <!-- ================= ПОДДЕРЖКА ================= -->
     <section class="panel" id="panel-support">
-      <button class="btn-back" data-go="home">← НАЗАД</button>
-      <div class="hero">
-        <div class="corner tl"></div>
+      <button class="back-btn" data-go="home">← Назад</button>
+      <div class="hero card">
+        <div class="glow"></div>
+        <div class="sticker s1">🛠️</div>
         <div class="kicker">ОБРАЩЕНИЕ</div>
-        <h1>Поддержка<span class="soft"> ▍</span></h1>
+        <h1>Поддержка</h1>
         <p>Опишите вопрос одним сообщением — я передам его администратору.</p>
       </div>
 
@@ -367,46 +436,46 @@
 
     <!-- ================= ПРОФИЛЬ ================= -->
     <section class="panel" id="panel-profile">
-      <div class="identity">
-        <div class="corner tl"></div>
-        <div class="corner br"></div>
+      <div class="identity card">
         <div class="avatar" id="avatar"><div class="fallback">n</div></div>
         <h2 id="p-name">—</h2>
         <div class="uname" id="p-username">@—</div>
         <div class="id-chip" id="id-chip" title="Нажмите, чтобы скопировать">
-          <span class="lbl">ID</span><span id="p-id">—</span><span class="cp">⧉</span>
+          <span class="lbl">ID</span><span class="val" id="p-id">—</span><span class="cp">⧉</span>
         </div>
       </div>
-      <div class="meta-line" id="p-meta">ИИ-СООБЩЕНИЙ: 0</div>
+      <div class="meta-strip card" id="p-meta">ИИ-СООБЩЕНИЙ · 0</div>
 
       <div class="list-title">МЕНЮ</div>
-      <div class="row" data-go="order">
-        <div class="num">01</div>
-        <div class="rt"><h3>Новая заявка</h3><p>Оставить запрос на услугу</p></div>
-        <div class="arrow">→</div>
-      </div>
-      <div class="row" data-go="support">
-        <div class="num">02</div>
-        <div class="rt"><h3>Поддержка</h3><p>Связь с администратором</p></div>
-        <div class="arrow">→</div>
-      </div>
-      <div class="row" id="btn-policy">
-        <div class="num">03</div>
-        <div class="rt"><h3>Политика</h3><p>Конфиденциальность и данные</p></div>
-        <div class="arrow">→</div>
-      </div>
-      <div class="row" id="btn-terms">
-        <div class="num">04</div>
-        <div class="rt"><h3>Соглашение</h3><p>Условия использования</p></div>
-        <div class="arrow">→</div>
-      </div>
-      <div class="row" id="btn-profile">
-        <div class="num">05</div>
-        <div class="rt"><h3>Профиль в чате</h3><p>Полная карточка с заявками от бота</p></div>
-        <div class="arrow">→</div>
+      <div class="menu-card card">
+        <div class="mrow" data-go="order">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
+          <div class="mt"><h3>Новая заявка</h3><p>Оставить запрос на услугу</p></div>
+          <div class="chev">›</div>
+        </div>
+        <div class="mrow" data-go="support">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 1 1-3.2-6.4"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg></div>
+          <div class="mt"><h3>Поддержка</h3><p>Связь с администратором</p></div>
+          <div class="chev">›</div>
+        </div>
+        <div class="mrow" id="btn-policy">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/></svg></div>
+          <div class="mt"><h3>Политика</h3><p>Конфиденциальность и данные</p></div>
+          <div class="chev">›</div>
+        </div>
+        <div class="mrow" id="btn-terms">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></div>
+          <div class="mt"><h3>Соглашение</h3><p>Условия использования</p></div>
+          <div class="chev">›</div>
+        </div>
+        <div class="mrow" id="btn-profile">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+          <div class="mt"><h3>Профиль в чате</h3><p>Полная карточка с заявками от бота</p></div>
+          <div class="chev">›</div>
+        </div>
       </div>
 
-      <div class="note">Документы также доступны в меню бота. По вопросам данных используйте раздел «Поддержка».</div>
+      <div class="note card" style="margin-top:14px">Документы также доступны в меню бота. По вопросам данных используйте раздел «Поддержка».</div>
     </section>
   </div>
 </div>
@@ -423,27 +492,37 @@
 <!-- ================= НАВИГАЦИЯ ================= -->
 <nav class="nav">
   <div class="nav-inner" id="nav-inner">
-    <button data-go="home" class="active">ГЛАВНАЯ</button>
-    <button data-go="ai">ИИ</button>
-    <button data-go="profile">ПРОФИЛЬ</button>
+    <button data-go="home" class="active">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      Главная
+    </button>
+    <button data-go="ai">
+      <svg viewBox="0 0 24 24"><path d="M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>
+      ИИ
+    </button>
+    <button data-go="profile">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Профиль
+    </button>
     <div class="nav-dot" id="nav-dot"></div>
   </div>
 </nav>
 
 <script>
 /* =========================================================
-   NEV0R Mini App v3
+   NEV0R Mini App v4 — мягкий визуал + исправления:
+   - адаптив: ничего не нужно двигать/скроллить вбок
+   - заставка плавно перетекает в приложение, не налезает на меню
    - ИИ-чат: цепочка каналов + умное ожидание лимита + запасной путь через бота
-   - Звёздное поле: плавные pose-переходы между разделами
-   - Заявки/поддержка/профиль/документы → боту через sendData
+   - звёздное поле: плавные pose-переходы между разделами
    ========================================================= */
 
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) {
   try {
     tg.ready(); tg.expand();
-    if (tg.setHeaderColor) tg.setHeaderColor('#050505');
-    if (tg.setBackgroundColor) tg.setBackgroundColor('#050505');
+    if (tg.setHeaderColor) tg.setHeaderColor('#060606');
+    if (tg.setBackgroundColor) tg.setBackgroundColor('#060606');
   } catch (e) {}
 }
 
@@ -457,17 +536,23 @@ function haptic(kind) {
   } catch (e) {}
 }
 
-/* ================= Заставка «терминал» ================= */
+/* ================= Заставка «терминал» → кроссфейд ================= */
 (function splash() {
   const el = document.getElementById('splash');
+  const app = document.querySelector('.app');
   const lines = document.querySelectorAll('#splash-lines .ln');
   let t = 320;
   lines.forEach((ln) => {
     setTimeout(() => ln.classList.add('show'), t);
     t += 620;
   });
+  let closed = false;
   const close = () => {
-    el.classList.add('hide');
+    if (closed) return;
+    closed = true;
+    el.classList.add('hide');      // заставка мягко гаснет
+    app.classList.add('show');     // приложение мягко проявляется
+    setTimeout(() => { el.style.display = 'none'; }, 900);
     haptic('light');
   };
   setTimeout(close, 2650);
@@ -481,7 +566,6 @@ const sky = (function () {
   let w = 0, h = 0, dpr = 1;
   let stars = [];
 
-  // Позы разделов: zoom — приближение, spin — скорость медленного вращения
   const POSES = {
     home:    { zoom: 1.00, spin: 0.020 },
     ai:      { zoom: 0.93, spin: 0.011 },
@@ -500,7 +584,7 @@ const sky = (function () {
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.max(70, Math.min(115, Math.round(w * h / 12500)));
+    const count = Math.max(60, Math.min(110, Math.round(w * h / 13000)));
     stars = [];
     for (let i = 0; i < count; i++) {
       stars.push({
@@ -517,7 +601,7 @@ const sky = (function () {
     const p = POSES[name] || POSES.home;
     zoomT = p.zoom;
     spinT = p.spin;
-    rotVel += 0.5;            // быстрый лёгкий поворот при смене раздела, затем гаснет
+    rotVel += 0.5;
   }
 
   let last = performance.now();
@@ -528,10 +612,8 @@ const sky = (function () {
     if (document.hidden) return;
     dt = Math.min(0.05, Math.max(0.001, dt));
 
-    // Плавное торможение вращения к целевой скорости
     rotVel += (spinT - rotVel) * (1 - Math.exp(-dt * 1.15));
     rot += rotVel * dt;
-    // Плавное приближение/отдаление + едва заметное «дыхание»
     const breathe = Math.sin(now * 0.00022) * 0.012;
     zoom += (zoomT + breathe - zoom) * (1 - Math.exp(-dt * 2.1));
 
@@ -562,7 +644,6 @@ const sky = (function () {
       ctx.fill();
     }
 
-    // Паутинка: линии между близкими звёздами
     ctx.lineWidth = 1;
     for (let i = 0; i < pts.length; i += 3) {
       for (let j = i + 3; j < pts.length; j += 3) {
@@ -571,7 +652,7 @@ const sky = (function () {
         const dx = pts[i] - pts[j];
         const dy = pts[i + 1] - pts[j + 1];
         const d2 = dx * dx + dy * dy;
-        if (d2 > 14400) continue; // 120px
+        if (d2 > 14400) continue;
         const d = Math.sqrt(d2);
         ctx.globalAlpha = (1 - d / 120) * 0.12;
         ctx.strokeStyle = '#fff';
@@ -629,9 +710,13 @@ document.querySelectorAll('[data-go]').forEach(el => {
 });
 
 window.addEventListener('load', () => moveDot('home'));
+window.addEventListener('resize', () => {
+  const current = document.querySelector('.panel.active');
+  if (current) moveDot(current.id.replace('panel-', ''));
+});
 setTimeout(() => moveDot('home'), 60);
 
-/* ================= Профиль (локальные данные Telegram) ================= */
+/* ================= Профиль ================= */
 (function profile() {
   const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
   if (!u) return;
@@ -667,7 +752,7 @@ function updateMeta() {
   let n = 0;
   try { n = (JSON.parse(localStorage.getItem('nev0r_ai_chat_v1') || '[]') || [])
     .filter(m => m.role === 'assistant').length; } catch (e) {}
-  el.textContent = 'ИИ-СООБЩЕНИЙ: ' + n;
+  el.textContent = 'ИИ-СООБЩЕНИЙ · ' + n;
 }
 
 /* ================= AI: цепочка каналов ================= */
@@ -699,7 +784,7 @@ function scrollChat() { chatBox.scrollTop = chatBox.scrollHeight; }
 
 function addMessage(role, text) {
   const div = document.createElement('div');
-  div.className = 'msg ' + (role === 'user' ? 'user' : role === 'sys' ? 'sys' : 'bot');
+  div.className = 'msg ' + (role === 'user' ? 'user' : role === 'sys' ? 'sys' : role === 'err' ? 'err' : 'bot');
   div.textContent = text;
   chatBox.appendChild(div);
   scrollChat();
@@ -720,8 +805,12 @@ function addSysActions(buttons) {
 }
 
 function renderChat() {
-  chatBox.querySelectorAll('.msg:not(.sys), .sys-actions').forEach(m => m.remove());
-  chat.forEach(m => addMessage(m.role === 'user' ? 'user' : 'bot', m.content));
+  chatBox.querySelectorAll('.msg, .sys-actions').forEach(m => m.remove());
+  if (!chat.length) {
+    addMessage('bot', 'Привет! Я NEV0R AI. Помню наш диалог и помогаю только по делу: заявки, услуги, поддержка, профиль и документы. Спросите, например: «Как оформить заявку?»');
+  } else {
+    chat.forEach(m => addMessage(m.role === 'user' ? 'user' : 'bot', m.content));
+  }
   updateMeta();
 }
 
@@ -753,7 +842,6 @@ function makeMessages(userText) {
 
 /* Возвращает: { text } | { rate: секунды } | { fail: true } */
 async function askAI(userText) {
-  // 1) POST на прямой эндпоинт (модели по порядку)
   const models = ['openai-fast', 'mistral'];
   for (const model of models) {
     try {
@@ -772,7 +860,6 @@ async function askAI(userText) {
     } catch (e) { /* следующий канал */ }
   }
 
-  // 2) GET-эндпоинт с явной моделью и контекстом в адресе
   try {
     const ctx = chat.slice(-6)
       .map(m => (m.role === 'user' ? 'Пользователь: ' : 'Ассистент: ') + m.content)
@@ -821,7 +908,6 @@ async function sendChat(textArg) {
 
   let res = await askAI(text.slice(0, 1200));
 
-  // Лимит сервиса — ждём и повторяем один раз
   if (res.rate) {
     hideTyping();
     await waitSeconds(res.rate);
@@ -842,9 +928,9 @@ async function sendChat(textArg) {
   }
 
   if (res.rate) {
-    addMessage('sys', 'ЛИМИТ СНОВА АКТИВЕН · ПОДОЖДИТЕ НЕСКОЛЬКО МИНУТ ИЛИ СПРОСИТЕ ЧЕРЕЗ БОТА');
+    addMessage('err', 'Лимит снова активен · подождите несколько минут или спросите через бота.');
   } else {
-    addMessage('sys', 'НЕ УДАЛОСЬ СВЯЗАТЬСЯ С ИИ · ПРОВЕРЬТЕ ИНТЕРНЕТ ИЛИ ИСПОЛЬЗУЙТЕ ЗАПАСНОЙ КАНАЛ');
+    addMessage('err', 'Не удалось связаться с ИИ. Проверьте интернет и попробуйте ещё раз — или напишите в раздел «Поддержка».');
   }
   haptic('error');
   addSysActions([
@@ -904,7 +990,6 @@ function showOverlay(tag, title, text) {
   showOverlay._t = setTimeout(() => ov.classList.remove('show'), 2700);
 }
 
-/* Заявка */
 document.getElementById('btn-order').addEventListener('click', () => {
   const name = document.getElementById('order-name').value.trim();
   const contact = document.getElementById('order-contact').value.trim();
@@ -925,7 +1010,6 @@ document.getElementById('btn-order').addEventListener('click', () => {
   }), 550);
 });
 
-/* Поддержка */
 document.getElementById('btn-support').addEventListener('click', () => {
   const text = document.getElementById('support-text').value.trim();
   if (!text) {
@@ -938,7 +1022,6 @@ document.getElementById('btn-support').addEventListener('click', () => {
   setTimeout(() => sendData({ type: 'support', text: text.slice(0, 2000) }), 550);
 });
 
-/* Профиль и документы */
 document.getElementById('btn-profile').addEventListener('click', () => {
   haptic('light');
   sendData({ type: 'profile' });
