@@ -93,8 +93,9 @@
     border:1px solid var(--line);border-radius:var(--radius);
     box-shadow:0 14px 40px rgba(0,0,0,.35)}
   .card::before{content:"";position:absolute;inset:0;border-radius:var(--radius);pointer-events:none;
-    background:radial-gradient(130% 130% at calc(50% + var(--gx,0%)) calc(16% + var(--gy,0%)),
-      rgba(255,255,255,.1) 0%,rgba(255,255,255,.035) 34%,transparent 62%)}
+    background:
+      radial-gradient(120% 135% at calc(50% + var(--gx,0) * 1%) calc(12% + var(--gy,0) * 1%),rgba(255,255,255,.15) 0%,rgba(255,255,255,.05) 34%,transparent 62%),
+      linear-gradient(calc(112deg + var(--gx,0) * 1.6deg),transparent 33%,rgba(255,255,255,.085) 45%,rgba(255,255,255,.02) 53%,transparent 66%)}
 
   /* ---------- Герой + белая звезда ---------- */
   .hero{position:relative;padding:26px 22px 24px;margin:6px 0 20px;overflow:hidden}
@@ -422,28 +423,29 @@
     transform:scale(0);opacity:.5;animation:rippleOut .62s ease-out forwards}
   @keyframes rippleOut{to{transform:scale(1);opacity:0}}
   .card{position:relative}
-  .card::after{content:"";position:absolute;left:10px;right:10px;top:-3px;
-    height:calc(6px + var(--snowcap,0px));pointer-events:none;
-    border-radius:12px 12px 10px 10px/10px 10px 8px 8px;
-    background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.88) 58%,rgba(255,255,255,.34) 88%,rgba(255,255,255,0) 100%);
-    opacity:.92;
-    transition:height 2.4s ease, transform .62s cubic-bezier(.4,0,.7,.2), opacity .62s ease}
-  body.snow-off .card::after{transform:translateY(30px) rotate(1.6deg);opacity:0}
-  .avatar-wrap::after{content:"";position:absolute;left:12%;right:12%;top:-2px;z-index:2;
-    height:calc(7px + var(--snowcap,0px) * 1.2);
-    border-radius:50% 50% 44% 44%/92% 92% 30% 30%;
-    background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.88) 70%,rgba(255,255,255,.32) 100%);
-    opacity:.95;pointer-events:none;
-    transition:height 2.4s ease, transform .62s cubic-bezier(.4,0,.7,.2), opacity .62s ease}
-  body.snow-off .avatar-wrap::after{transform:translateY(42px) scale(.92);opacity:0}
-  .motes{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-  .mote{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.5);
-    opacity:0;animation:moteFloat linear infinite}
-  @keyframes moteFloat{
-    0%{transform:translateY(7vh) translateX(0);opacity:0}
-    14%{opacity:.5}
-    86%{opacity:.42}
-    100%{transform:translateY(-54vh) translateX(26px);opacity:0}}
+  .card::after{content:"";position:absolute;left:8px;right:8px;top:-5px;
+    height:var(--snowcap,8px);pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 46' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.55' stop-color='%23eef3fb'/%3E%3Cstop offset='1' stop-color='%23cfdcf0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 46 L0 22 Q18 12 36 17 Q54 22 72 15 Q96 6 120 13 Q142 19 162 14 Q186 8 210 14 Q232 19 252 15 Q276 9 300 16 Q322 21 344 15 Q368 8 392 14 Q414 19 436 14 Q460 8 484 15 Q506 20 528 14 Q552 8 576 15 Q598 20 620 15 Q644 9 668 16 Q692 21 720 14 L720 46 Z' fill='url(%23g)'/%3E%3Ccircle cx='96' cy='12' r='1.6' fill='%23fff'/%3E%3Ccircle cx='368' cy='11' r='1.3' fill='%23fff'/%3E%3Cpath d='M556 9 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4 -3 -3 -1.4 3 -1.4 z' fill='%23fff' opacity='.85'/%3E%3C/svg%3E") no-repeat center/100% 100%;
+    filter:drop-shadow(0 2px 3px rgba(18,28,54,.38));
+    opacity:.96;
+    transition:height 2.6s ease, transform .75s cubic-bezier(.55,0,.9,.45), opacity .6s ease;
+    transition-delay:0s, calc(var(--snowd,0) * 1s), calc(var(--snowd,0) * 1s)}
+  .card.snow-v2::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 46' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.55' stop-color='%23eef3fb'/%3E%3Cstop offset='1' stop-color='%23cfdcf0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx='64' cy='31' rx='88' ry='10' fill='rgba(150,175,220,.22)'/%3E%3Cpath d='M0 46 L0 10 Q28 4 56 10 Q84 17 112 13 Q140 8 168 15 Q196 21 224 17 Q252 12 280 18 Q308 23 336 18 Q364 12 392 19 Q420 24 448 18 Q476 12 504 19 Q532 24 560 18 Q588 12 616 19 Q644 24 672 18 Q696 13 720 18 L720 46 Z' fill='url(%23g)'/%3E%3Ccircle cx='300' cy='15' r='1.7' fill='%23fff'/%3E%3Cpath d='M92 8 l1.5 3.2 3.2 1.5 -3.2 1.5 -1.5 3.2 -1.5 -3.2 -3.2 -1.5 3.2 -1.5 z' fill='%23fff' opacity='.9'/%3E%3C/svg%3E")}
+  .card.snow-v3::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 46' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.55' stop-color='%23eef3fb'/%3E%3Cstop offset='1' stop-color='%23cfdcf0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 46 L0 20 Q24 10 52 14 Q80 19 108 12 Q132 6 160 12 Q188 19 216 15 Q240 10 268 16 Q296 22 324 17 Q348 11 376 16 Q404 22 432 16 Q456 9 484 13 Q512 19 540 13 Q568 7 596 13 Q624 20 652 15 Q680 10 720 16 L720 46 Z' fill='url(%23g)'/%3E%3Cellipse cx='300' cy='30' rx='80' ry='9' fill='rgba(150,175,220,.18)'/%3E%3Ccircle cx='150' cy='13' r='1.5' fill='%23fff'/%3E%3Ccircle cx='500' cy='12' r='1.8' fill='%23fff'/%3E%3C/svg%3E")}
+  .hero.card::after{left:14px;right:14px;top:-7px;height:calc(var(--snowcap,8px) * 1.35 + 4px)}
+  body.snow-off .card::after{transform:translateY(52px) rotate(2.4deg);opacity:0}
+  .avatar-wrap::after{content:"";position:absolute;left:5%;right:5%;top:-4px;z-index:3;
+    height:calc(var(--snowcap,8px) * 1.4 + 6px);
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 84' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.5' stop-color='%23f0f5fc'/%3E%3Cstop offset='1' stop-color='%23c9d8ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M8 72 Q4 34 38 15 Q66 2 100 2 Q134 2 162 15 Q196 34 192 72 Q182 57 168 59 Q155 61 145 53 Q136 46 126 52 Q116 58 106 50 Q96 42 86 50 Q76 58 66 51 Q56 44 46 52 Q36 60 24 58 Q14 56 8 72 Z' fill='url(%23g)'/%3E%3Ccircle cx='62' cy='26' r='2' fill='%23fff'/%3E%3Ccircle cx='128' cy='21' r='1.6' fill='%23fff'/%3E%3Cpath d='M100 11 l1.8 3.6 3.6 1.8 -3.6 1.8 -1.8 3.6 -1.8 -3.6 -3.6 -1.8 3.6 -1.8 z' fill='%23fff' opacity='.9'/%3E%3C/svg%3E") no-repeat center/100% 100%;
+    filter:drop-shadow(0 3px 4px rgba(18,28,54,.42));
+    opacity:.96;pointer-events:none;
+    transition:height 2.6s ease}
+  .avatar-wrap.snow-slide::after{animation:capSlide 1.15s cubic-bezier(.5,0,.85,.4) forwards}
+  .avatar-wrap.snow-grow::after{animation:capGrow 2.6s ease both}
+  @keyframes capSlide{0%{transform:none;opacity:.96}18%{transform:translateY(3px);opacity:1}100%{transform:translateY(66px) rotate(7deg) scale(.92);opacity:0}}
+  @keyframes capGrow{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:.96;transform:none}}
+  .snow-puff{position:absolute;top:16%;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.85;pointer-events:none;animation:puffFall 1.15s cubic-bezier(.4,0,.7,.4) forwards}
+  @keyframes puffFall{0%{transform:translate(0,0);opacity:.85}100%{transform:translate(var(--px,0px),78px);opacity:0}}
   .field input:focus,.field textarea:focus,.chat-input textarea:focus{
     border-color:rgba(255,255,255,.32);
     box-shadow:0 0 0 3.5px rgba(255,255,255,.07),0 12px 32px rgba(0,0,0,.35)}
@@ -468,13 +470,6 @@
 <canvas id="sky"></canvas>
 <div class="vignette"></div>
 <div class="aura"></div>
-<div class="motes">
-  <div class="mote" style="left:12%;top:80%;animation-duration:16s;animation-delay:0s"></div>
-  <div class="mote" style="left:34%;top:90%;animation-duration:21s;animation-delay:3s"></div>
-  <div class="mote" style="left:58%;top:84%;animation-duration:18s;animation-delay:7s"></div>
-  <div class="mote" style="left:76%;top:94%;animation-duration:24s;animation-delay:2s"></div>
-  <div class="mote" style="left:90%;top:88%;animation-duration:19s;animation-delay:10s"></div>
-</div>
 
 <!-- ================= ЗАСТАВКА: АНИМАЦИЯ «ЗВЁЗДЫ» ================= -->
 <div id="splash">
@@ -642,7 +637,7 @@
           <span class="lbl">ID</span><span class="val" id="p-id">—</span><span class="cp">⧉</span>
         </div>
         <div class="hint" id="p-hint" style="display:none">Данные Telegram видны при входе кнопкой слева от строки ввода. Через нижнюю кнопку нажмите «Профиль в чате» — бот пришлёт полную карточку.</div>
-        <div class="hint" id="build-tag" style="opacity:.55;letter-spacing:2px;font-size:8.5px;margin-top:10px">СБОРКА v14 · SNOW</div>
+        <div class="hint" id="build-tag" style="opacity:.55;letter-spacing:2px;font-size:8.5px;margin-top:10px">СБОРКА v14.1 · SNOW</div>
       </div>
       <div class="meta-strip card" id="p-meta">ИИ-СООБЩЕНИЙ · 0</div>
 
@@ -941,6 +936,85 @@ const sky = (function () {
   let flakes = [];
   let wind = 0, windT = 0;
 
+  /* --- спрайты пекутся один раз: мягкое зерно и кристаллы --- */
+  function bakeSoft(alphaIn) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 96;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+    rg.addColorStop(0, 'rgba(255,255,255,' + alphaIn + ')');
+    rg.addColorStop(0.5, 'rgba(255,255,255,' + (alphaIn * 0.52) + ')');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 96, 96);
+    return c;
+  }
+
+  function bakeCrystal(variant) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    g.translate(64, 64);
+    g.strokeStyle = '#fff';
+    g.lineCap = 'round';
+    for (let a = 0; a < 6; a++) {
+      g.save();
+      g.rotate((Math.PI * 2 / 6) * a);
+      const L = variant === 3 ? 38 : 52;
+      g.lineWidth = variant === 1 ? 2.8 : 2.1;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -L); g.stroke();
+      const branches = variant === 0 ? 2 : variant === 1 ? 4 : 3;
+      for (let b = 1; b <= branches; b++) {
+        const y = -L * (0.26 + 0.62 * b / branches);
+        const bl = L * (variant === 1 ? 0.3 : 0.23) * (1 - b / (branches + 1.5));
+        g.lineWidth = 1.6;
+        g.beginPath();
+        g.moveTo(0, y); g.lineTo(bl * 0.74, y - bl * 0.74);
+        g.moveTo(0, y); g.lineTo(-bl * 0.74, y - bl * 0.74);
+        g.stroke();
+      }
+      if (variant === 2) {
+        g.lineWidth = 1.3;
+        g.beginPath();
+        g.moveTo(0, -L * 0.56); g.lineTo(8, -L * 0.74);
+        g.moveTo(0, -L * 0.56); g.lineTo(-8, -L * 0.74);
+        g.stroke();
+      }
+      g.restore();
+    }
+    if (variant !== 3) {
+      g.fillStyle = 'rgba(255,255,255,.92)';
+      g.beginPath(); g.arc(0, 0, 3, 0, 6.2832); g.fill();
+    }
+    return c;
+  }
+
+  const softBig = bakeSoft(0.85);
+  const softDust = bakeSoft(0.55);
+  const bokeh = bakeSoft(0.15);
+  const crystals = [bakeCrystal(0), bakeCrystal(1), bakeCrystal(2), bakeCrystal(3)];
+
+  function mk(anywhere) {
+    const roll = Math.random();
+    const layer = roll < 0.48 ? 'dust' : roll < 0.76 ? 'mid' : roll < 0.93 ? 'crystal' : 'bokeh';
+    const z = 0.25 + Math.random() * 0.75;
+    const f = {
+      x: Math.random() * w,
+      y: anywhere ? Math.random() * h : -24,
+      z, layer,
+      sway: 0.4 + Math.random() * 1.2,
+      ph: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 1.7,
+      angle: Math.random() * Math.PI * 2,
+      tumble: Math.random() * Math.PI * 2
+    };
+    if (layer === 'dust') Object.assign(f, { vy: 18 + z * 26, r: 2 + z * 3.2, a: 0.2 + z * 0.32, spr: softDust });
+    if (layer === 'mid') Object.assign(f, { vy: 26 + z * 38, r: 4.5 + z * 5.5, a: 0.32 + z * 0.34, spr: softBig });
+    if (layer === 'crystal') Object.assign(f, { vy: 30 + z * 40, r: 9 + z * 13, a: 0.44 + z * 0.4, spr: crystals[(Math.random() * 4) | 0] });
+    if (layer === 'bokeh') Object.assign(f, { vy: 34 + z * 30, r: 34 + z * 46, a: 0.05 + z * 0.07, spr: bokeh });
+    return f;
+  }
+
   function resize() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
     w = window.innerWidth;
@@ -948,26 +1022,13 @@ const sky = (function () {
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.max(55, Math.min(110, Math.round(w * h / 12000)));
+    const count = Math.max(70, Math.min(150, Math.round(w * h / 9500)));
     flakes = [];
     for (let i = 0; i < count; i++) flakes.push(mk(true));
   }
 
-  function mk(anywhere) {
-    const z = 0.25 + Math.random() * 0.75;
-    return {
-      x: Math.random() * w,
-      y: anywhere ? Math.random() * h : -12,
-      z,
-      r: (1.1 + z * 2.4) * (0.75 + Math.random() * 0.6),
-      vy: 26 + z * 46,
-      sway: 0.4 + Math.random() * 1.1,
-      ph: Math.random() * Math.PI * 2,
-      a: 0.35 + z * 0.5
-    };
-  }
-
   let last = performance.now();
+  let gust = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     let dt = (now - last) / 1000;
@@ -976,19 +1037,33 @@ const sky = (function () {
     dt = Math.min(0.05, Math.max(0.001, dt));
 
     wind += (windT - wind) * (1 - Math.exp(-dt * 1.2));
-    windT *= Math.exp(-dt * 0.55);
+    windT *= Math.exp(-dt * 0.5);
+    gust += dt;
+    if (gust > 6.5) { gust = 0; windT += (Math.random() - 0.5) * 15; }
 
     ctx.clearRect(0, 0, w, h);
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
       f.y += f.vy * dt;
-      f.x += (wind * (0.4 + f.z) + Math.sin(now * 0.001 * f.sway + f.ph) * 14) * dt;
-      if (f.y > h + 14 || f.x < -30 || f.x > w + 30) Object.assign(f, mk(false));
-      ctx.globalAlpha = f.a;
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, 6.2832);
-      ctx.fill();
+      const sway = Math.sin(now * 0.001 * f.sway + f.ph) * (f.layer === 'crystal' ? 16 : 10);
+      f.x += (wind * (0.35 + f.z * 0.9) + sway * (f.layer === 'dust' ? 0.5 : 1)) * dt;
+      if (f.layer === 'crystal') { f.angle += f.spin * dt; f.tumble += dt * (0.7 + f.z); }
+      if (f.y > h + 70 || f.x < -90 || f.x > w + 90) { Object.assign(f, mk(false)); continue; }
+
+      const size = f.r * 2;
+      if (f.layer === 'crystal') {
+        const sx = 0.32 + 0.68 * Math.abs(Math.cos(f.tumble));
+        ctx.globalAlpha = f.a;
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.angle + wind * 0.006);
+        ctx.scale(sx, 1);
+        ctx.drawImage(f.spr, -f.r, -f.r, size, size);
+        ctx.restore();
+      } else {
+        ctx.globalAlpha = f.a * (0.82 + 0.18 * Math.sin(now * 0.0012 + f.ph));
+        ctx.drawImage(f.spr, f.x - f.r, f.y - f.r, size, size);
+      }
     }
     ctx.globalAlpha = 1;
   }
@@ -997,10 +1072,10 @@ const sky = (function () {
   resize();
   requestAnimationFrame(frame);
 
-  /* setPose — лёгкий порыв ветра при смене раздела; shake — встряска */
+  /* setPose — порыв при смене раздела; shake — ветер от встряски */
   return {
-    setPose(name) { windT += (name === 'home' ? 24 : 12); },
-    shake() { windT += 110; }
+    setPose(name) { windT += (name === 'home' ? 22 : 11); },
+    shake() { windT += 130; }
   };
 })();
 
@@ -1620,79 +1695,134 @@ document.addEventListener('pointerdown', e => {
 
 /* ---------- Снег: накопление, стряхивание, блик от поворота ---------- */
 const root = document.documentElement;
-let acc = 0;
+
+/* высота сугробов: бугорки растут со временем */
+let acc = 8;
+function setAcc() { root.style.setProperty('--snowcap', acc.toFixed(2) + 'px'); }
+setAcc();
 setInterval(() => {
   if (document.hidden) return;
-  acc = Math.min(7, acc + 0.14);
-  root.style.setProperty('--snowcap', acc.toFixed(2) + 'px');
+  acc = Math.min(22, acc + 0.28);
+  setAcc();
 }, 1000);
 
+/* у каждой карточки свой рельеф снега и своя очередь слёта */
+document.querySelectorAll('.card').forEach((c, i) => {
+  c.classList.add('snow-v' + (i % 3 + 1));
+  c.style.setProperty('--snowd', ((i % 7) * 0.08).toFixed(2));
+});
+
+/* --- стряхивание: каскадный слёт всех сугробов --- */
 let snowOffT = 0;
 function snowShake() {
   const now = Date.now();
-  if (now - snowOffT < 1200) return;
+  if (now - snowOffT < 1600) return;
   snowOffT = now;
   haptic('light');
   if (sky.shake) sky.shake();
+  avatarSlide();
   document.body.classList.add('snow-off');
   setTimeout(() => {
+    acc = 1.5; setAcc();
     document.body.classList.remove('snow-off');
-    acc = 0;
-    root.style.setProperty('--snowcap', '0px');
-  }, 850);
+  }, 1150);
 }
 
-/* стряхивание телефоном */
-let lastAcc = 0, lastShake = 0;
+/* тряска телефона: импульс без гравитации, запасной вариант — по базовой линии */
+let sBase = null, sLast = 0;
 addEventListener('devicemotion', e => {
-  const a = e.accelerationIncludingGravity;
-  if (!a) return;
-  const m = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0);
-  const d = Math.abs(m - lastAcc);
-  lastAcc = m;
-  if (d > 26 && Date.now() - lastShake > 900) {
-    lastShake = Date.now();
-    snowShake();
+  const a = e.acceleration;
+  if (a && a.x != null) {
+    const mag = Math.hypot(a.x, a.y, a.z);
+    if (mag > 15 && Date.now() - sLast > 1200) { sLast = Date.now(); snowShake(); }
+    return;
   }
+  const g = e.accelerationIncludingGravity;
+  if (!g) return;
+  const m = Math.hypot(g.x || 0, g.y || 0, g.z || 0);
+  sBase = sBase == null ? m : sBase * 0.9 + m * 0.1;
+  if (Math.abs(m - sBase) > 20 && Date.now() - sLast > 1200) { sLast = Date.now(); snowShake(); }
 }, true);
 
-/* наклон: блик на карточках + снос снега при сильном крене */
+/* наклон: блик едет по карточкам; крен > 48° сдувает снег */
 const tilt = { gx: 0, gy: 0, tx: 0, ty: 0, had: false, steep: 0 };
 addEventListener('deviceorientation', e => {
   if (e.gamma == null || e.beta == null) return;
   tilt.had = true;
-  tilt.tx = Math.max(-3.2, Math.min(3.2, e.gamma / 12));
-  tilt.ty = Math.max(-3.2, Math.min(3.2, (e.beta - 42) / 14));
-  if (Math.abs(e.gamma) > 55) {
+  tilt.tx = Math.max(-6, Math.min(6, e.gamma / 5));
+  tilt.ty = Math.max(-6, Math.min(6, (e.beta - 42) / 7));
+  if (Math.abs(e.gamma) > 48) {
     if (!tilt.steep) tilt.steep = Date.now();
-    else if (Date.now() - tilt.steep > 700) { tilt.steep = 0; snowShake(); }
+    else if (Date.now() - tilt.steep > 650) { tilt.steep = 0; snowShake(); }
   } else tilt.steep = 0;
 }, true);
 
-/* без сенсоров — блик следует за курсором */
+/* без сенсоров — блик следует за пальцем/курсором */
 addEventListener('pointermove', e => {
   if (tilt.had) return;
-  tilt.tx = ((e.clientX / innerWidth) - 0.5) * 5;
-  tilt.ty = ((e.clientY / innerHeight) - 0.5) * 5;
+  tilt.tx = ((e.clientX / innerWidth) - 0.5) * 9;
+  tilt.ty = ((e.clientY / innerHeight) - 0.5) * 9;
 }, { passive: true });
 
 setInterval(() => {
-  tilt.gx += (tilt.tx - tilt.gx) * 0.12;
-  tilt.gy += (tilt.ty - tilt.gy) * 0.12;
-  root.style.setProperty('--gx', tilt.gx.toFixed(2) + '%');
-  root.style.setProperty('--gy', tilt.gy.toFixed(2) + '%');
-}, 80);
+  tilt.gx += (tilt.tx - tilt.gx) * 0.14;
+  tilt.gy += (tilt.ty - tilt.gy) * 0.14;
+  root.style.setProperty('--gx', tilt.gx.toFixed(2));
+  root.style.setProperty('--gy', tilt.gy.toFixed(2));
+}, 70);
 
-/* iOS: сенсоры — один запрос по первому касанию */
+/* iOS: один запрос сенсоров по первому касанию */
 function askMotion() {
   removeEventListener('pointerdown', askMotion, true);
-  try {
-    if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
-      DeviceMotionEvent.requestPermission().catch(() => {});
-    }
-  } catch (e) {}
+  ['DeviceMotionEvent', 'DeviceOrientationEvent'].forEach(k => {
+    try {
+      const C = window[k];
+      if (C && typeof C.requestPermission === 'function') C.requestPermission().catch(() => {});
+    } catch (e) {}
+  });
 }
 addEventListener('pointerdown', askMotion, true);
+
+/* снежинки-пушинки при слёте с аватарки */
+function puff(wrap) {
+  for (let i = 0; i < 6; i++) {
+    const s = document.createElement('span');
+    s.className = 'snow-puff';
+    s.style.left = (18 + Math.random() * 64) + '%';
+    s.style.setProperty('--px', (Math.random() * 26 - 13) + 'px');
+    s.style.animationDelay = (Math.random() * 0.18) + 's';
+    wrap.appendChild(s);
+    setTimeout(() => s.remove(), 1700);
+  }
+}
+
+/* аватарка круглая — снег периодически скатывается сам */
+function avatarSlide() {
+  const wrap = document.querySelector('.avatar-wrap');
+  if (!wrap || wrap.classList.contains('snow-slide') || wrap.classList.contains('snow-grow')) return;
+  haptic('light');
+  wrap.classList.add('snow-slide');
+  puff(wrap);
+  setTimeout(() => {
+    wrap.classList.remove('snow-slide');
+    wrap.classList.add('snow-grow');
+    setTimeout(() => wrap.classList.remove('snow-grow'), 2800);
+  }, 1300);
+}
+setInterval(() => { if (!document.hidden) avatarSlide(); }, 26000);
+
+/* тап по аватарке — скатать вручную; двойной тап по карточке — стряхнуть всё */
+addEventListener('pointerdown', e => {
+  const t = e.target;
+  const av = t && t.closest && t.closest('.avatar-wrap');
+  if (av) { avatarSlide(); return; }
+  const card = t && t.closest && t.closest('.card');
+  if (card) {
+    const now = Date.now();
+    if (now - (card._tp || 0) < 380) { card._tp = 0; snowShake(); }
+    else card._tp = now;
+  }
+}, true);
 
 /* клавиатура: плашка разделов не подпрыгивает — прячем на время ввода */
 const navEl = document.querySelector('.nav');
@@ -1898,7 +2028,7 @@ if (!hasInitData) {
   const hint = document.getElementById('p-hint');
   if (hint) hint.style.display = 'block';
 }
-console.log('NEV0R miniapp · build v14 · snow');
+console.log('NEV0R miniapp · build v14.1 · snow');
 </script>
 </body>
 </html>
