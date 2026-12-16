@@ -46,7 +46,7 @@
 
   /* ---------- Заставка: анимация «Звёзды» (движок в конце страницы) ---------- */
   #splash{position:fixed;inset:0;z-index:90;background:#050505;
-    transition:opacity .6s ease, visibility 0s linear .6s}
+    transition:opacity 1.05s ease, visibility 0s linear 1.05s}
   #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
   #splash svg{width:100%;height:100%;display:block;overflow:visible;
     cursor:pointer;touch-action:manipulation}
@@ -54,8 +54,8 @@
   /* ---------- Каркас: плавное появление после заставки ---------- */
   .app{position:relative;z-index:2;width:100%;max-width:720px;margin:0 auto;
     min-height:100vh;min-height:100dvh;padding:14px 16px calc(124px + env(safe-area-inset-bottom));
-    opacity:0;transform:translateY(10px);
-    transition:opacity .55s var(--ease), transform .55s var(--ease)}
+    opacity:0;transform:translateY(6px);
+    transition:opacity .95s var(--ease), transform .95s var(--ease)}
   .app.show{opacity:1;transform:none}
 
   /* ---------- Шапка ---------- */
@@ -363,8 +363,8 @@
 <div id="splash">
   <svg id="v" viewBox="0 0 400 400" aria-label="Анимация звёзд и кольца">
 <defs><radialGradient id="g"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<filter id="b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400"><path id="w" fill="#fff" filter="url(#b)"/></mask></defs>
+
+<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400"><path id="w" fill="#fff" stroke="#fff" stroke-opacity=".35" stroke-width="10" stroke-linejoin="round"/></mask></defs>
 <g id="ring" mask="url(#m)"></g><g id="heads"></g><g id="fx" fill="#fff"></g><g id="stars"></g></svg>
 </div>
 
@@ -771,7 +771,7 @@ function pos(n,t){
 const stars=D.stars.map((s,n)=>{const g=el("g",{},$("stars"));
  const parts=[.14,.07,0].map(lag=>{const p=el("g",{},g);if(!lag)el("circle",{cx:C[n][0],cy:C[n][1],r:n<2?85:40,fill:"url(#g)"},p);shape(s,p);return{p,lag}});return{g,parts,n}});
 let seed=7;const R=()=>(seed=seed*16807%2147483647)/2147483647;
-const sparks=Array.from({length:150},(_,i)=>({n:i%3,b:i/150*5.4,dx:R()*24-12,dy:R()*24-12,vx:R()*56-28,vy:R()*56-28,l:.5+R()*.7,r:.6+R()*1.4,e:el("circle",{},$("fx"))}));
+const sparks=Array.from({length:90},(_,i)=>({n:i%3,b:i/90*5.4,dx:R()*24-12,dy:R()*24-12,vx:R()*56-28,vy:R()*56-28,l:.5+R()*.7,r:.6+R()*1.4,e:el("circle",{},$("fx"))}));
 const heads=[0,1].map(()=>el("circle",{r:24,fill:"url(#g)"},$("heads")));
 const A0=D.a0;
 const at=a=>{a=(a%360+360)%360;const i=a/6|0,f=a/6-i,p=D.line[i],q=D.line[(i+1)%60];return[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]};
@@ -780,13 +780,13 @@ function draw(t){
   if(s.g.parentNode.lastChild!==s.g)s.g.parentNode.appendChild(s.g);
   s.parts.forEach(({p:node,lag})=>{const q=lag?pos(s.n,Math.max(0,t-lag)):p,c=C[s.n];
    node.setAttribute("transform",`translate(${q.x} ${q.y}) scale(${q.k}) translate(${-c[0]} ${-c[1]})`);
-   if(lag)node.setAttribute("opacity",(lag>.1?.14:.3)*clip((T-.8-t)))})});
- sparks.forEach(s=>{const a=t-s.b;if(a<0||a>s.l){s.e.setAttribute("r",0);return}
+   if(lag){const op=(lag>.1?.14:.3)*clip((T-.8-t));node.setAttribute("opacity",op);node.style.display=op>.005?"":"none"}})});
+ sparks.forEach(s=>{const a=t-s.b;if(a<0||a>s.l){if(!s.off){s.e.setAttribute("r",0);s.off=true}return}s.off=false;
   const p=pos(s.n,s.b),f=1-a/s.l;s.e.setAttribute("cx",p.x+s.dx+s.vx*a);s.e.setAttribute("cy",p.y+s.dy+s.vy*a);s.e.setAttribute("r",s.r*p.k*(.4+.6*f));s.e.setAttribute("opacity",f*.8)});
  let q=clip((t-6)/2.6);q=q*q*(3-2*q);const front=q*205;
  let d="";if(q>=1)d="M-50-50H450V450H-50Z";else if(q>0){d="M200 200";for(let i=0;i<=40;i++){const a=(A0-front+front*i/20)*Math.PI/180;d+=`L${200+300*Math.cos(a)} ${200+171*Math.sin(a)}`}d+="Z"}
  $("w").setAttribute("d",d);
- if(q>=1)$("w").removeAttribute("filter");else $("w").setAttribute("filter","url(#b)");
+ 
  heads.forEach((h,i)=>{const p=at(A0+(i?front:-front));h.setAttribute("cx",p[0]);h.setAttribute("cy",p[1]);h.setAttribute("opacity",Math.min(1,q*8,(1-q)*5))})}
 let t0,raf,done=false;
 function frame(now){t0??=now;const t=Math.min(END,(now-t0)/1000);draw(t);done=t>=END;if(!done)raf=requestAnimationFrame(frame);else closeSoon()}
@@ -804,10 +804,10 @@ if(matchMedia("(prefers-reduced-motion:reduce)").matches){done=true;draw(END);cl
     cancelAnimationFrame(raf);
     splashEl.classList.add('hide');
     appEl.classList.add('show');
-    setTimeout(() => { splashEl.style.display = 'none'; }, 900);
+    setTimeout(() => { splashEl.style.display = 'none'; }, 1300);
     haptic('light');
   }
-  function closeSoon() { if (!closeTimer) closeTimer = setTimeout(close, 1100); }
+  function closeSoon() { if (!closeTimer) closeTimer = setTimeout(close, 600); }
   splashEl.addEventListener('click', close);
   setTimeout(close, 14000);
 })();
