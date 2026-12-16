@@ -525,6 +525,7 @@
         <div class="id-chip" id="id-chip" title="Нажмите, чтобы скопировать">
           <span class="lbl">ID</span><span class="val" id="p-id">—</span><span class="cp">⧉</span>
         </div>
+        <div class="hint" id="p-hint" style="display:none">Данные Telegram видны при входе кнопкой слева от строки ввода. Через нижнюю кнопку нажмите «Профиль в чате» — бот пришлёт полную карточку.</div>
       </div>
       <div class="meta-strip card" id="p-meta">ИИ-СООБЩЕНИЙ · 0</div>
 
@@ -1392,7 +1393,9 @@ async function sendChat(textArg) {
   addSysActions([
     ['⟳ ПОВТОРИТЬ', () => sendChat(text)],
     ['💬 ЧЕРЕЗ БОТА', () => {
-      addMessage('sys', 'ВОПРОС ОТПРАВЛЕН БОТУ · ОТВЕТ ПРИДЁТ В ЧАТ');
+      addMessage('sys', canSendData
+        ? 'ВОПРОС ОТПРАВЛЕН БОТУ · ОТВЕТ ПРИДЁТ В ЧАТ'
+        : 'ОТКРОЕТСЯ «ПОДЕЛИТЬСЯ» · ВЫБЕРИТЕ ЧАТ С БОТОМ И НАЖМИТЕ «ОТПРАВИТЬ»');
       sendData({ type: 'ai', prompt: text.slice(0, 2000) });
     }]
   ]);
@@ -1423,27 +1426,65 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 
 renderChat();
 
-/* ================= sendData + диагностика + эффект «✓ отправлено» ================= */
+/* ================= Отправка: две стратегии + мягкий финиш =================
+   Telegram разрешает sendData ТОЛЬКО при запуске кнопкой-клавиатурой
+   (initData в этом режиме пуст). Из боковой кнопки (menu) initData есть,
+   а sendData запрещён — отправляем блок через системное «Поделиться». */
 let lastSendError = '';
+
+const inTelegram = !!(tg && tg.platform && tg.platform !== 'unknown');
+const hasInitData = !!(tg && tg.initData && tg.initData.length);
+const canSendData = !!(inTelegram && tg && typeof tg.sendData === 'function' && !hasInitData);
+
+function botShareLink() {
+  const r = tg && tg.initDataUnsafe && tg.initDataUnsafe.receiver;
+  return r && r.username ? 'https://t.me/' + r.username : 'https://t.me';
+}
+
+function blockText(p) {
+  if (p.type === 'order') {
+    return '📋 ЗАЯВКА NEV0R\nИмя: ' + p.name + '\nКонтакт: ' + p.contact + '\nОписание: ' + p.desc;
+  }
+  if (p.type === 'support') return '📮 ОБРАЩЕНИЕ NEV0R\nТекст: ' + p.text;
+  if (p.type === 'ai') return '🤖 ВОПРОС ИИ NEV0R\n' + p.prompt;
+  return '👤 ПРОФИЛЬ NEV0R';
+}
+
+function openShare(block) {
+  const url = 'https://t.me/share/url?url=' + encodeURIComponent(botShareLink()) +
+    '&text=' + encodeURIComponent(block);
+  try {
+    if (inTelegram && tg.openTelegramLink) tg.openTelegramLink(url);
+    else window.location.href = url;
+  } catch (e) {
+    lastSendError = 'Не удалось открыть «Поделиться»: ' + (e && e.message ? e.message : 'ошибка');
+  }
+}
 
 function sendData(payload) {
   const data = JSON.stringify(payload);
-  if (!tg) {
-    lastSendError = 'Mini App открыт не из Telegram — данные некуда передавать.';
-    return false;
-  }
-  if (!tg.sendData) {
-    lastSendError = 'Этот запуск Mini App не принимает данные. Откройте его кнопкой «Открыть NEV0R» в чате с ботом.';
-    return false;
-  }
-  try {
-    tg.sendData(data);
+  if (canSendData) {
+    /* мягкий финиш: сначала эффект «✓», через 0,85 с Telegram закроет приложение */
+    setTimeout(() => {
+      try {
+        tg.sendData(data);
+        lastSendError = '';
+      } catch (e) {
+        lastSendError = 'Telegram не принял данные: ' + (e && e.message ? e.message : 'ошибка sendData');
+        showOverlay('NEV0R', 'Не удалось отправить', lastSendError, false, 5000);
+      }
+    }, 850);
     lastSendError = '';
     return true;
-  } catch (e) {
-    lastSendError = 'Telegram не принял данные: ' + (e && e.message ? e.message : 'ошибка sendData');
-    return false;
   }
+  if (inTelegram || true) {
+    /* мягкий финиш: эффект «✓», затем лист «Поделиться» с готовым блоком */
+    setTimeout(() => openShare(blockText(payload)), 850);
+    lastSendError = '';
+    return true;
+  }
+  lastSendError = 'Mini App открыт не из Telegram — данные некуда передавать.';
+  return false;
 }
 
 function showOverlay(tag, title, text, withCheck, ms) {
@@ -1461,8 +1502,6 @@ function showOverlay(tag, title, text, withCheck, ms) {
 document.getElementById('overlay').addEventListener('click', () => {
   document.getElementById('overlay').classList.remove('show');
 });
-
-const SEND_OK_NOTE = 'Если ответа в чате нет за 30 секунд — бот не обрабатывает данные: перезапустите его и проверьте, что он отвечает на /start.';
 
 /* Заявка */
 document.getElementById('btn-order').addEventListener('click', () => {
@@ -1488,15 +1527,20 @@ document.getElementById('btn-order').addEventListener('click', () => {
 
   if (ok) {
     haptic('success');
-    showOverlay('NEV0R · ЗАЯВКА', 'Заявка отправлена ✓',
-      'Бот подтвердит регистрацию заявки в чате. ' + SEND_OK_NOTE, true, 4600);
-    nameEl.value = '';
-    contactEl.value = '';
-    descEl.value = '';
+    if (canSendData) {
+      showOverlay('NEV0R · ЗАЯВКА', 'Заявка отправлена ✓',
+        'Бот подтвердит регистрацию заявки в чате. Приложение закроется — это нормально.', true, 5200);
+      nameEl.value = '';
+      contactEl.value = '';
+      descEl.value = '';
+    } else {
+      showOverlay('NEV0R · ЗАЯВКА', 'Заявка готова ✓',
+        'Сейчас откроется «Поделиться»: выберите чат с ботом и нажмите «Отправить». Бот ответит в чате.', true, 5200);
+    }
   } else {
     haptic('error');
     showOverlay('NEV0R · ЗАЯВКА', 'Не удалось отправить',
-      lastSendError + ' Откройте Mini App кнопкой «Открыть NEV0R» в чате с ботом и попробуйте снова.', false, 5000);
+      lastSendError || 'Попробуйте ещё раз.', false, 5000);
   }
 });
 
@@ -1514,25 +1558,40 @@ document.getElementById('btn-support').addEventListener('click', () => {
 
   if (ok) {
     haptic('success');
-    showOverlay('NEV0R · ПОДДЕРЖКА', 'Обращение отправлено ✓',
-      'Администратор ответит в чате с ботом. ' + SEND_OK_NOTE, true, 4600);
-    textEl.value = '';
+    if (canSendData) {
+      showOverlay('NEV0R · ПОДДЕРЖКА', 'Обращение отправлено ✓',
+        'Администратор ответит в чате с ботом. Приложение закроется — это нормально.', true, 5200);
+      textEl.value = '';
+    } else {
+      showOverlay('NEV0R · ПОДДЕРЖКА', 'Обращение готово ✓',
+        'Сейчас откроется «Поделиться»: выберите чат с ботом и нажмите «Отправить».', true, 5200);
+    }
   } else {
     haptic('error');
     showOverlay('NEV0R · ПОДДЕРЖКА', 'Не удалось отправить',
-      lastSendError + ' Откройте Mini App кнопкой «Открыть NEV0R» в чате с ботом и попробуйте снова.', false, 5000);
+      lastSendError || 'Попробуйте ещё раз.', false, 5000);
   }
 });
 
 document.getElementById('btn-profile').addEventListener('click', () => {
   haptic('light');
   const ok = sendData({ type: 'profile' });
+  if (ok && !canSendData) {
+    showOverlay('NEV0R · ПРОФИЛЬ', 'Запрос готов ✓',
+      'Сейчас откроется «Поделиться»: отправьте блок боту — он пришлёт профиль в чат.', true, 5200);
+  }
   if (!ok) {
-    showOverlay('NEV0R · ПРОФИЛЬ', 'Не удалось отправить', lastSendError, false, 4200);
+    showOverlay('NEV0R · ПРОФИЛЬ', 'Не удалось отправить', lastSendError || 'Попробуйте ещё раз.', false, 4200);
   }
 });
 document.getElementById('btn-policy').addEventListener('click', () => openDoc('policy'));
 document.getElementById('btn-terms').addEventListener('click', () => openDoc('terms'));
+
+/* хинт профиля: данные Telegram недоступны при запуске с нижней кнопки */
+if (!hasInitData) {
+  const hint = document.getElementById('p-hint');
+  if (hint) hint.style.display = 'block';
+}
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6af260adb3ca807',t:'MTc5NzQzOTQyMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6af260adb3ca807',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
