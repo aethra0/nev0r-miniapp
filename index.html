@@ -82,9 +82,9 @@
   .stack{display:grid;grid-template-columns:minmax(0,1fr)}
   .panel{grid-area:1/1;min-width:0;opacity:0;visibility:hidden;pointer-events:none;
     transform:translate3d(0,16px,0);will-change:opacity,transform;
-    transition:opacity .42s var(--ease),transform .42s var(--ease),visibility 0s linear .42s}
+    transition:opacity .42s cubic-bezier(.22,1.12,.32,1),transform .42s cubic-bezier(.22,1.12,.32,1),visibility 0s linear .42s}
   .panel.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;
-    transition:opacity .46s var(--ease),transform .46s var(--ease),visibility 0s 0s}
+    transition:opacity .46s cubic-bezier(.22,1.12,.32,1),transform .46s cubic-bezier(.22,1.12,.32,1),visibility 0s 0s}
   @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
   /* ---------- Карточки ---------- */
@@ -238,10 +238,13 @@
     background:rgba(255,255,255,.05);color:var(--text);font-family:var(--mono);
     font-size:11px;letter-spacing:.5px;cursor:pointer;transition:transform .16s var(--ease)}
   .sys-actions button:active{transform:scale(.94)}
-  .typing{display:flex;gap:5px;align-items:center;padding:4px 2px}
-  .typing i{width:6px;height:6px;border-radius:50%;background:var(--muted2);animation:blink2 1.15s infinite}
-  .typing i:nth-child(2){animation-delay:.15s}
-  .typing i:nth-child(3){animation-delay:.3s}
+  .typing{display:flex;gap:5px;align-items:center;padding:9px 13px;border-radius:15px;
+    background:linear-gradient(100deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.05) 70%);
+    background-size:220% 100%;animation:shimmer 1.5s linear infinite}
+  .typing i{width:6px;height:6px;border-radius:50%;background:var(--muted2);animation:dotBounce 1.15s ease-in-out infinite}
+  .typing i:nth-child(2){animation-delay:.18s}
+  .typing i:nth-child(3){animation-delay:.36s}
+  @keyframes shimmer{from{background-position:220% 0}to{background-position:-220% 0}}
   @keyframes blink2{0%,80%,100%{opacity:.22}40%{opacity:1}}
 
   .chat-input{display:flex;gap:10px;margin-top:13px;align-items:flex-end}
@@ -350,6 +353,13 @@
   @media (min-width:600px){
     .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
   }
+
+  /* ---------- Резиновый отклик нажатий ---------- */
+  button:active,.mrow:active,.chip-q:active,.id-chip:active,.send:active{transform:scale(.955)}
+  .nav button{transition:color .38s ease,transform .2s cubic-bezier(.34,1.56,.64,1)}
+  .nav button:active{transform:scale(.92)}
+  button,.mrow,.chip-q,.id-chip,.send{-webkit-tap-highlight-color:transparent}
+
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
   }
@@ -526,6 +536,7 @@
           <span class="lbl">ID</span><span class="val" id="p-id">—</span><span class="cp">⧉</span>
         </div>
         <div class="hint" id="p-hint" style="display:none">Данные Telegram видны при входе кнопкой слева от строки ввода. Через нижнюю кнопку нажмите «Профиль в чате» — бот пришлёт полную карточку.</div>
+        <div class="hint" id="build-tag" style="opacity:.55;letter-spacing:2px;font-size:8.5px;margin-top:10px">СБОРКА v10 · GESTURES</div>
       </div>
       <div class="meta-strip card" id="p-meta">ИИ-СООБЩЕНИЙ · 0</div>
 
@@ -747,6 +758,8 @@ function haptic(kind) {
       if (kind === 'success') tg.HapticFeedback.notificationOccurred('success');
       else if (kind === 'error') tg.HapticFeedback.notificationOccurred('error');
       else tg.HapticFeedback.impactOccurred(kind || 'light');
+    } else if (navigator.vibrate) {
+      navigator.vibrate(kind === 'success' ? [10, 35, 16] : kind === 'error' ? [22, 55, 22] : 9);
     }
   } catch (e) {}
 }
@@ -1079,9 +1092,40 @@ function moveIndicator(name) {
   }
 }
 
-function showPanel(name) {
+function clearDragStyles() {
+  Object.values(panels).forEach(p => {
+    p.style.transition = '';
+    p.style.transform = '';
+    p.style.opacity = '';
+    p.style.visibility = '';
+  });
+}
+
+function showPanel(name, dir) {
   if (!panels[name]) return;
+  const prevEl = document.querySelector('.panel.active');
+  if (dir === undefined) {
+    const keys = Object.keys(panels);
+    const a = keys.indexOf(name);
+    const b = keys.indexOf(prevEl ? prevEl.id.replace('panel-', '') : '');
+    dir = (a >= 0 && b >= 0 && a !== b) ? (a > b ? 1 : -1) : 0;
+  }
   Object.keys(panels).forEach(k => panels[k].classList.toggle('active', k === name));
+  clearDragStyles();
+  if (dir === 1 || dir === -1) {
+    const inc = panels[name];
+    inc.style.transition = 'none';
+    inc.style.transform = 'translate3d(' + (dir * 80) + 'px,0,0)';
+    inc.style.opacity = '0';
+    void inc.offsetWidth;
+    inc.style.transition = '';
+    inc.style.transform = '';
+    inc.style.opacity = '';
+    if (prevEl && prevEl !== inc) {
+      prevEl.style.transform = 'translate3d(' + (-dir * 52) + 'px,0,0)';
+      setTimeout(() => { prevEl.style.transform = ''; }, 500);
+    }
+  }
   moveIndicator(name);
   sky.setPose(name);
   haptic('light');
@@ -1091,6 +1135,110 @@ function showPanel(name) {
 document.querySelectorAll('[data-go]').forEach(el => {
   el.addEventListener('click', () => showPanel(el.dataset.go));
 });
+
+/* ================= Свайпы между разделами =================
+   Контент идёт за пальцем; быстрый свайп переключает раздел (home ⇄ ai ⇄ profile).
+   На формах заявки/поддержки свайп вправо = «назад» к главной. */
+(function swipeNav() {
+  const app = document.querySelector('.app');
+  if (!app) return;
+  const SEQ = ['home', 'ai', 'profile'];
+  let st = null, clearT = 0;
+
+  function currentPanelName() {
+    const el = document.querySelector('.panel.active');
+    return el ? el.id.replace('panel-', '') : 'home';
+  }
+  function neighbor(name, dir) {
+    if (name === 'order' || name === 'support') return dir < 0 ? 'home' : null;
+    const i = SEQ.indexOf(name);
+    if (i < 0) return null;
+    return SEQ[i + dir] || null;
+  }
+
+  function onStart(e) {
+    if (e.touches.length !== 1) return;
+    const ov = document.getElementById('overlay');
+    if ((ov && ov.classList.contains('show')) || document.querySelector('.doc-overlay.show')) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('input, textarea, select, button, label, .sys-actions')) return;
+    const touch = e.touches[0];
+    if (touch.clientX < 20 || touch.clientX > window.innerWidth - 20) return;
+    clearTimeout(clearT);
+    const cur = currentPanelName();
+    st = {
+      x0: touch.clientX, y0: touch.clientY, t0: performance.now(),
+      dx: 0, mode: 0, dir: 0, W: app.clientWidth || window.innerWidth,
+      from: panels[cur] || null, to: null
+    };
+  }
+
+  function onMove(e) {
+    if (!st) return;
+    const t = e.touches[0];
+    const dx = t.clientX - st.x0;
+    const dy = t.clientY - st.y0;
+    st.dx = dx;
+
+    if (st.mode === 0) {
+      if (Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        st.mode = 1;
+        st.dir = dx < 0 ? 1 : -1;               // свайп влево → вперёд
+        const cur = currentPanelName();
+        st.from = panels[cur] || null;
+        st.to = panels[neighbor(cur, st.dir)] || null;
+        if (!st.from) { st.mode = -1; }
+      } else if (Math.abs(dy) > 11) {
+        st.mode = -1;                           // вертикальная прокрутка — не мешаем
+      }
+    }
+    if (st.mode !== 1) return;
+    e.preventDefault();
+
+    let d = dx;
+    if (!st.to) d *= 0.32;                      // «резинка» на краю списка разделов
+    const p = Math.min(1, Math.abs(d) / st.W);
+    st.from.style.transform = 'translate3d(' + d + 'px,0,0)';
+    st.from.style.opacity = String(1 - p * 0.55);
+    if (st.to) {
+      st.to.style.visibility = 'visible';
+      st.to.style.opacity = String(Math.min(1, p * 1.25));
+      st.to.style.transform = 'translate3d(' + (d * 0.22) + 'px,0,0)';
+    }
+  }
+
+  function finish() {
+    if (!st) return;
+    const s = st;
+    st = null;
+    if (s.mode !== 1) return;
+    const dt = Math.max(1, performance.now() - s.t0);
+    const vel = s.dx / dt;                       // px/ms
+    const passed = Math.abs(s.dx) > s.W * 0.26 || (Math.abs(s.dx) > 40 && Math.abs(vel) > 0.55);
+
+    if (passed && s.to) {
+      showPanel(s.to.id.replace('panel-', ''), 0);   // 0 = движение уже показано пальцем
+    } else {
+      const els = s.to ? [s.from, s.to] : [s.from];
+      els.forEach(el => {
+        if (!el) return;
+        el.style.transition = 'transform .34s cubic-bezier(.22,1.12,.32,1), opacity .3s ease';
+      });
+      s.from.style.transform = 'translate3d(0,0,0)';
+      s.from.style.opacity = '1';
+      if (s.to) {
+        s.to.style.opacity = '0';
+        s.to.style.transform = 'translate3d(0,0,0)';
+      }
+      clearT = setTimeout(clearDragStyles, 350);
+    }
+  }
+
+  app.addEventListener('touchstart', onStart, { passive: true });
+  app.addEventListener('touchmove', onMove, { passive: false });
+  app.addEventListener('touchend', finish);
+  app.addEventListener('touchcancel', finish);
+})();
 
 window.addEventListener('load', () => moveIndicator('home'));
 window.addEventListener('resize', () => {
@@ -1592,6 +1740,7 @@ if (!hasInitData) {
   const hint = document.getElementById('p-hint');
   if (hint) hint.style.display = 'block';
 }
+console.log('NEV0R miniapp · build v10 · gestures');
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6af260adb3ca807',t:'MTc5NzQzOTQyMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6af260adb3ca807',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6af97a81a8cc1dc',t:'MTc5NzQ0NDA3Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6af97a81a8cc1dc',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
