@@ -8,7 +8,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Pixelify+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#060606;
@@ -16,12 +16,13 @@
     --card2:#141414;
     --line:rgba(255,255,255,.08);
     --line2:rgba(255,255,255,.15);
-    --text:#ffffff;
-    --muted:#9a9aa2;
-    --muted2:#6e6e76;
+    --text:#f4f1ea;
+    --muted:#a39f97;
+    --muted2:#77726a;
+    --accent:#9db8ff;
     --ok:#34d399;
     --danger:#ff453a;
-    --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;
+    --mono:'VT323','Pixelify Sans',ui-monospace,monospace;
     --ease:cubic-bezier(.22,1,.36,1);
     --ease-lag:cubic-bezier(.19,1,.22,1);
     --radius:24px;
@@ -29,7 +30,7 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;
     background:var(--bg);color:var(--text);
-    font-family:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;
+    font-family:'VT323','Pixelify Sans',ui-monospace,monospace;
     -webkit-text-size-adjust:100%}
   body{min-height:100vh;min-height:100dvh}
   img{max-width:100%;display:block}
@@ -64,13 +65,9 @@
   .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 22px;
     animation:fadeDown .6s var(--ease) both}
   .brand{display:flex;align-items:center;gap:12px;min-width:0}
-  .logo{width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:#fff;color:#000;
-    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:21px;
-    box-shadow:0 6px 22px rgba(255,255,255,.12)}
-  .brand-text{min-width:0}
-  .brand-name{font-size:clamp(17px,5vw,20px);font-weight:800;letter-spacing:.2px}
-  .brand-sub{font-family:var(--mono);font-size:8.5px;color:var(--muted2);letter-spacing:3px;
-    margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-mark{width:46px;height:46px;flex:0 0 46px;border-radius:12px;display:block;object-fit:cover;
+    box-shadow:0 6px 22px rgba(255,255,255,.15),0 0 0 1px rgba(255,255,255,.10);
+    filter:contrast(1.06) brightness(1.05)}
   .chip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;
     border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.12);
     font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--ok);flex:0 0 auto}
@@ -89,23 +86,25 @@
   @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
   /* ---------- Карточки ---------- */
-  .card{position:relative;background:linear-gradient(180deg,#141414 0%,#0e0e0e 100%);
-    border:1px solid var(--line);border-radius:var(--radius);
-    box-shadow:0 14px 40px rgba(0,0,0,.35)}
-  .card::before{content:"";position:absolute;inset:0;border-radius:var(--radius);
-    background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 32%);pointer-events:none}
+  .card{position:relative;background:linear-gradient(180deg,#191a1d 0%,#121316 46%,#0d0d10 100%);
+    border:1px solid rgba(255,255,255,.09);border-radius:var(--radius);
+    box-shadow:0 2px 0 rgba(255,255,255,.07) inset,0 -14px 26px rgba(0,0,0,.38) inset,
+      0 20px 44px rgba(0,0,0,.55),0 3px 10px rgba(0,0,0,.42)}
+  .card::before{content:"";position:absolute;inset:0;border-radius:var(--radius);pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,0) 24%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.085'/%3E%3C/svg%3E")}
 
   /* ---------- Герой + белая звезда ---------- */
   .hero{position:relative;padding:26px 22px 24px;margin:6px 0 20px;overflow:hidden}
   .hero .kicker{font-family:var(--mono);font-size:9px;letter-spacing:3.2px;color:var(--muted2);
     display:flex;align-items:center;gap:12px;margin-bottom:14px}
   .hero .kicker::before{content:"";width:30px;height:1px;background:var(--line2)}
-  .hero h1{margin:0 0 12px;font-size:clamp(25px,7.6vw,34px);line-height:1.12;font-weight:800;
+  .hero h1{margin:0 0 12px;font-family:'Unbounded','Manrope',sans-serif;font-size:clamp(21px,6.2vw,29px);line-height:1.16;font-weight:600;
     letter-spacing:-.5px;background:linear-gradient(180deg,#ffffff 30%,#b9b9c2 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent}
   .hero p{margin:0;color:var(--muted);font-size:clamp(13px,3.6vw,14.5px);line-height:1.65;max-width:430px}
   .hero .glow{position:absolute;width:230px;height:230px;right:-70px;top:-90px;border-radius:50%;
-    background:radial-gradient(circle,rgba(52,211,153,.12),transparent 65%);pointer-events:none;
+    background:radial-gradient(circle,rgba(157,184,255,.10),transparent 65%);pointer-events:none;
     animation:breathe 3.6s ease-in-out infinite alternate}
   @keyframes breathe{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.07)}}
   .hero-star{position:absolute;right:26px;top:26px;width:30px;height:30px;
@@ -161,20 +160,20 @@
   .identity{position:relative;overflow:hidden;padding:32px 20px 26px;text-align:center;margin-bottom:13px}
   .web-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
   .identity>*:not(.web-canvas){position:relative;z-index:1}
-  .avatar-wrap{position:relative;width:96px;height:96px;margin:0 auto 16px}
-  .avatar-halo{position:absolute;left:50%;top:50%;width:250px;height:250px;
+  .avatar-wrap{position:relative;width:132px;height:132px;margin:0 auto 16px}
+  .avatar-halo{position:absolute;left:50%;top:50%;width:330px;height:330px;
     transform:translate(-50%,-50%);pointer-events:none;z-index:0;
     filter:blur(26px) saturate(1.7);opacity:.6;
     -webkit-mask-image:radial-gradient(circle, #000 24%, transparent 62%);
     mask-image:radial-gradient(circle, #000 24%, transparent 62%)}
   .avatar-halo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-  .avatar{position:absolute;left:50%;top:50%;width:96px;height:96px;
+  .avatar{position:absolute;left:50%;top:50%;width:132px;height:132px;
     transform:translate(-50%,-50%);z-index:1;border-radius:50%;overflow:hidden;
-    border:2.5px solid rgba(52,211,153,.95);background:var(--card2);
-    box-shadow:0 0 22px rgba(52,211,153,.4)}
+    border:2.5px solid rgba(244,241,234,.26);background:var(--card2);
+    box-shadow:0 0 22px rgba(244,241,234,.10)}
   .avatar img{width:100%;height:100%;object-fit:cover;display:block}
   .avatar .fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
-    font-size:33px;font-weight:800}
+    font-size:46px;font-weight:800}
   .identity h2{margin:0 0 5px;font-size:23px;font-weight:800;letter-spacing:-.2px}
   .identity .uname{margin:0 0 17px;color:var(--muted2);font-size:13.5px}
   .id-chip{display:inline-flex;align-items:center;gap:11px;max-width:100%;
@@ -272,7 +271,7 @@
   .chat-input textarea{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--line);
     border-radius:18px;padding:14px 17px;font-size:14px;min-height:50px;max-height:118px;
     resize:none;line-height:1.5;transition:border-color .18s ease}
-  .chat-input textarea:focus{border-color:rgba(255,255,255,.28)}
+  .chat-input textarea:focus{border-color:rgba(157,184,255,.45)}
   .send-btn{width:50px;height:50px;flex:0 0 50px;border:0;border-radius:50%;background:#fff;
     color:#000;font-size:18px;cursor:pointer;
     transition:transform .16s var(--ease),opacity .16s ease,box-shadow .35s ease;
@@ -354,8 +353,7 @@
 
   /* ---------- Нижняя навигация: точка впереди, «капсула» отстаёт ---------- */
   .nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;
-    background:rgba(12,12,16,.94);
-    clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px);
+    background:rgba(12,12,16,.94);border-radius:34px;border:1px solid rgba(255,255,255,.07);
     filter:drop-shadow(0 16px 32px rgba(0,0,0,.5));
     transition:transform .42s var(--ease),opacity .42s ease}
   .nav::before{content:"";position:absolute;inset:0;pointer-events:none;
@@ -363,12 +361,12 @@
   .nav.kb{transform:translateY(calc(100% + 40px));opacity:0;pointer-events:none}
   .nav-inner{position:relative;display:flex;gap:8px;max-width:720px;margin:0 auto;
     padding:10px 12px 13px}
-  .nav-pill{position:absolute;top:8px;left:0;height:63px;border-radius:18px;
+  .nav-pill{position:absolute;top:8px;left:0;height:63px;border-radius:26px;
     background:rgba(255,255,255,.07);box-shadow:0 12px 34px rgba(255,255,255,.05);opacity:0;pointer-events:none;
     transition:transform .62s var(--ease-lag) .1s, width .55s var(--ease-lag) .1s, opacity .35s ease}
   .nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;
-    background:transparent;border:0;border-radius:18px;color:var(--muted2);cursor:pointer;
-    padding:10px 0 13px;font-size:11px;font-weight:600;position:relative;z-index:1;
+    background:transparent;border:0;border-radius:22px;color:var(--muted2);cursor:pointer;
+    padding:10px 0 13px;font-size:10.5px;font-weight:600;letter-spacing:1.6px;position:relative;z-index:1;
     transition:color .38s ease}
   .nav button.active{color:var(--text)}
   .nav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;
@@ -430,8 +428,8 @@
     86%{opacity:.42}
     100%{transform:translateY(-54vh) translateX(26px);opacity:0}}
   .field input:focus,.field textarea:focus,.chat-input textarea:focus{
-    border-color:rgba(255,255,255,.32);
-    box-shadow:0 0 0 3.5px rgba(255,255,255,.07),0 12px 32px rgba(0,0,0,.35)}
+    border-color:rgba(157,184,255,.5);
+    box-shadow:0 0 0 3.5px rgba(157,184,255,.13),0 12px 32px rgba(0,0,0,.35)}
   .field input,.field textarea,.chat-input textarea{transition:border-color .22s ease,box-shadow .32s ease}
   .send-btn.ping{animation:sendPing .48s cubic-bezier(.22,1,.36,1)}
   @keyframes sendPing{0%{transform:scale(1)}34%{transform:scale(.88)}70%{transform:scale(1.045)}100%{transform:scale(1)}}
@@ -446,12 +444,74 @@
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
   }
+  /* ---------- SIGNATURE: фирменный язык v16 ---------- */
+  .btn,.id-chip,.logo{border-radius:0;
+    clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px)}
+  ::selection{background:rgba(157,184,255,.3);color:#fff}
+  .doc-body a{color:#9db8ff}
+  .grain{position:fixed;inset:0;z-index:35;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+  /* ---------- VT323 TERMINAL v17 ---------- */
+  .hero h1{font-family:'VT323','Pixelify Sans',monospace;font-weight:400;letter-spacing:1px;
+    font-size:clamp(30px,8.4vw,42px);line-height:1.06}
+  .hero p{font-size:clamp(15px,4.1vw,17px);line-height:1.6}
+  .tile h3{font-size:17px;letter-spacing:.4px}
+  .tile p{font-size:13px}
+  .mrow .mt h3{font-size:16px}
+  .mrow .mt p{font-size:12.5px}
+  .field label{font-size:12px;letter-spacing:2px}
+  .field input,.field textarea{font-size:16px}
+  .chat-input textarea{font-size:16px}
+  .chat-title h2{font-size:19px;letter-spacing:1px}
+  .chat-title span{font-size:11.5px}
+  .chip-q{font-size:13px}
+  .hint{font-size:11px;letter-spacing:1.2px}
+  .btn{font-size:15px;letter-spacing:1.6px}
+  .send-btn{color:#0b0b0f}
+  .id-chip .cp{display:inline-flex;align-items:center}
+  .doc-body{font-size:15px}
+  .sticker-note{color:var(--muted2)}
+  /* ---------- Стикеры на карточке профиля v17 ---------- */
+  .identity>.st-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
+  .identity>.st-el{position:absolute;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+    pointer-events:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+  .st-el img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+  .st-el.flip img{transform:scaleX(-1)}
+  .identity>.st-el.sel{filter:drop-shadow(0 0 0 1.5px rgba(157,184,255,.85)) drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+  .identity>.st-menu{position:absolute;z-index:5;display:flex;gap:4px;padding:6px;border-radius:14px;
+    background:rgba(16,16,20,.97);border:1px solid var(--line2);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+  .st-menu button{background:transparent;border:0;color:var(--muted);font-family:var(--mono);font-size:11px;
+    letter-spacing:.8px;padding:7px 9px;border-radius:10px;cursor:pointer;white-space:nowrap}
+  .st-menu button:active{background:rgba(255,255,255,.09);color:var(--text)}
+  .st-add{display:inline-flex;align-items:center;gap:6px;margin:2px 0 8px;padding:9px 14px;border-radius:12px;
+    background:transparent;border:1px dashed var(--line2);color:var(--muted2);font-family:var(--mono);
+    font-size:10px;letter-spacing:2px;cursor:pointer}
+  .st-add:active{transform:scale(.96);color:var(--text)}
+  .st-overlay{position:fixed;inset:0;z-index:60;background:rgba(5,5,8,.72);opacity:0;visibility:hidden;
+    transition:opacity .28s ease,visibility 0s linear .28s;display:flex;align-items:flex-end}
+  .st-overlay.show{opacity:1;visibility:visible;transition:opacity .28s ease}
+  .st-sheet{width:100%;max-width:720px;margin:0 auto;background:#101014;border-radius:22px 22px 0 0;
+    border:1px solid var(--line);padding:18px 18px calc(24px + env(safe-area-inset-bottom));
+    transform:translateY(24px);transition:transform .34s var(--ease)}
+  .st-overlay.show .st-sheet{transform:none}
+  .st-sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;
+    font-family:var(--mono);font-size:11px;letter-spacing:2.4px;color:var(--muted)}
+  .st-sheet-head button{background:transparent;border:0;color:var(--muted2);font-family:var(--mono);
+    font-size:11px;letter-spacing:1.5px;cursor:pointer;padding:6px 8px}
+  .st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;max-height:44vh;overflow:auto}
+  .st-grid .st-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:14px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:pointer;padding:8px}
+  .st-grid .st-cell img{max-width:100%;max-height:100%;object-fit:contain}
+  .st-grid .st-cell:active{transform:scale(.94)}
+  .st-empty{grid-column:1/-1;padding:14px 4px;color:var(--muted2);font-family:var(--mono);font-size:12px;
+    letter-spacing:1px;line-height:1.8}
 </style>
 </head>
 <body>
 
 <canvas id="sky"></canvas>
 <div class="vignette"></div>
+<div class="grain"></div>
 <div class="aura"></div>
 <div class="motes">
   <div class="mote" style="left:12%;top:80%;animation-duration:16s;animation-delay:0s"></div>
@@ -474,11 +534,7 @@
   <!-- ================= ШАПКА ================= -->
   <div class="top">
     <div class="brand">
-      <div class="logo">n</div>
-      <div class="brand-text">
-        <div class="brand-name">nev0r.</div>
-        <div class="brand-sub">DIGITAL ASSISTANT</div>
-      </div>
+      <img class="brand-mark" alt="NEV0R" src="data:image/jpeg;base64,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">
     </div>
     <div class="chip"><span class="dot"></span> ONLINE</div>
   </div>
@@ -491,9 +547,9 @@
         <div class="hero-star" aria-hidden="true">
           <svg viewBox="0 0 30 30"><path d="M15,1.5 Q16.65,13.35 28.5,15 Q16.65,16.65 15,28.5 Q13.35,16.65 1.5,15 Q13.35,13.35 15,1.5 Z"/></svg>
         </div>
-        <div class="kicker">PERSONAL DIGITAL ASSISTANT</div>
+        <div class="kicker">ЛИЧНАЯ СИСТЕМА</div>
         <h1>Всё под<br>контролем</h1>
-        <p>Заявки, поддержка и общение с ассистентом — в одном аккуратном пространстве.</p>
+        <p>Заявки, ассистент и поддержка — без лишних экранов и шагов.</p>
       </div>
 
       <div class="tiles">
@@ -504,7 +560,7 @@
             <g class="tf sC"><path d="M10,29 Q10.8,33.4 14.5,34.2 Q10.8,35 10,39.4 Q9.2,35 5.5,34.2 Q9.2,33.4 10,29 Z" fill="#ffe9a8"/></g>
           </svg>
           <h3>AI-помощник</h3>
-          <p>Контекстный диалог по вопросам сервиса</p>
+          <p>Диалог с ассистентом — по существу</p>
         </div>
         <div class="tile card" data-go="order">
           <svg class="st st-doc" viewBox="0 0 48 48" aria-hidden="true">
@@ -515,7 +571,7 @@
             <path class="l3" d="M17 31 H25.5" stroke="#f2b34e" stroke-width="2.6" stroke-linecap="round"/>
           </svg>
           <h3>Заявка</h3>
-          <p>Оставить запрос и получить ответ</p>
+          <p>Запрос на работу — ответ придёт в чат</p>
         </div>
         <div class="tile card" data-go="support">
           <svg class="st st-chat" viewBox="0 0 48 48" aria-hidden="true">
@@ -525,7 +581,7 @@
             <circle class="d3" cx="31.6" cy="22" r="2.7" fill="#0c1424"/>
           </svg>
           <h3>Поддержка</h3>
-          <p>Связь напрямую с администратором</p>
+          <p>Прямой канал к администратору</p>
         </div>
         <div class="tile card" data-go="profile">
           <svg class="st st-user" viewBox="0 0 48 48" aria-hidden="true">
@@ -539,8 +595,6 @@
           <p>Данные, заявки и документы</p>
         </div>
       </div>
-
-      <div class="note card"><b>✦ NEV0R AI</b> отвечает только по вопросам сервиса: заявки, услуги, поддержка и профиль. На посторонние темы ассистент вежливо откажет.</div>
     </section>
 
     <!-- ================= AI ================= -->
@@ -550,7 +604,7 @@
           <h2>NEV0R AI</h2>
           <span>Контекстный помощник · помнит диалог</span>
         </div>
-        <button class="reset-btn" id="btn-reset" title="Новый диалог"><span class="rb-icon">⟳</span></button>
+        <button class="reset-btn" id="btn-reset" title="Новый диалог"><span class="rb-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg></span></button>
       </div>
 
       <div class="chips" id="chips">
@@ -564,14 +618,14 @@
 
       <div class="chat-input">
         <textarea id="chat-text" rows="1" placeholder="Спросите о NEV0R…"></textarea>
-        <button class="send-btn" id="btn-send">↑</button>
+        <button class="send-btn" id="btn-send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg></button>
       </div>
       <div class="hint">ИИ ПОМНИТ КОНТЕКСТ · НЕ ОТПРАВЛЯЙТЕ ПАРОЛИ И КОДЫ</div>
     </section>
 
     <!-- ================= ЗАЯВКА ================= -->
     <section class="panel" id="panel-order">
-      <button class="back-btn" data-go="home">← Назад</button>
+      <button class="back-btn" data-go="home"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg> Назад</button>
       <div class="hero card">
         <div class="glow"></div>
         <div class="kicker">НОВЫЙ ЗАПРОС</div>
@@ -597,7 +651,7 @@
 
     <!-- ================= ПОДДЕРЖКА ================= -->
     <section class="panel" id="panel-support">
-      <button class="back-btn" data-go="home">← Назад</button>
+      <button class="back-btn" data-go="home"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg> Назад</button>
       <div class="hero card">
         <div class="glow"></div>
         <div class="kicker">ОБРАЩЕНИЕ</div>
@@ -624,23 +678,23 @@
         <h2 id="p-name">—</h2>
         <div class="uname" id="p-username">@—</div>
         <div class="id-chip" id="id-chip" title="Нажмите, чтобы скопировать">
-          <span class="lbl">ID</span><span class="val" id="p-id">—</span><span class="cp">⧉</span>
+          <span class="lbl">ID</span><span class="val" id="p-id">—</span><span class="cp"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></span>
         </div>
+        <button class="st-add" id="st-add"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> СТИКЕР</button>
+        <div class="st-layer" id="st-layer"></div>
         <div class="hint" id="p-hint" style="display:none">Данные Telegram видны при входе кнопкой слева от строки ввода. Через нижнюю кнопку нажмите «Профиль в чате» — бот пришлёт полную карточку.</div>
-        <div class="hint" id="build-tag" style="opacity:.55;letter-spacing:2px;font-size:8.5px;margin-top:10px">СБОРКА v15 · SILK</div>
+        <div class="hint" id="build-tag" style="opacity:.55;letter-spacing:2px;font-size:8.5px;margin-top:10px">СБОРКА v17 · NEBULA</div>
       </div>
-      <div class="meta-strip card" id="p-meta">ИИ-СООБЩЕНИЙ · 0</div>
-
       <div class="list-title">МЕНЮ</div>
       <div class="menu-card card">
         <div class="mrow" data-go="order">
           <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
-          <div class="mt"><h3>Новая заявка</h3><p>Оставить запрос на услугу</p></div>
+          <div class="mt"><h3>Новая заявка</h3><p>Оставить запрос — ответ в чате</p></div>
           <div class="chev">›</div>
         </div>
         <div class="mrow" data-go="support">
           <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 1 1-3.2-6.4"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg></div>
-          <div class="mt"><h3>Поддержка</h3><p>Связь с администратором</p></div>
+          <div class="mt"><h3>Поддержка</h3><p>Ответит лично, не бот</p></div>
           <div class="chev">›</div>
         </div>
         <div class="mrow" id="btn-policy">
@@ -655,12 +709,11 @@
         </div>
         <div class="mrow" id="btn-profile">
           <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
-          <div class="mt"><h3>Профиль в чате</h3><p>Полная карточка с заявками от бота</p></div>
+          <div class="mt"><h3>Профиль в чате</h3><p>Карточка профиля прямо в Telegram</p></div>
           <div class="chev">›</div>
         </div>
       </div>
 
-      <div class="note card" style="margin-top:14px">Документы также доступны в меню бота. По вопросам данных используйте раздел «Поддержка».</div>
     </section>
   </div>
 </div>
@@ -670,8 +723,8 @@
   <div class="box">
     <div class="ov-check" id="ov-check" style="display:none">
       <svg viewBox="0 0 64 64">
-        <circle class="ck-c" cx="32" cy="32" r="28" fill="none" stroke="#34d399" stroke-width="3"/>
-        <path class="ck-p" d="M20 33 L28.5 41.5 L44 24" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle class="ck-c" cx="32" cy="32" r="28" fill="none" stroke="#f4f1ea" stroke-width="3"/>
+        <path class="ck-p" d="M20 33 L28.5 41.5 L44 24" fill="none" stroke="#f4f1ea" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </div>
     <div class="tag" id="overlay-tag">NEV0R · SYSTEM</div>
@@ -685,7 +738,7 @@
   <div class="doc-sheet">
     <div class="doc-head">
       <div class="doc-tag">NEV0R · ДОКУМЕНТ</div>
-      <button class="doc-close" id="doc-close">✕</button>
+      <button class="doc-close" id="doc-close"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <h2 id="doc-title">Документ</h2>
     <div class="doc-body" id="doc-body"></div>
@@ -802,20 +855,28 @@
 </div>
 
 <!-- ================= НАВИГАЦИЯ ================= -->
+<div class="st-overlay" id="st-overlay">
+  <div class="st-sheet">
+    <div class="st-sheet-head"><span>МОИ СТИКЕРЫ</span><button id="st-close">ЗАКРЫТЬ</button></div>
+    <div class="st-grid" id="st-grid"></div>
+    <div class="hint" id="st-hint">ОТПРАВЬТЕ ЛЮБОЙ СТИКЕР БОТУ В ЧАТЕ — И ОН ПОЯВИТСЯ ЗДЕСЬ. НА КАРТОЧКУ — ДО 5 ШТУК.</div>
+  </div>
+</div>
+
 <nav class="nav">
   <div class="nav-inner" id="nav-inner">
     <div class="nav-pill" id="nav-pill"></div>
     <button data-go="home" class="active">
       <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
-      Главная
+      HOME
     </button>
     <button data-go="ai">
       <svg viewBox="0 0 24 24"><path d="M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>
-      ИИ
+      AI
     </button>
     <button data-go="profile">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-      Профиль
+      PROFILE
     </button>
     <div class="nav-dot" id="nav-dot"></div>
   </div>
@@ -831,7 +892,7 @@
      зелёный — только онлайн-кольцом вокруг аватарки
    - ИИ: шаблонные вопросы — мгновенно из базы (не трогают
      ИИ-окно), нестандартные — сразу в ИИ со свободным окном
-   - отправка: точная диагностика, честный эффект «✓ отправлено»
+   - отправка: точная диагностика, честный эффект « отправлено»
    ========================================================= */
 
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -918,12 +979,13 @@ if(matchMedia("(prefers-reduced-motion:reduce)").matches){done=true;draw(END);cl
   setTimeout(close, 7000);
 })();
 
-/* ================= Звёздное поле ================= */
+/* ================= Звёздное поле: живое небо v17 ================= */
 const sky = (function () {
   const canvas = document.getElementById('sky');
   const ctx = canvas.getContext('2d');
   let w = 0, h = 0, dpr = 1;
   let stars = [];
+  let clusters = [];
 
   const POSES = {
     home:    { zoom: 1.00, spin: 0.030 },
@@ -936,6 +998,31 @@ const sky = (function () {
   let zoom = 1, zoomT = 1;
   let rot = 0, rotVel = 0.02, spinT = 0.02;
 
+  function makeStar(born) {
+    return {
+      x: (Math.random() * 2 - 1),
+      y: (Math.random() * 2 - 1),
+      z: 0.15 + Math.random() * 0.85,
+      vx: (Math.random() - 0.5) * 0.016,
+      vy: (Math.random() - 0.5) * 0.016,
+      vz: (Math.random() - 0.5) * 0.008,
+      ph: Math.random() * 6.2832,
+      sp: 0.55 + Math.random() * 1.15,
+      age: born ? Math.random() * 12 : 0,
+      life: 14 + Math.random() * 24
+    };
+  }
+
+  function makeCluster() {
+    return {
+      x: (Math.random() * 2 - 1) * 0.85,
+      y: (Math.random() * 2 - 1) * 0.85,
+      z: 0.3 + Math.random() * 0.6,
+      age: 0,
+      life: 11 + Math.random() * 12
+    };
+  }
+
   function resize() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
     w = window.innerWidth;
@@ -943,16 +1030,14 @@ const sky = (function () {
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.max(60, Math.min(110, Math.round(w * h / 13000)));
+    const count = Math.max(70, Math.min(130, Math.round(w * h / 11500)));
     stars = [];
-    for (let i = 0; i < count; i++) {
-      stars.push({
-        x: (Math.random() * 2 - 1),
-        y: (Math.random() * 2 - 1),
-        z: 0.18 + Math.random() * 0.82,
-        ph: Math.random() * Math.PI * 2,
-        sp: 0.55 + Math.random() * 1.15
-      });
+    for (let i = 0; i < count; i++) stars.push(makeStar(true));
+    clusters = [];
+    for (let i = 0; i < 3; i++) {
+      const c = makeCluster();
+      c.age = Math.random() * c.life;
+      clusters.push(c);
     }
   }
 
@@ -965,6 +1050,7 @@ const sky = (function () {
 
   let last = performance.now();
   let meteor = null, meteorWait = 5 + Math.random() * 8;
+
   function frame(now) {
     requestAnimationFrame(frame);
     let dt = (now - last) / 1000;
@@ -977,44 +1063,116 @@ const sky = (function () {
     const breathe = Math.sin(now * 0.00032) * 0.02;
     zoom += (zoomT + breathe - zoom) * (1 - Math.exp(-dt * 2.1));
 
+    /* медленный поворот паутины: «от и на наблюдателя» (yaw) и «верх-низ» (pitch) */
+    const yaw = rot * 0.55 + Math.sin(now * 0.00017) * 0.32;
+    const pitch = Math.sin(now * 0.00021) * 0.22 + Math.sin(now * 0.00009) * 0.08;
+    const cy1 = Math.cos(yaw), sy1 = Math.sin(yaw);
+    const cx1 = Math.cos(pitch), sx1 = Math.sin(pitch);
+
+    /* жизненный цикл: звёзды появляются, живут и распадаются */
+    for (const s of stars) {
+      s.age += dt;
+      if (s.age > s.life) {
+        const n = makeStar(false);
+        s.x = n.x; s.y = n.y; s.z = n.z; s.vx = n.vx; s.vy = n.vy; s.vz = n.vz;
+        s.age = 0; s.life = n.life; s.ph = n.ph; s.sp = n.sp;
+      }
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.z += s.vz * dt;
+      if (s.x > 1.15 || s.x < -1.15) s.vx *= -1;
+      if (s.y > 1.15 || s.y < -1.15) s.vy *= -1;
+      if (s.z > 1.05 || s.z < 0.1) s.vz *= -1;
+    }
+
+    /* ареалы: пучки складываются, светятся и распадаются */
+    for (let i = 0; i < clusters.length; i++) {
+      const c = clusters[i];
+      c.age += dt;
+      if (c.age > c.life) {
+        const n = makeCluster();
+        c.x = n.x; c.y = n.y; c.z = n.z; c.age = 0; c.life = n.life;
+      }
+    }
+
     ctx.clearRect(0, 0, w, h);
     const cx = w / 2 + Math.sin(now * 0.00012) * 14, cy = h / 2 + Math.cos(now * 0.000158) * 11;
     const base = Math.min(w, h) * 0.62;
+
+    /* проекция */
     const pts = [];
+    for (const s of stars) {
+      const X = s.x * cy1 + s.z * sy1;
+      const Z1 = -s.x * sy1 + s.z * cy1;
+      const Y = s.y * cx1 - Z1 * sx1;
+      const Z = s.y * sx1 + Z1 * cx1;
+      const scale = zoom * (0.35 + Z * 0.85) * base;
+      const px = cx + X * scale;
+      const py = cy + Y * scale;
+      const fadeIn = Math.min(1, s.age / 2.2);
+      const fadeOut = Math.min(1, (s.life - s.age) / 2.2);
+      pts.push(px, py, Z, s, fadeIn * fadeOut);
+    }
 
-    for (let i = 0; i < stars.length; i++) {
-      const s = stars[i];
-      const par = 0.55 + s.z * 0.5;
-      const a = rot * par;
-      const cos = Math.cos(a), sin = Math.sin(a);
-      const x = s.x * cos - s.y * sin;
-      const y = s.x * sin + s.y * cos;
-      const scale = zoom * (0.35 + s.z * 0.85) * base;
-      const px = cx + x * scale;
-      const py = cy + y * scale;
-      pts.push(px, py, s.z);
+    /* свечение пучков-ареалов */
+    for (const c of clusters) {
+      const X = c.x * cy1 + c.z * sy1;
+      const Z1 = -c.x * sy1 + c.z * cy1;
+      const Y = c.y * cx1 - Z1 * sx1;
+      const Z = c.y * sx1 + Z1 * cx1;
+      const scale = zoom * (0.35 + Z * 0.85) * base;
+      const px = cx + X * scale;
+      const py = cy + Y * scale;
+      const k = Math.sin(Math.PI * Math.min(1, c.age / c.life));
+      const rad = base * (0.30 + 0.12 * Math.sin(now * 0.0004 + c.x * 3));
+      const g = ctx.createRadialGradient(px, py, 0, px, py, rad);
+      g.addColorStop(0, 'rgba(190,205,255,' + (0.10 * k).toFixed(3) + ')');
+      g.addColorStop(0.55, 'rgba(160,180,255,' + (0.045 * k).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(px, py, rad, 0, 6.2832);
+      ctx.fill();
+    }
 
+    /* звёзды */
+    for (let i = 0; i < pts.length; i += 5) {
+      const s = pts[i + 3];
+      const fade = pts[i + 4];
       const tw = 0.5 + 0.5 * Math.sin(now * 0.001 * s.sp + s.ph);
-      const alpha = (0.22 + s.z * 0.5) * (0.5 + 0.5 * tw);
+      const alpha = (0.22 + s.z * 0.5) * (0.5 + 0.5 * tw) * fade;
       const r = 0.5 + s.z * 1.35;
       ctx.globalAlpha = alpha;
       ctx.fillStyle = '#fff';
       ctx.beginPath();
-      ctx.arc(px, py, r, 0, 6.2832);
+      ctx.arc(pts[i], pts[i + 1], r, 0, 6.2832);
       ctx.fill();
     }
 
+    /* связи: звёзды связываются в пучки у ареалов и в общую паутину */
     ctx.lineWidth = 1;
-    for (let i = 0; i < pts.length; i += 3) {
-      for (let j = i + 3; j < pts.length; j += 3) {
+    for (let i = 0; i < pts.length; i += 5) {
+      for (let j = i + 5; j < pts.length; j += 5) {
         const dz = Math.abs(pts[i + 2] - pts[j + 2]);
         if (dz > 0.26) continue;
         const dx = pts[i] - pts[j];
         const dy = pts[i + 1] - pts[j + 1];
         const d2 = dx * dx + dy * dy;
-        if (d2 > 14400) continue;
+        if (d2 > 15500) continue;
         const d = Math.sqrt(d2);
-        ctx.globalAlpha = (1 - d / 120) * 0.12;
+        let boost = 1;
+        for (const c of clusters) {
+          const mx = (pts[i] + pts[j]) / 2, my = (pts[i + 1] + pts[j + 1]) / 2;
+          const X = c.x * cy1 + c.z * sy1;
+          const Z1 = -c.x * sy1 + c.z * cy1;
+          const Y = c.y * cx1 - Z1 * sx1;
+          const Z = c.y * sx1 + Z1 * cx1;
+          const scale = zoom * (0.35 + Z * 0.85) * base;
+          const px = cx + X * scale, py = cy + Y * scale;
+          const dd = Math.hypot(mx - px, my - py);
+          if (dd < base * 0.34) boost += 1.35 * (1 - dd / (base * 0.34));
+        }
+        ctx.globalAlpha = Math.min(0.34, (1 - d / 125) * 0.13 * boost) * pts[i + 4] * pts[j + 4];
         ctx.strokeStyle = '#fff';
         ctx.beginPath();
         ctx.moveTo(pts[i], pts[i + 1]);
@@ -1023,7 +1181,7 @@ const sky = (function () {
       }
     }
 
-    /* --- редкая падающая звезда --- */
+    /* редкая падающая звезда */
     if (!meteor) {
       meteorWait -= dt;
       if (meteorWait <= 0) {
@@ -1073,7 +1231,7 @@ const sky = (function () {
   return { setPose };
 })();
 
-/* ================= Паутина в карточке профиля ================= */
+/* ================= Паутина в карточке профиля v17: крупная, во все стороны ================= */
 (function cardWeb() {
   const cv = document.getElementById('web-canvas');
   if (!cv) return;
@@ -1088,17 +1246,20 @@ const sky = (function () {
     cv.width = w * dpr;
     cv.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.max(16, Math.min(30, Math.round(w * h / 4800)));
     pts = [];
-    for (let i = 0; i < n; i++) {
-      pts.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        z: 0.3 + Math.random() * 0.7,
-        ph: Math.random() * 6.28,
-        vx: (Math.random() - 0.5) * 2.6,
-        vy: (Math.random() - 0.5) * 2.6
-      });
+    /* сетка с дрожью — паутина заполняет почти всю карточку во все стороны */
+    const cols = 4, rows = 6;
+    for (let iy = 0; iy < rows; iy++) {
+      for (let ix = 0; ix < cols; ix++) {
+        pts.push({
+          x: ((ix + 0.5) / cols + (Math.random() - 0.5) * 0.16) * w,
+          y: ((iy + 0.5) / rows + (Math.random() - 0.5) * 0.14) * h,
+          z: 0.35 + Math.random() * 0.65,
+          ph: Math.random() * 6.28,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: (Math.random() - 0.5) * 2.2
+        });
+      }
     }
   }
 
@@ -1109,13 +1270,14 @@ const sky = (function () {
     last = now;
     if (document.hidden || !w) return;
 
+    const wob = Math.sin(now * 0.0006) * 0.12;
     for (const p of pts) {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      if (p.x < -8) p.x = w + 8;
-      if (p.x > w + 8) p.x = -8;
-      if (p.y < -8) p.y = h + 8;
-      if (p.y > h + 8) p.y = -8;
+      if (p.x < -16) p.x = w + 16;
+      if (p.x > w + 16) p.x = -16;
+      if (p.y < -16) p.y = h + 16;
+      if (p.y > h + 16) p.y = -16;
     }
 
     ctx.clearRect(0, 0, w, h);
@@ -1124,9 +1286,10 @@ const sky = (function () {
       for (let j = i + 1; j < pts.length; j++) {
         const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
         const d2 = dx * dx + dy * dy;
-        if (d2 > 13000) continue;
+        const lim = 150 + wob * 90;
+        if (d2 > lim * lim) continue;
         const d = Math.sqrt(d2);
-        ctx.globalAlpha = (1 - d / 115) * 0.22;
+        ctx.globalAlpha = (1 - d / lim) * 0.2;
         ctx.strokeStyle = '#fff';
         ctx.beginPath();
         ctx.moveTo(pts[i].x, pts[i].y);
@@ -1136,10 +1299,10 @@ const sky = (function () {
     }
     for (const p of pts) {
       const tw = 0.5 + 0.5 * Math.sin(now * 0.0012 + p.ph);
-      ctx.globalAlpha = (0.25 + p.z * 0.5) * (0.5 + 0.5 * tw);
+      ctx.globalAlpha = (0.22 + p.z * 0.42) * (0.5 + 0.5 * tw);
       ctx.fillStyle = '#fff';
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 0.7 + p.z * 1.5, 0, 6.2832);
+      ctx.arc(p.x, p.y, 0.7 + p.z * 1.35, 0, 6.2832);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -1538,7 +1701,7 @@ const FAQ = [
   { keys: ['услуг', 'чем занимаетесь', 'что делаете'], answer:
     'NEV0R работает через заявку: опишите задачу в разделе «Заявка» — менеджер подберёт решение и согласует сроки и стоимость. Универсального каталога нет: услуги формируются под вашу задачу.' },
   { keys: ['поддержк', 'связаться', 'связи', 'администратор'], answer:
-    'Связаться с поддержкой: раздел «Поддержка» → опишите вопрос → «Отправить в поддержку». Администратор ответит в чате с ботом. Можно также написать боту напрямую командой /start.' },
+    'Связаться с поддержкой: раздел «Поддержка»: опишите вопрос и нажмите «Отправить в поддержку». Администратор ответит в чате с ботом. Можно также написать боту напрямую командой /start.' },
   { keys: ['документ', 'политик', 'конфиденциальн', 'соглашени'], answer:
     'Политика конфиденциальности и Пользовательское соглашение — в разделе «Профиль». Они откроются прямо в миниаппе. По вопросам ваших данных — раздел «Поддержка».' },
   { keys: ['оплат', 'цен', 'стоимост', 'тариф'], answer:
@@ -1598,7 +1761,7 @@ async function sendChat(textArg) {
   const fq = faqAnswer(text);
   if (fq) {
     pushAnswer(fq);
-    addMessage('sys', '⚙ ОТВЕТ ИЗ БАЗЫ NEV0R');
+    addMessage('sys', 'ОТВЕТ ИЗ БАЗЫ · NEV0R');
     return;
   }
 
@@ -1636,7 +1799,7 @@ async function sendChat(textArg) {
   haptic('error');
   addSysActions([
     ['⟳ ПОВТОРИТЬ', () => sendChat(text)],
-    ['💬 ЧЕРЕЗ БОТА', () => {
+    ['ЧЕРЕЗ БОТА', () => {
       addMessage('sys', canSendData
         ? 'ВОПРОС ОТПРАВЛЕН БОТУ · ОТВЕТ ПРИДЁТ В ЧАТ'
         : 'ОТКРОЕТСЯ «ПОДЕЛИТЬСЯ» · ВЫБЕРИТЕ ЧАТ С БОТОМ И НАЖМИТЕ «ОТПРАВИТЬ»');
@@ -1742,11 +1905,11 @@ function botShareLink() {
 
 function blockText(p) {
   if (p.type === 'order') {
-    return '📋 ЗАЯВКА NEV0R\nИмя: ' + p.name + '\nКонтакт: ' + p.contact + '\nОписание: ' + p.desc;
+    return 'ЗАЯВКА NEV0R\nИмя: ' + p.name + '\nКонтакт: ' + p.contact + '\nОписание: ' + p.desc;
   }
-  if (p.type === 'support') return '📮 ОБРАЩЕНИЕ NEV0R\nТекст: ' + p.text;
-  if (p.type === 'ai') return '🤖 ВОПРОС ИИ NEV0R\n' + p.prompt;
-  return '👤 ПРОФИЛЬ NEV0R';
+  if (p.type === 'support') return 'ОБРАЩЕНИЕ NEV0R\nТекст: ' + p.text;
+  if (p.type === 'ai') return 'ВОПРОС ИИ NEV0R\n' + p.prompt;
+  return 'ПРОФИЛЬ NEV0R';
 }
 
 function openShare(block) {
@@ -1763,7 +1926,7 @@ function openShare(block) {
 function sendData(payload) {
   const data = JSON.stringify(payload);
   if (canSendData) {
-    /* мягкий финиш: сначала эффект «✓», через 0,85 с Telegram закроет приложение */
+    /* мягкий финиш: сначала эффект «», через 0,85 с Telegram закроет приложение */
     setTimeout(() => {
       try {
         tg.sendData(data);
@@ -1777,7 +1940,7 @@ function sendData(payload) {
     return true;
   }
   if (inTelegram || true) {
-    /* мягкий финиш: эффект «✓», затем лист «Поделиться» с готовым блоком */
+    /* мягкий финиш: эффект «», затем лист «Поделиться» с готовым блоком */
     setTimeout(() => openShare(blockText(payload)), 850);
     lastSendError = '';
     return true;
@@ -1827,13 +1990,13 @@ document.getElementById('btn-order').addEventListener('click', () => {
   if (ok) {
     haptic('success');
     if (canSendData) {
-      showOverlay('NEV0R · ЗАЯВКА', 'Заявка отправлена ✓',
+      showOverlay('NEV0R · ЗАЯВКА', 'Заявка отправлена',
         'Бот подтвердит регистрацию заявки в чате. Приложение закроется — это нормально.', true, 5200);
       nameEl.value = '';
       contactEl.value = '';
       descEl.value = '';
     } else {
-      showOverlay('NEV0R · ЗАЯВКА', 'Заявка готова ✓',
+      showOverlay('NEV0R · ЗАЯВКА', 'Заявка готова',
         'Сейчас откроется «Поделиться»: выберите чат с ботом и нажмите «Отправить». Бот ответит в чате.', true, 5200);
     }
   } else {
@@ -1858,11 +2021,11 @@ document.getElementById('btn-support').addEventListener('click', () => {
   if (ok) {
     haptic('success');
     if (canSendData) {
-      showOverlay('NEV0R · ПОДДЕРЖКА', 'Обращение отправлено ✓',
+      showOverlay('NEV0R · ПОДДЕРЖКА', 'Обращение отправлено',
         'Администратор ответит в чате с ботом. Приложение закроется — это нормально.', true, 5200);
       textEl.value = '';
     } else {
-      showOverlay('NEV0R · ПОДДЕРЖКА', 'Обращение готово ✓',
+      showOverlay('NEV0R · ПОДДЕРЖКА', 'Обращение готово',
         'Сейчас откроется «Поделиться»: выберите чат с ботом и нажмите «Отправить».', true, 5200);
     }
   } else {
@@ -1876,7 +2039,7 @@ document.getElementById('btn-profile').addEventListener('click', () => {
   haptic('light');
   const ok = sendData({ type: 'profile' });
   if (ok && !canSendData) {
-    showOverlay('NEV0R · ПРОФИЛЬ', 'Запрос готов ✓',
+    showOverlay('NEV0R · ПРОФИЛЬ', 'Запрос готов',
       'Сейчас откроется «Поделиться»: отправьте блок боту — он пришлёт профиль в чат.', true, 5200);
   }
   if (!ok) {
@@ -1891,7 +2054,226 @@ if (!hasInitData) {
   const hint = document.getElementById('p-hint');
   if (hint) hint.style.display = 'block';
 }
-console.log('NEV0R miniapp · build v15 · silk');
+/* ================= Стикеры на карточке профиля v17 ================= */
+(function stickers() {
+  const layer = document.getElementById('st-layer');
+  const card = document.querySelector('.identity');
+  const addBtn = document.getElementById('st-add');
+  const overlay = document.getElementById('st-overlay');
+  const grid = document.getElementById('st-grid');
+  const closeBtn = document.getElementById('st-close');
+  if (!layer || !card || !addBtn || !overlay || !grid) return;
+
+  const KEY = 'nev0r_card_stickers_v1';
+  const COLL = 'nev0r_sticker_coll_v1';
+  const MAX = 5;
+  let state = [];
+  let menu = null;
+  let selEl = null, selData = null;
+  let replaceTarget = null;
+
+  function jget(key) { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { return []; } }
+  function jset(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+  function persist() { jset(KEY, state); }
+
+  function mergeRemote() {
+    if (!window.fetch) return;
+    fetch('stickers.json', { cache: 'no-store' }).then(function (r) {
+      return r && r.ok ? r.json() : null;
+    }).then(function (data) {
+      if (!data || typeof data !== 'object') return;
+      var u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      var uid = u && u.id ? String(u.id) : '0';
+      var mine = data[uid] || [];
+      var coll = jget(COLL);
+      for (var i = 0; i < mine.length; i++) {
+        var s = mine[i];
+        if (!s || !s.img) continue;
+        if (coll.some(function (x) { return x.id === s.id; })) continue;
+        coll.unshift({ id: s.id, img: s.img });
+      }
+      jset(COLL, coll.slice(0, 24));
+    }).catch(function () {});
+  }
+
+  function closeMenu() {
+    if (menu) { menu.remove(); menu = null; }
+    if (selEl) { selEl.classList.remove('sel'); selEl = null; selData = null; }
+  }
+
+  function openMenu(el, s) {
+    closeMenu();
+    selEl = el; selData = s;
+    el.classList.add('sel');
+    haptic('light');
+    menu = document.createElement('div');
+    menu.className = 'st-menu';
+    function mk(txt, fn) {
+      var b = document.createElement('button');
+      b.textContent = txt;
+      b.addEventListener('click', function (e) { e.stopPropagation(); fn(); });
+      return b;
+    }
+    function resizeTo(n) {
+      s.s = Math.max(34, Math.min(180, n));
+      el.style.width = s.s + 'px'; el.style.height = s.s + 'px';
+      el.style.marginLeft = (-s.s / 2) + 'px'; el.style.marginTop = (-s.s / 2) + 'px';
+      persist();
+    }
+    menu.appendChild(mk('−', function () { resizeTo(s.s - 12); }));
+    menu.appendChild(mk('+', function () { resizeTo(s.s + 12); }));
+    menu.appendChild(mk('ОТРАЗИТЬ', function () {
+      s.f = !s.f;
+      el.classList.toggle('flip', s.f);
+      persist();
+    }));
+    menu.appendChild(mk('ЗАМЕНИТЬ', function () {
+      replaceTarget = s;
+      openPicker();
+    }));
+    menu.appendChild(mk('УДАЛИТЬ', function () {
+      state = jget(KEY).filter(function (p) { return p.pid !== s.pid; });
+      persist();
+      closeMenu();
+      el.remove();
+      haptic('medium');
+    }));
+    card.appendChild(menu);
+    var mw = menu.offsetWidth || 240;
+    menu.style.left = Math.max(6, Math.min(card.clientWidth - mw - 6, el.offsetLeft - mw / 2 + s.s / 2)) + 'px';
+    menu.style.top = Math.max(6, el.offsetTop - 58) + 'px';
+  }
+
+  function attach(el, s) {
+    var sx = 0, sy = 0, ox = 0, oy = 0, moved = false, drag = false;
+    el.addEventListener('pointerdown', function (e) {
+      drag = true; moved = false;
+      sx = e.clientX; sy = e.clientY; ox = s.x; oy = s.y;
+      if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (err) {} }
+      el.style.cursor = 'grabbing';
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var r = card.getBoundingClientRect();
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+      s.x = Math.max(5, Math.min(95, ox + dx / (r.width || 1) * 100));
+      s.y = Math.max(5, Math.min(95, oy + dy / (r.height || 1) * 100));
+      el.style.left = s.x + '%'; el.style.top = s.y + '%';
+    });
+    function end() {
+      if (!drag) return;
+      drag = false;
+      el.style.cursor = 'grab';
+      if (moved) { persist(); } else { openMenu(el, s); }
+    }
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+
+  function render() {
+    layer.innerHTML = '';
+    state = jget(KEY);
+    for (var i = 0; i < state.length; i++) {
+      var s = state[i];
+      var el = document.createElement('div');
+      el.className = 'st-el' + (s.f ? ' flip' : '');
+      el.style.left = s.x + '%';
+      el.style.top = s.y + '%';
+      el.style.width = s.s + 'px';
+      el.style.height = s.s + 'px';
+      el.style.marginLeft = (-s.s / 2) + 'px';
+      el.style.marginTop = (-s.s / 2) + 'px';
+      el.style.cursor = 'grab';
+      el.dataset.pid = s.pid;
+      var img = document.createElement('img');
+      img.src = s.img; img.alt = '';
+      el.appendChild(img);
+      attach(el, s);
+      layer.appendChild(el);
+    }
+  }
+
+  function openPicker() {
+    grid.innerHTML = '';
+    var coll = jget(COLL);
+    if (!coll.length) {
+      var empty = document.createElement('div');
+      empty.className = 'st-empty';
+      empty.textContent = 'ПОКА ПУСТО. ПРИШЛИТЕ ЛЮБОЙ СТИКЕР БОТУ В ЧАТЕ — И ОН ПОЯВИТСЯ ЗДЕСЬ.';
+      grid.appendChild(empty);
+    }
+    for (var i = 0; i < coll.length; i++) {
+      (function (item) {
+        var cell = document.createElement('div');
+        cell.className = 'st-cell';
+        var img = document.createElement('img');
+        img.src = item.img; img.alt = '';
+        cell.appendChild(img);
+        cell.addEventListener('click', function () { choose(item.img); });
+        grid.appendChild(cell);
+      })(coll[i]);
+    }
+    overlay.classList.add('show');
+    haptic('light');
+  }
+
+  function choose(img) {
+    state = jget(KEY);
+    if (replaceTarget) {
+      replaceTarget.img = img;
+      var el = layer.querySelector('[data-pid="' + replaceTarget.pid + '"]');
+      if (el) el.querySelector('img').src = img;
+      persist();
+    } else {
+      if (state.length >= MAX) {
+        haptic('error');
+        showOverlay('NEV0R', 'Максимум 5 стикеров', 'На карточке уже пять. Удалите лишний, чтобы добавить новый.', false, 2800);
+        overlay.classList.remove('show');
+        return;
+      }
+      state.push({
+        pid: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        img: img,
+        x: 58 + Math.random() * 24,
+        y: 22 + Math.random() * 22,
+        s: 66,
+        f: false
+      });
+      persist();
+      render();
+    }
+    overlay.classList.remove('show');
+    replaceTarget = null;
+    haptic('success');
+  }
+
+  addBtn.addEventListener('click', function () {
+    replaceTarget = null;
+    openPicker();
+  });
+  closeBtn.addEventListener('click', function () {
+    overlay.classList.remove('show');
+    replaceTarget = null;
+  });
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) {
+      overlay.classList.remove('show');
+      replaceTarget = null;
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (menu && !menu.contains(e.target) && !(e.target.closest && e.target.closest('.st-el'))) {
+      closeMenu();
+    }
+  });
+
+  mergeRemote();
+  render();
+})();
+
+console.log('NEV0R miniapp · build v17 · nebula');
 </script>
 </body>
 </html>
