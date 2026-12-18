@@ -482,6 +482,18 @@
   .st-el{transition:width .14s ease,height .14s ease,margin .14s ease}
   body.st-editing{overflow:hidden;overscroll-behavior:none}
   .ver-label{margin:9px 0 0;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--muted2)}
+  .share-btn{position:absolute;top:16px;right:16px;z-index:8;width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--line2);border-radius:50%;background:rgba(12,12,15,.6);color:var(--text);cursor:pointer;
+    transition:transform .22s cubic-bezier(.34,1.22,.64,1),opacity .25s ease}
+  .share-btn:active{transform:scale(.9);opacity:.85}
+  .st-grid .st-cell{position:relative}
+  .st-grid .st-cell .del{position:absolute;top:3px;right:3px;width:24px;height:24px;padding:0;border:0;border-radius:50%;
+    background:rgba(10,10,13,.78);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+  .st-grid .st-cell .del .txt{display:none;font-family:var(--mono);font-size:9px;letter-spacing:.6px}
+  .st-grid .st-cell.armed img{opacity:.3}
+  .st-grid .st-cell.armed .del{inset:0;width:auto;height:auto;border-radius:14px;background:rgba(10,10,13,.9)}
+  .st-grid .st-cell.armed .del svg{display:none}
+  .st-grid .st-cell.armed .del .txt{display:block}
   .st-add{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0;padding:9px 14px;
     background:transparent;border:1px dashed var(--line2);color:var(--muted2);font-family:var(--mono);
     font-size:10px;letter-spacing:2px;cursor:pointer;border-radius:12px;
@@ -678,6 +690,7 @@
     <section class="panel" id="panel-profile">
       <div class="identity card" data-tilt>
         <canvas class="web-canvas" id="web-canvas"></canvas>
+        <button class="share-btn" id="share-btn" aria-label="Поделиться карточкой"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
         <div class="avatar-wrap" id="avatar-wrap">
           <div class="avatar-halo" id="avatar-halo"></div>
           <div class="avatar" id="avatar"><div class="fallback">n</div></div>
@@ -1532,6 +1545,8 @@ function copyText(text) {
     av.appendChild(img);
   }
 
+  document.getElementById('share-btn').addEventListener('click', shareCard);
+
   if (!u) return;
 
   document.getElementById('p-name').textContent =
@@ -1542,7 +1557,146 @@ function copyText(text) {
 
   if (u.photo_url) applyPhoto(u.photo_url);
 
-  document.getElementById('id-chip').addEventListener('click', () => {
+  /* ---------- Share: карточка профиля (системное меню телефона) ---------- */
+function shareCard() {
+  haptic('light');
+  try {
+    var cardEl = document.querySelector('.identity');
+    var cw = cardEl.clientWidth || 320, chh = cardEl.clientHeight || 460;
+    var S = Math.min(3, 1080 / cw);
+    var cv = document.createElement('canvas');
+    cv.width = Math.round(cw * S); cv.height = Math.round(chh * S);
+    var ctx = cv.getContext('2d');
+    if (!ctx) throw new Error('no 2d');
+    var cr = cardEl.getBoundingClientRect();
+    function rel(el) {
+      var r = el.getBoundingClientRect();
+      return { x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height };
+    }
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    roundRect(0, 0, cv.width, cv.height, 24 * S);
+    ctx.save();
+    ctx.clip();
+    var g = ctx.createLinearGradient(0, 0, 0, cv.height);
+    g.addColorStop(0, '#1b1c20'); g.addColorStop(.46, '#131316'); g.addColorStop(1, '#0d0d10');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    var sky = document.getElementById('web-canvas');
+    if (sky && sky.width) {
+      try { ctx.drawImage(sky, 0, 0, sky.width, sky.height, 0, 0, cv.width, cv.height); } catch (e) {}
+    }
+    var av = document.querySelector('.avatar img');
+    var avBox = document.querySelector('.avatar');
+    if (av && av.complete && av.naturalWidth) {
+      var halo = document.querySelector('.avatar-halo');
+      if (halo) {
+        var hr = rel(halo);
+        ctx.save();
+        ctx.filter = 'blur(' + (30 * S) + 'px) saturate(1.7)';
+        ctx.globalAlpha = .62;
+        try { ctx.drawImage(av, hr.x * S, hr.y * S, hr.w * S, hr.h * S); } catch (e) {}
+        ctx.restore();
+      }
+    }
+    var avR = rel(avBox);
+    var cx = (avR.x + avR.w / 2) * S, cy = (avR.y + avR.h / 2) * S, rad = avR.w / 2 * S;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    if (av && av.complete && av.naturalWidth) {
+      var side = 2 * rad;
+      var k = Math.max(side / av.naturalWidth, side / av.naturalHeight);
+      try { ctx.drawImage(av, cx - av.naturalWidth * k / 2, cy - av.naturalHeight * k / 2, av.naturalWidth * k, av.naturalHeight * k); } catch (e) {}
+    } else {
+      ctx.fillStyle = '#23242a';
+      ctx.fillRect(cx - rad, cy - rad, side0(rad), side0(rad));
+      var fb = document.querySelector('.avatar .fallback');
+      ctx.fillStyle = 'rgba(244,241,234,.9)';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = (56 * S) + 'px sans-serif';
+      ctx.fillText(fb ? (fb.textContent || 'n').slice(0, 1) : 'n', cx, cy);
+    }
+    ctx.restore();
+    ctx.lineWidth = 2.5 * S;
+    ctx.strokeStyle = 'rgba(244,241,234,.26)';
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+    function side0(r) { return r * 2; }
+    function drawText(el, sizePx) {
+      if (!el) return;
+      var r = rel(el);
+      var st = getComputedStyle(el);
+      ctx.fillStyle = st.color;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.font = (st.fontWeight || '400') + ' ' + (sizePx * S) + 'px ' + (st.fontFamily || 'sans-serif');
+      ctx.fillText((el.textContent || '').trim(), (r.x + r.width / 2) * S, (r.y + r.height * 0.78) * S);
+    }
+    drawText(document.getElementById('p-name'), 24);
+    drawText(document.getElementById('p-username'), 14);
+    var chip = document.getElementById('id-chip');
+    var idVal = document.getElementById('p-id');
+    if (chip && idVal) {
+      var ci = rel(chip);
+      ctx.strokeStyle = 'rgba(255,255,255,.16)';
+      ctx.lineWidth = 1 * S;
+      roundRect(ci.x * S, ci.y * S, ci.w * S, ci.h * S, 0);
+      ctx.stroke();
+      var stc = getComputedStyle(chip);
+      ctx.fillStyle = getComputedStyle(idVal).color;
+      ctx.textAlign = 'center';
+      ctx.font = (12 * S) + 'px ' + stc.fontFamily;
+      ctx.fillText('ID   ' + (idVal.textContent || '').trim(), (ci.x + ci.w / 2) * S, (ci.y + ci.h * 0.68) * S);
+    }
+    var els = document.querySelectorAll('.identity .st-el');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var img = el.querySelector('img');
+      if (!img || !img.complete || !img.naturalWidth) continue;
+      var r = rel(el);
+      var rot = el.querySelector('.st-rot');
+      var deg = 0;
+      if (rot) deg = parseFloat(getComputedStyle(rot).getPropertyValue('--sr')) || 0;
+      ctx.save();
+      ctx.translate((r.x + r.width / 2) * S, (r.y + r.height / 2) * S);
+      if (deg) ctx.rotate(deg * Math.PI / 180);
+      if (el.classList.contains('flip')) ctx.scale(-1, 1);
+      try { ctx.drawImage(img, -r.width / 2 * S, -r.height / 2 * S, r.width * S, r.height * S); } catch (e) {}
+      ctx.restore();
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.08)';
+    ctx.lineWidth = 1.5 * S;
+    roundRect(0, 0, cv.width, cv.height, 24 * S);
+    ctx.stroke();
+    cv.toBlob(function (blob) {
+      if (!blob) { showOverlay('NEV0R', 'Could not share', 'Не удалось собрать картинку.', false, 3200); return; }
+      var file = null;
+      try { file = new File([blob], 'nev0r-card.png', { type: 'image/png' }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'NEV0R' }).catch(function () {});
+      } else {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'nev0r-card.png';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        showOverlay('NEV0R', 'Карточка сохранена', 'Системное меню недоступно — картинка сохранена в загрузки.', false, 3200);
+      }
+    }, 'image/png');
+  } catch (e) {
+    showOverlay('NEV0R', 'Could not share', String(e && e.message ? e.message : e), false, 3200);
+  }
+}
+document.getElementById('id-chip').addEventListener('click', () => {
     const text = String(u.id);
     copyText(text);
     haptic('success');
@@ -1924,6 +2078,7 @@ function blockText(p) {
   }
   if (p.type === 'support') return 'NEV0R SUPPORT\nText: ' + p.text;
   if (p.type === 'ai') return 'NEV0R AI\n' + p.prompt;
+  if (p.type === 'del_sticker') return 'NEV0R DELETE\nId: ' + p.id;
   return 'NEV0R PROFILE';
 }
 
@@ -2100,12 +2255,13 @@ if (!hasInitData) {
     if (!plate) return;
     plate.classList.add('away');
     clearTimeout(plateAwayT);
-    plateAwayT = setTimeout(function () {
-      plateAwayT = null;
-      if (!plate) return;
-      positionPlate();
-      plate.classList.remove('away');
-    }, 1000);
+    plateAwayT = setTimeout(function () { plateHere(); }, 180);
+  }
+  function plateHere() {
+    clearTimeout(plateAwayT); plateAwayT = null;
+    if (!plate) return;
+    positionPlate();
+    plate.classList.remove('away');
   }
 
   function jget(key) { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { return []; } }
@@ -2158,9 +2314,11 @@ if (!hasInitData) {
       var uid = currentUid();
       var mine = data[uid] || [];
       var coll = jget(COLL);
+      var gone = jget('nev0r_sticker_del_v1');
       for (var i = 0; i < mine.length; i++) {
         var s = mine[i];
         if (!s || !s.img) continue;
+        if (gone.indexOf(s.id) >= 0) continue;
         if (coll.some(function (x) { return x.id === s.id; })) continue;
         coll.unshift({ id: s.id, img: s.img });
       }
@@ -2404,12 +2562,24 @@ if (!hasInitData) {
           el.style.transform = '';
           el.style.left = s.x + '%';
           el.style.top = s.y + '%';
+          plateHere();
         }
         persist();
       }
     }
     el.addEventListener('pointerup', endPtr);
     el.addEventListener('pointercancel', endPtr);
+  }
+
+  function delCollItem(id) {
+    var coll = jget(COLL).filter(function (x) { return x.id !== id; });
+    jset(COLL, coll);
+    var gone = jget('nev0r_sticker_del_v1');
+    if (gone.indexOf(id) < 0) { gone.push(id); jset('nev0r_sticker_del_v1', gone); }
+    try { sendData({ type: 'del_sticker', id: id }); } catch (e) {}
+    haptic('success');
+    openPicker();
+    showOverlay('NEV0R · СТИКЕРЫ', 'Стикер удалён', 'Освобождено место в коллекции.', false, 1800);
   }
 
   function openPicker() {
@@ -2428,7 +2598,24 @@ if (!hasInitData) {
         var img = document.createElement('img');
         img.src = item.img; img.alt = '';
         cell.appendChild(img);
-        cell.addEventListener('click', function () { choose(item.img); });
+        var del = document.createElement('button');
+        del.className = 'del'; del.type = 'button';
+        del.innerHTML = '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="txt">УДАЛИТЬ</span>';
+        del.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (cell.classList.contains('armed')) { delCollItem(item.id); return; }
+          var armed = grid.querySelectorAll('.st-cell.armed');
+          for (var k = 0; k < armed.length; k++) armed[k].classList.remove('armed');
+          cell.classList.add('armed');
+          haptic('medium');
+          clearTimeout(cell._armT);
+          cell._armT = setTimeout(function () { cell.classList.remove('armed'); }, 4000);
+        });
+        cell.appendChild(del);
+        cell.addEventListener('click', function () {
+          if (cell.classList.contains('armed')) { cell.classList.remove('armed'); return; }
+          choose(item.img);
+        });
         grid.appendChild(cell);
       })(coll[i]);
     }
@@ -2531,5 +2718,5 @@ if (!hasInitData) {
 
 console.log('NEV0R miniapp');
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6bdc5ed7b75bb02',t:'MTc5NzU5Mjc3Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6bdc5ed7b75bb02',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
