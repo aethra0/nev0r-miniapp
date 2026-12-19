@@ -619,6 +619,34 @@
   html.lite .identity .st-el .st-jig{animation:none!important}
   html.lite #sky{display:none}
   html.lite .nav,html.lite .card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* ===== v22: 3D flip, themes, sticker physics, AI stream ===== */
+.identity{--fy:0deg;--fs:1;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(calc(var(--ry,0deg) + var(--fy))) scale(var(--fs)) translateZ(0)}
+.identity .back-face{transform:scaleX(-1)}
+.identity>.th-bg{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
+.identity.flipped>.th-bg.th-bg.th-bg.th-bg{visibility:visible}
+.identity[data-theme]{background:transparent}
+.th-bg.in{animation:thIn .6s ease both}
+@keyframes thIn{from{opacity:0}to{opacity:1}}
+.th-bg,.th-sw{background-color:transparent}
+.th-bg[data-t=void],.th-sw[data-t=void]{background-image:linear-gradient(180deg,#1b1c20,#131316 46%,#0d0d10)}
+.th-bg[data-t=matte],.th-sw[data-t=matte]{background-color:#0a0a0b;background-image:radial-gradient(120% 80% at 50% 0%,#18181b,transparent 62%)}
+.th-bg[data-t=carbon],.th-sw[data-t=carbon]{background-color:#131313;background-size:20px 20px;background-image:linear-gradient(27deg,#151515 5px,transparent 5px),linear-gradient(207deg,#151515 5px,transparent 5px),linear-gradient(27deg,#222 5px,transparent 5px),linear-gradient(207deg,#222 5px,transparent 5px),linear-gradient(90deg,#1b1b1b 10px,transparent 10px),linear-gradient(#1d1d1d 25%,#1a1a1a 25%,#1a1a1a 50%,transparent 50%,transparent 75%,#242424 75%,#242424);background-position:0 5px,10px 0,0 10px,10px 5px,0 0,0 0}
+.th-bg[data-t=glass],.th-sw[data-t=glass]{background-image:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.04) 45%,rgba(255,255,255,.11));-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.th-bg[data-t=chrome],.th-sw[data-t=chrome]{background-image:conic-gradient(from calc(var(--hx,50)*1.4deg) at 50% 40%,#e9e9ec,#6d6e74 14%,#f6f6f8 28%,#5a5b61 44%,#dcdce0 60%,#4d4e53 76%,#eeeef0 90%,#e9e9ec)}
+.identity[data-theme=chrome]{--text:#09090a;--muted:#2b2c30;--muted2:#46474c;--line2:rgba(0,0,0,.3);color:#09090a}
+.identity[data-theme=chrome] .bf-lvl b{background:linear-gradient(180deg,#000,#3a3b40);-webkit-background-clip:text;background-clip:text;color:transparent}
+.identity[data-theme=chrome] .bf-bar{background:rgba(0,0,0,.18)}.identity[data-theme=chrome] .bf-bar i{background:#0a0a0b}
+.identity[data-theme=chrome]>.lvl-chip{background:rgba(255,255,255,.4)}
+body[data-th=glass] #panel-profile{will-change:auto}
+html.lite .th-bg[data-t=glass],html.lite .th-sw[data-t=glass]{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(40,40,44,.85)}
+.th-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.th-cell{border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--muted);cursor:pointer}
+.th-cell small{display:block;margin-top:3px;font-size:9px;letter-spacing:1px;color:var(--muted2)}
+.th-cell.lock{opacity:.45}.th-cell.cur{border-color:#f4f1ea;color:var(--text)}
+.th-sw{display:block;height:64px;border-radius:10px;margin-bottom:8px;border:1px solid rgba(255,255,255,.12);background-color:#2a2a30}
+.msg.streaming::after{content:'';display:inline-block;width:6px;height:1em;margin-left:3px;vertical-align:-2px;background:currentColor;opacity:.7;animation:pulse 1s ease-in-out infinite}
+#ord-chat{margin:10px auto 0;display:flex}
 </style>
 </head>
 <body>
@@ -799,7 +827,7 @@
         <div class="id-chip" id="id-chip" title="Нажмите, чтобы скопировать">
           <span class="lbl">ID</span><span class="val" id="p-id">—</span><span class="cp"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></span>
         </div>
-        <div class="ver-label" id="ver-label">v21.0.2 · MONOLITH</div>
+        <div class="ver-label" id="ver-label">v22.0.0 · MONOLITH</div>
         <button class="st-add" id="st-add"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> STICKER</button>
         <div class="st-layer" id="st-layer"></div>
         <div class="hint" id="p-hint" style="display:none">ДАННЫЕ TELEGRAM ВИДНЫ ПРИ ЗАПУСКЕ КНОПКОЙ РЯДОМ С ПОЛЕМ ВВОДА.</div>
@@ -981,7 +1009,7 @@ if (tg) {
 }
 
 /* ===== version: single source of truth (edit via bump_version.py) ===== */
-const APP_VERSION = '21.0.2';
+const APP_VERSION = '22.0.0';
 const APP_CODENAME = 'MONOLITH';
 (function () { const el = document.getElementById('ver-label'); if (el) el.textContent = 'v' + APP_VERSION + ' · ' + APP_CODENAME; })();
 
@@ -1737,7 +1765,9 @@ const AI_POLICY = [
   '1. Отвечай ТОЛЬКО на вопросы, связанные с NEV0R: заявки, услуги, поддержка, профиль, бот и мини-приложение.',
   '2. Если вопрос не по теме (погода, новости, рецепты, код, переводы и тому подобное) — вежливо откажи и предложи вернуться к NEV0R.',
   '3. Отвечай по делу: коротко на простые вопросы, структурированно на сложные. Никогда не выдумывай цены, сроки и условия — их согласует менеджер.',
-  '4. Всегда отвечай по-русски. Будь дружелюбным и деловым. Учитывай контекст диалога. Не используй эмодзи. Не выдавай себя за человека.'].join('\n');
+  '4. Всегда отвечай по-русски. Будь дружелюбным и деловым. Учитывай контекст диалога. Не используй эмодзи. Не выдавай себя за человека.',
+  '5. Пиши простым текстом, без markdown и звёздочек; не больше 5–6 предложений, если не просят подробнее.',
+  '6. Факты: заявка — раздел Request (имя, контакт, описание), ответ приходит в чат бота; поддержка — раздел Support; политика и соглашение — в Profile; оплаты в приложении нет, условия и цену согласует менеджер. Если пользователь описал задачу, предложи кнопку «Оформить заявку из диалога» под чатом.'].join('\n');
 
 const CHAT_KEY = 'nev0r_ai_chat_v1';
 let chat = [];
@@ -2739,6 +2769,7 @@ if (!hasInitData) {
 
   mergeRemote();
   render();
+  window.nevSt = { items: function () { return state.map(function (s) { return { s: s, el: elByPid(s.pid) }; }); }, editing: function () { return editingPid; } };
 })();
 
 console.log('NEV0R miniapp');
@@ -2761,14 +2792,14 @@ console.log('NEV0R miniapp');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TICKS = true;                               // soft haptic "clicks" while tilting the card
   const RANGE = 22 * D2R;
-  let holoShown = false, raf = 0, src = null, permTried = false;
+  let fa = 0, fv = 0, fT = 0, fFace = 0, lfk = '', lastB = 0, lastG = 0, freezeC = false, holoShown = false, raf = 0, src = null, permTried = false;
   let tx = 0, ty = 0, cx = 0, cy = 0, vx = 0, vy = 0, b0 = null, g0 = null;
   let pTarget = null, introAt = 0, lastT = 0, lastTick = 0, lastStep = 0;
 
   function onAngles(beta, gamma) {
     if (typeof beta !== 'number' || typeof gamma !== 'number' || isNaN(beta) || isNaN(gamma)) return;
     if (b0 === null) { b0 = beta; g0 = gamma; }
-    b0 += (beta - b0) * 0.002; g0 += (gamma - g0) * 0.002;   // slow re-centre
+    lastB = beta; lastG = gamma; if (!freezeC) { b0 += (beta - b0) * 0.002; g0 += (gamma - g0) * 0.002; }
     tx = clamp((gamma - g0) / RANGE, -1, 1);
     ty = clamp((beta - b0) / RANGE, -1, 1);
   }
@@ -2837,7 +2868,15 @@ console.log('NEV0R miniapp');
     const K = 170, C = 2 * Math.sqrt(K) * 0.82;      // spring: weight + a hint of overshoot
     vx += ((t.x - cx) * K - vx * C) * dt; vy += ((t.y - cy) * K - vy * C) * dt;
     cx += vx * dt; cy += vy * dt;
-    if (holoShown) { applyHolo(cx, cy); tick(now); }
+    const FK = 120, FC = 2 * Math.sqrt(FK) * 0.74;            // flip spring: slight overshoot, settles ~0.5s
+    fv += ((fT - fa) * FK - fv * FC) * dt; fa += fv * dt;
+    const face = (((Math.floor((fa + 90) / 180)) % 2) + 2) % 2;
+    if (face !== fFace) { fFace = face; identity.classList.toggle('flipped', !!face); if (holoShown) haptic('soft'); }
+    if (holoShown) {
+      applyHolo(cx, cy); tick(now);
+      const k = fa.toFixed(2);
+      if (k !== lfk) { lfk = k; identity.style.setProperty('--fy', k + 'deg'); identity.style.setProperty('--fs', (1 + 0.075 * Math.sin((((fa % 180) + 180) % 180) / 180 * Math.PI)).toFixed(3)); }
+    }
     applyLight(cx, cy);
   }
 
@@ -2866,7 +2905,7 @@ console.log('NEV0R miniapp');
     }
     const chip = identity && identity.querySelector('.lvl-chip');
     if (chip) chip.textContent = 'LVL ' + c.lvl;
-    checkAch(); refreshHome();
+    checkAch(); refreshHome(); try { thUnlockCheck(); } catch (e) {}
   }
   const ACH = [
     ['first', 'Первый контакт', 'Открыть приложение', s => s.days >= 1], ['s3', 'Три дня подряд', 'Серия 3 дня', s => s.streak >= 3],
@@ -2953,15 +2992,9 @@ console.log('NEV0R miniapp');
     setTimeout(function () { bar.style.width = clamp((c.xp - c.lo) / (c.hi - c.lo) * 100, 3, 100) + '%'; }, 320);
   }
   function flip() {
-    if (flipping || !identity) return;
-    flipping = true; haptic('medium'); stats.flip = 1; saveStats(); checkAch(); refreshBack();
-    const done = function () { flipping = false; };
-    try {
-      identity.animate([{ scale: '1 1' }, { scale: '.02 1' }], { duration: 190, easing: 'ease-in' }).onfinish = function () {
-        identity.classList.toggle('flipped');
-        identity.animate([{ scale: '.02 1' }, { scale: '1 1' }], { duration: 260, easing: 'ease-out' }).onfinish = done;
-      };
-    } catch (e) { identity.classList.toggle('flipped'); done(); }
+    if (!identity || Math.abs(fT - fa) > 25) return;
+    haptic('medium'); stats.flip = 1; saveStats(); checkAch(); refreshBack();
+    fT += 180; fv -= 70;                                     // wind-up, then swing through
   }
   if (identity) {
     let lastTap = 0, lx = 0, ly = 0;
@@ -2983,6 +3016,7 @@ console.log('NEV0R miniapp');
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         permTried = true;
         DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') startDom(); }).catch(function () {});
+        try { if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().catch(function () {}); } catch (e) {}
       }
     });
   }
@@ -3007,12 +3041,12 @@ console.log('NEV0R miniapp');
 
   function holoOn() {
     if (!identity || holoShown) return;
-    holoShown = true; identity.classList.add('holo-on', 'gyro'); introAt = performance.now(); checkLevel();
+    holoShown = true; identity.classList.add('holo-on', 'gyro'); introAt = performance.now(); checkLevel(); try { startShake(); } catch (e) {}
     try { if (!localStorage.getItem('nev0r_flip_hint')) { localStorage.setItem('nev0r_flip_hint', '1'); setTimeout(function () { toast('Дважды коснитесь карточки'); }, 1300); } } catch (e) {}
   }
   function holoOff() {
     if (!identity || !holoShown) return;
-    holoShown = false; identity.classList.remove('holo-on', 'gyro', 'flipped'); checkLevel();
+    holoShown = false; identity.classList.remove('holo-on', 'gyro', 'flipped'); fa = fv = fT = 0; fFace = 0; lfk = ''; identity.style.setProperty('--fy', '0deg'); identity.style.setProperty('--fs', '1'); try { if (P.grav) setGrav(false); stopShake(); } catch (e) {} checkLevel();
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { stopSensors(); cancelAnimationFrame(raf); raf = 0; }
@@ -3131,6 +3165,230 @@ console.log('NEV0R miniapp');
   };
   syncNative();
   if (activePanel() === 'profile') holoOn();
+
+  /* ---------------- v22: STICKER PHYSICS (shake + gravity) ---------------- */
+  const P = { o: [], run: 0, grav: false, last: 0 };
+  const pb = i => P.o[i] || (P.o[i] = { x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0 });
+  function pwake() { if (!P.run) { P.run = 1; P.last = performance.now(); requestAnimationFrame(pstep); } }
+  function shake(q) {
+    if (reduce || !window.nevSt) return;
+    const it = nevSt.items(), W = identity.offsetWidth, H = identity.offsetHeight; if (!it.length) return;
+    it.forEach(function (m, i) {
+      if (nevSt.editing() === m.s.pid) return;
+      const b = pb(i), dx = m.s.x / 100 * W - W / 2, dy = m.s.y / 100 * H - H / 2, l = Math.hypot(dx, dy) || 1, sp = (650 + 800 * q) * (0.7 + Math.random() * 0.6);
+      b.vx += dx / l * sp + (Math.random() - 0.5) * 500; b.vy += dy / l * sp + (Math.random() - 0.5) * 500 - 200;
+      b.w += (Math.random() < 0.5 ? -1 : 1) * (260 + Math.random() * 480);
+    });
+    vx += (Math.random() - 0.5) * 5; vy += (Math.random() - 0.5) * 5; haptic('heavy'); pwake();
+  }
+  function pstep(now) {
+    const dt = Math.min(0.02, (now - P.last) / 1000 || 0.016); P.last = now;
+    const it = window.nevSt ? nevSt.items() : [], W = identity.offsetWidth, H = identity.offsetHeight;
+    const g = P.grav ? (pTarget || { x: tx, y: ty }) : { x: 0, y: 0 };
+    it.forEach(function (m, i) {
+      const b = pb(i), s = m.s; if (!m.el) return;
+      if (nevSt.editing() === s.pid) { b.x = b.y = b.vx = b.vy = 0; m.el.style.translate = ''; return; }
+      const hx = s.x / 100 * W, hy = s.y / 100 * H, r = s.s * 0.45;
+      let ax = g.x * 1500, ay = g.y * 1500;
+      if (!P.grav) { ax -= b.x * 34 + b.vx * 3.6; ay -= b.y * 34 + b.vy * 3.6; b.w += (-b.a * 55 - b.w * 4.2) * dt; }
+      else { b.vx *= 0.992; b.vy *= 0.992; b.w = b.vx * 0.45; }
+      b.vx += ax * dt; b.vy += ay * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt;
+      const px = hx + b.x, py = hy + b.y;
+      if (px < r) { b.x = r - hx; b.vx = Math.abs(b.vx) * 0.6; } else if (px > W - r) { b.x = W - r - hx; b.vx = -Math.abs(b.vx) * 0.6; }
+      if (py < r) { b.y = r - hy; b.vy = Math.abs(b.vy) * 0.6; } else if (py > H - r) { b.y = H - r - hy; b.vy = -Math.abs(b.vy) * 0.6; }
+    });
+    for (let i = 0; i < it.length; i++) for (let j = i + 1; j < it.length; j++) {
+      const a = P.o[i], b = P.o[j], A = it[i].s, B = it[j].s; if (!a || !b) continue;
+      const ra = A.s * 0.4, rb = B.s * 0.4, rx = (B.x - A.x) / 100 * W, ry = (B.y - A.y) / 100 * H;
+      if (Math.hypot(rx, ry) < ra + rb) continue;               // overlap by design: leave alone
+      const dx = rx + b.x - a.x, dy = ry + b.y - a.y, d = Math.hypot(dx, dy) || 1, ov = ra + rb - d;
+      if (ov > 0) {
+        const nx = dx / d, ny = dy / d, ma = ra * ra, mb = rb * rb, k = ov / (ma + mb);
+        a.x -= nx * k * mb; a.y -= ny * k * mb; b.x += nx * k * ma; b.y += ny * k * ma;
+        const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        if (vn < 0) { const J = -1.55 * vn / (1 / ma + 1 / mb); a.vx -= J * nx / ma; a.vy -= J * ny / ma; b.vx += J * nx / mb; b.vy += J * ny / mb; a.w += vn * 0.5; b.w -= vn * 0.5; }
+      }
+    }
+    let rest = !P.grav;
+    it.forEach(function (m, i) {
+      const b = P.o[i]; if (!b || !m.el || nevSt.editing() === m.s.pid) return;
+      if (Math.abs(b.x) > 0.3 || Math.abs(b.y) > 0.3 || Math.abs(b.vx) > 4 || Math.abs(b.vy) > 4 || Math.abs(b.a) > 0.3 || Math.abs(b.w) > 4) rest = false;
+    });
+    it.forEach(function (m, i) {
+      const b = P.o[i]; if (!b || !m.el || nevSt.editing() === m.s.pid) return;
+      if (rest) { b.x = b.y = b.vx = b.vy = b.a = b.w = 0; m.el.style.translate = ''; if (m.el.firstChild) m.el.firstChild.style.rotate = ''; }
+      else { m.el.style.translate = b.x.toFixed(1) + 'px ' + b.y.toFixed(1) + 'px'; if (m.el.firstChild) m.el.firstChild.style.rotate = b.a.toFixed(1) + 'deg'; }
+    });
+    if (rest) P.run = 0; else requestAnimationFrame(pstep);
+  }
+  let gA = [0, 0, 9.8], lastShake = 0, shakeOn = false;
+  function onAcc(x, y, z) {
+    const v = [x, y, z]; gA = gA.map((c, i) => c * 0.85 + v[i] * 0.15);
+    const m = Math.hypot(x - gA[0], y - gA[1], z - gA[2]), n = performance.now();
+    if (m > 13 && n - lastShake > 900 && activePanel() === 'profile' && !document.hidden) { lastShake = n; shake(Math.min(1, (m - 13) / 20)); }
+  }
+  function onTgAcc() { const a = tg.Accelerometer; if (a) onAcc(a.x, a.y, a.z); }
+  function domMotion(e) { const a = e.accelerationIncludingGravity; if (a && a.x != null) onAcc(a.x, a.y, a.z); }
+  function startShake() {
+    if (shakeOn || reduce) return; shakeOn = true;
+    try { if (supports('8.0') && tg.Accelerometer && tg.Accelerometer.start) {
+      tg.onEvent('accelerometerChanged', onTgAcc);
+      tg.Accelerometer.start({ refresh_rate: 60 }, function (ok) { if (!ok) window.addEventListener('devicemotion', domMotion); }); return; } } catch (e) {}
+    window.addEventListener('devicemotion', domMotion);
+  }
+  function stopShake() {
+    if (!shakeOn) return; shakeOn = false;
+    try { if (tg && tg.Accelerometer && tg.Accelerometer.stop) { tg.offEvent('accelerometerChanged', onTgAcc); tg.Accelerometer.stop(); } } catch (e) {}
+    window.removeEventListener('devicemotion', domMotion);
+  }
+  window.nevShake = function () { shake(0.8); };
+  const addBtn = document.getElementById('st-add');
+  function mkTop(id, label, fn) { const b = document.createElement('button'); b.className = 'st-add'; b.id = id; b.textContent = label; b.style.marginLeft = '6px'; b.addEventListener('click', fn); (mkTop.last || addBtn).after(b); mkTop.last = b; return b; }
+  function setGrav(on) {
+    P.grav = on; freezeC = on; if (on) { b0 = lastB; g0 = lastG; if (!src) startSensors(); }
+    gvBtn.textContent = on ? 'GRAVITY · ON' : 'GRAVITY'; gvBtn.style.color = on ? '#f4f1ea' : ''; haptic('medium'); pwake();
+  }
+
+  /* ---------------- v22: CARD THEMES ---------------- */
+  const THEMES = [
+    { id: 'void', n: 'ONYX', ok: () => true, h: '' },
+    { id: 'matte', n: 'MATTE', ok: c => c.lvl >= 2, h: 'LVL 2' },
+    { id: 'glass', n: 'GLASS', ok: () => !!stats.ach.r1, h: 'Первая заявка' },
+    { id: 'carbon', n: 'CARBON', ok: c => c.lvl >= 3, h: 'LVL 3' },
+    { id: 'chrome', n: 'CHROME', ok: c => c.lvl >= 4 || !!stats.ach.s7, h: 'LVL 4 или 7 дней' }];
+  const TK = 'nev0r_card_theme_v1';
+  let curTheme = 'void';
+  function applyTheme(id, anim) {
+    const old = identity.querySelectorAll('.th-bg'), bg = document.createElement('div');
+    bg.className = 'th-bg' + (anim ? ' in' : ''); bg.dataset.t = id; identity.insertBefore(bg, identity.firstChild);
+    const rm = function () { old.forEach(o => o.remove()); };
+    if (anim) { bg.addEventListener('animationend', rm, { once: true }); setTimeout(rm, 900); } else rm();
+    identity.dataset.theme = id; document.body.dataset.th = id; curTheme = id;
+    try { localStorage.setItem(TK, id); } catch (e) {}
+  }
+  function thUnlockCheck() {
+    const c = calc(); let fresh = [];
+    THEMES.forEach(function (th) { if (th.ok(c) && !(stats.th && stats.th[th.id])) { (stats.th = stats.th || {})[th.id] = 1; fresh.push(th); } });
+    if (!fresh.length) return; const first = !stats.thInit; stats.thInit = 1; saveStats();
+    if (!first && stats.lvl > 0) { toast('Открыта тема · ' + fresh[fresh.length - 1].n); haptic('success'); }
+  }
+  const ov = document.createElement('div'); ov.className = 'st-overlay'; ov.id = 'th-overlay';
+  ov.innerHTML = '<div class="st-sheet"><div class="st-sheet-head"><span>ТЕМА КАРТОЧКИ</span><button id="th-close">ЗАКРЫТЬ</button></div><div class="th-grid"></div></div>';
+  document.body.appendChild(ov);
+  function openThemes() {
+    const c = calc(), grid = ov.querySelector('.th-grid'); grid.innerHTML = '';
+    THEMES.forEach(function (th) {
+      const open = th.ok(c), d = document.createElement('div');
+      d.className = 'th-cell' + (open ? '' : ' lock') + (th.id === curTheme ? ' cur' : '');
+      d.innerHTML = '<i class="th-sw" data-t="' + th.id + '"></i>' + th.n + '<small>' + (open ? (th.id === curTheme ? 'ВЫБРАНА' : 'ОТКРЫТА') : '🔒 ' + th.h) + '</small>';
+      d.addEventListener('click', function () {
+        if (!open) { haptic('error'); toast('Откроется: ' + th.h); return; }
+        if (th.id !== curTheme) applyTheme(th.id, true); haptic('success'); ov.classList.remove('show');
+      });
+      grid.appendChild(d);
+    });
+    ov.classList.add('show'); haptic('light');
+  }
+  ov.addEventListener('click', function (e) { if (e.target === ov || e.target.id === 'th-close') ov.classList.remove('show'); });
+  mkTop('th-add', 'THEME', openThemes);
+  const gvBtn = mkTop('gv-add', 'GRAVITY', function () { setGrav(!P.grav); });
+  (function () { let s = 'void'; try { s = localStorage.getItem(TK) || 'void'; } catch (e) {} const th = THEMES.find(x => x.id === s); applyTheme(th && th.ok(calc()) ? s : 'void', false); thUnlockCheck(); })();
+})();
+
+/* ================= v22: AI — streaming, hedged requests, order-from-dialogue ================= */
+const AI_PROXY = '';   // 'https://your-worker.example.com/chat' — сервер держит ключ; пусто = публичный канал
+let aiCtl = null;
+function makeMessages(userText) {
+  return [{ role: 'system', content: AI_POLICY }].concat(chat.slice(-11, -1)).concat([{ role: 'user', content: userText }]);
+}
+async function streamOne(model, msgs, ctl, onTok) {
+  const body = { model: model, messages: msgs, temperature: 0.3, max_tokens: 600, stream: true, referrer: 'nev0r' };
+  if (AI_PROXY) body.initData = (tg && tg.initData) || '';
+  const r = await fetch(AI_PROXY || 'https://text.pollinations.ai/openai?referrer=nev0r', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
+  if (r.status === 402) { const m = /Retry after (\d+)s/.exec(await r.text()); throw { rate: (m ? +m[1] : 45) + 1 }; }
+  if (!r.ok || !r.body) throw new Error('http');
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', full = '';
+  for (;;) {
+    const x = await rd.read(); if (x.done) break;
+    buf += dec.decode(x.value, { stream: true }); let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const ln = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (ln.indexOf('data:') !== 0) continue; const d = ln.slice(5).trim(); if (d === '[DONE]') return full;
+      try { const j = JSON.parse(d), c0 = j.choices && j.choices[0], c = c0 && ((c0.delta && c0.delta.content) || (c0.message && c0.message.content)); if (c) { full += c; onTok(full); } } catch (e) {}
+    }
+  }
+  return full;
+}
+function streamAI(userText, onTok) {
+  return new Promise(function (res) {
+    const msgs = makeMessages(userText), models = ['openai-fast', 'mistral'], cs = []; let win = -1, got = '', fin = 0, n = 0, rate = 0, idle = 0, hedge = 0, over = false;
+    const done = function () { if (over) return; over = true; clearTimeout(hedge); clearTimeout(idle); res(got ? { text: got } : rate ? { rate: rate } : { fail: true }); };
+    aiCtl = { abort: function () { cs.forEach(c => c.abort()); done(); } };
+    function launch(i) {
+      if (cs[i]) return; n++; const c = new AbortController(); cs[i] = c;
+      const kill = setTimeout(function () { if (win < 0) c.abort(); }, i ? 14000 : 10000);
+      streamOne(models[i], msgs, c, function (t) {
+        if (win < 0) { win = i; clearTimeout(kill); clearTimeout(hedge); cs.forEach((x, k) => k !== i && x.abort()); }
+        if (win !== i) return; got = t; onTok(t); clearTimeout(idle); idle = setTimeout(function () { c.abort(); }, 9000);
+      }).catch(function (e) { if (e && e.rate) rate = e.rate; }).then(function () {
+        clearTimeout(kill); fin++;
+        if (win === i) done();
+        else if (win < 0) { if (i === 0 && n === 1) { clearTimeout(hedge); launch(1); } else if (fin >= n && n === 2) done(); }
+      });
+    }
+    launch(0); hedge = setTimeout(function () { if (win < 0) launch(1); }, 5000);
+  });
+}
+async function sendChat(textArg) {
+  if (busy) { if (textArg === undefined && !chatText.value.trim() && aiCtl) aiCtl.abort(); return; }
+  const text = (textArg !== undefined ? textArg : chatText.value).trim(); if (!text) return;
+  btnSend.classList.remove('ping'); void btnSend.offsetWidth; btnSend.classList.add('ping'); setTimeout(() => btnSend.classList.remove('ping'), 520);
+  chatText.value = ''; autoGrow(); addMessage('user', text);
+  chat.push({ role: 'user', content: text.slice(0, 400) }); saveChat();
+  const fq = text.split(/\s+/).length <= 6 ? faqAnswer(text) : null;
+  if (fq) { pushAnswer(fq); addMessage('sys', 'ОТВЕТ ИЗ БАЗЫ · NEV0R'); return; }
+  busy = true; showTyping();
+  let div = null, shown = 0, target = '', raf = 0;
+  const pump = function () { const back = target.length - shown; if (back > 0) { shown += Math.max(1, Math.ceil(back * 0.18)); div.textContent = target.slice(0, shown); scrollChat(); } raf = (shown < target.length) ? requestAnimationFrame(pump) : 0; };
+  const onTok = function (t) { if (!div) { hideTyping(); div = addMessage('bot', ''); div.classList.add('streaming'); } target = t; if (!raf) raf = requestAnimationFrame(pump); };
+  let res = await streamAI(text.slice(0, 1200), onTok);
+  if (!res.text && !res.stopped) {
+    hideTyping();
+    if (res.rate) await waitSeconds(Math.min(res.rate, 50)); else { addMessage('sys', 'СЕТЬ МЕДЛЕННАЯ · ПРОБУЕМ ЕЩЁ РАЗ…'); await sleep(2500); }
+    showTyping(); res = await streamAI(text.slice(0, 1200), onTok);
+  }
+  hideTyping();
+  for (let k = 0; div && shown < target.length && k < 400; k++) await sleep(16);
+  busy = false;
+  if (div) { div.classList.remove('streaming'); div.textContent = target; chat.push({ role: 'assistant', content: target.slice(0, 600) }); saveChat(); haptic('success'); return; }
+  addMessage('err', 'Сейчас не удалось получить ответ ИИ. Попробуйте ещё раз — или спросите через бота, он ответит в чате.'); haptic('error');
+  addSysActions([['ЕЩЁ РАЗ', () => sendChat(text)], ['ЧЕРЕЗ БОТА', () => {
+    addMessage('sys', canSendData ? 'ВОПРОС ОТПРАВЛЕН БОТУ · ОТВЕТ ПРИДЁТ В ЧАТ' : 'ОТКРОЕТСЯ ЛИСТ «ПОДЕЛИТЬСЯ» · ВЫБЕРИТЕ ЧАТ С БОТОМ И НАЖМИТЕ «ОТПРАВИТЬ»');
+    sendData({ type: 'ai', prompt: text.slice(0, 2000) }); }]]);
+}
+async function orderFromChat() {
+  const us = chat.filter(m => m.role === 'user').map(m => m.content).slice(-6);
+  if (!us.length) { toast('Сначала опишите задачу ИИ'); return; }
+  const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+  const name = [u.first_name, u.last_name].filter(Boolean).join(' '), contact = u.username ? '@' + u.username : '';
+  let desc = us.join('. '); toast('Собираю заявку…');
+  try {
+    const dlg = chat.slice(-12).map(m => (m.role === 'user' ? 'Клиент: ' : 'Ассистент: ') + m.content).join('\n');
+    const r = await fetchWithTimeout(AI_PROXY || 'https://text.pollinations.ai/openai?referrer=nev0r', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'openai-fast', temperature: 0.2, stream: false, initData: AI_PROXY ? ((tg && tg.initData) || '') : undefined, messages: [
+        { role: 'system', content: 'Из диалога составь описание задачи для заявки: 1–3 предложения от первого лица клиента, только факты из диалога, без выдумок. Ответь только JSON: {"desc":"..."}' },
+        { role: 'user', content: dlg }] }) }, 12000);
+    const d = await r.json(), m = /\{[\s\S]*\}/.exec((d.choices[0].message.content) || ''), j = m && JSON.parse(m[0]);
+    if (j && typeof j.desc === 'string' && j.desc.trim()) desc = j.desc.trim();
+  } catch (e) {}
+  const set = (id, v) => { const el = document.getElementById(id); if (el && !el.value && v) el.value = v; };
+  set('order-name', name); set('order-contact', contact);
+  const de = document.getElementById('order-desc'); if (de) de.value = desc.slice(0, 1500);
+  showPanel('order'); haptic('success'); toast('Заявка подготовлена — проверьте и отправьте');
+}
+(function () {
+  const b = document.createElement('button'); b.className = 'st-add'; b.id = 'ord-chat'; b.textContent = 'ОФОРМИТЬ ЗАЯВКУ ИЗ ДИАЛОГА';
+  b.addEventListener('click', orderFromChat); chatBox.after(b);
 })();
 </script>
 </body>
