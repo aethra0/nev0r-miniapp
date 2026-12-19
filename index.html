@@ -91,7 +91,7 @@
   /* ---------- Cards: volumetric, textured, alive ----------
      depth = layered shadows + inner bevels + noise
      life = pointer tilt (JS sets --rx/--ry/--gx/--gy) + gloss + slow float */
-  .card{position:relative;background:linear-gradient(180deg,#1b1c20 0%,#131316 46%,#0d0d10 100%);
+  .card{position:relative;background:linear-gradient(180deg,#1c1c1c 0%,#131313 46%,#0d0d0d 100%);
     border:1px solid rgba(255,255,255,.10);border-radius:var(--radius);
     transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0);
     transition:transform .28s var(--ease), border-color .28s ease;
@@ -621,7 +621,8 @@
   html.lite .nav,html.lite .card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
 /* ===== v22: 3D flip, themes, sticker physics, AI stream ===== */
-.identity{--fy:0deg;--fs:1;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(calc(var(--ry,0deg) + var(--fy))) scale(var(--fs)) translateZ(0)}
+.identity{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0)}
+#panel-profile{perspective:1200px;perspective-origin:50% 28%}
 .identity .back-face{transform:scaleX(-1)}
 .identity>.th-bg{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
 .identity.flipped>.th-bg.th-bg.th-bg.th-bg{visibility:visible}
@@ -647,6 +648,43 @@ html.lite .th-bg[data-t=glass],html.lite .th-sw[data-t=glass]{-webkit-backdrop-f
 .th-sw{display:block;height:64px;border-radius:10px;margin-bottom:8px;border:1px solid rgba(255,255,255,.12);background-color:#2a2a30}
 .msg.streaming::after{content:'';display:inline-block;width:6px;height:1em;margin-left:3px;vertical-align:-2px;background:currentColor;opacity:.7;animation:pulse 1s ease-in-out infinite}
 #ord-chat{margin:10px auto 0;display:flex}
+
+/* ===== v21.0.5 CHROME ===== */
+.ripple{display:none!important}
+.mrow{position:relative;transition:background .4s var(--ease),transform .4s var(--ease)}
+.mrow:active{background:rgba(255,255,255,.045);transform:scale(.988);transition-duration:.08s}
+/* foil: satin sheen band + rim light that follow the tilt */
+.identity>.holo{mix-blend-mode:normal}
+.identity>.holo::before{inset:-20%;mix-blend-mode:screen;opacity:calc(.35 + var(--hi)*.65);
+  background:linear-gradient(105deg,transparent calc(var(--hx)*1% - 24%),rgba(255,255,255,.07) calc(var(--hx)*1% - 8%),rgba(255,255,255,.26) calc(var(--hx)*1%),rgba(255,255,255,.07) calc(var(--hx)*1% + 8%),transparent calc(var(--hx)*1% + 24%)),
+  radial-gradient(60% 46% at calc(var(--hx)*1%) calc(var(--hy)*1%),rgba(255,255,255,.16),transparent 72%)}
+.identity>.holo::after{mix-blend-mode:normal;padding:1.5px;opacity:calc(.45 + var(--hi)*.55);
+  background:radial-gradient(280px circle at calc(var(--hx)*1%) calc(var(--hy)*1%),rgba(255,255,255,.9),rgba(255,255,255,.14) 46%,transparent 72%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.identity[data-theme=matte]>.holo{opacity:.35!important}
+/* themes (monochrome) */
+.th-sw{position:relative;overflow:hidden}
+.th-bg[data-t=void],.th-sw[data-t=void]{background:linear-gradient(180deg,#1c1c1c,#131313 46%,#0d0d0d)}
+.th-bg[data-t=matte],.th-sw[data-t=matte]{background:radial-gradient(130% 70% at 50% -10%,#212121,transparent 62%),#0b0b0b}
+.th-bg[data-t=carbon],.th-sw[data-t=carbon]{background:linear-gradient(135deg,rgba(255,255,255,.075) 25%,transparent 25% 50%,rgba(255,255,255,.075) 50% 75%,transparent 75%) 0 0/6px 6px,linear-gradient(45deg,rgba(0,0,0,.5) 25%,transparent 25% 50%,rgba(0,0,0,.5) 50% 75%,transparent 75%) 0 0/6px 6px,#121212}
+.th-bg[data-t=carbon]::after,.th-sw[data-t=carbon]::after,.th-bg[data-t=chrome]::after,.th-sw[data-t=chrome]::after{content:'';position:absolute;inset:0;pointer-events:none}
+.th-bg[data-t=carbon]::after,.th-sw[data-t=carbon]::after{background:linear-gradient(105deg,transparent calc(var(--hx,50)*1% - 26%),rgba(255,255,255,.12) calc(var(--hx,50)*1%),transparent calc(var(--hx,50)*1% + 26%))}
+.th-bg[data-t=chrome],.th-sw[data-t=chrome]{background:repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 1px,rgba(0,0,0,.05) 1px 2px),conic-gradient(from calc(var(--hx,50)*1.1deg) at 50% 35%,#f2f2f4,#8d8e94 10%,#fafafb 22%,#6c6d73 38%,#e4e4e8 52%,#5b5c61 68%,#f0f0f2 84%,#f2f2f4)}
+.th-bg[data-t=chrome]::after,.th-sw[data-t=chrome]::after{background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.3))}
+.th-bg[data-t=glass],.th-sw[data-t=glass]{background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12));-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.08)}
+.th-sw[data-t=glass]{background-color:#2a2a2a}
+.th-bg.in{animation:thReveal .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes thReveal{from{opacity:0;clip-path:circle(0% at 50% 40%)}to{opacity:1;clip-path:circle(150% at 50% 40%)}}
+.th-sweep{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;overflow:hidden}
+.th-sweep::before{content:'';position:absolute;top:-10%;bottom:-10%;width:45%;left:-60%;transform:skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);animation:thSweep .95s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes thSweep{to{left:130%}}
+/* lite mode: visibly lighter */
+html.lite #sky,html.lite .web-canvas,html.lite .vignette,html.lite .grain,html.lite .identity>.holo{display:none!important}
+html.lite *,html.lite *::before,html.lite *::after{animation-duration:.001s!important;animation-iteration-count:1!important}
+html.lite .card{box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 6px 14px rgba(0,0,0,.5)!important}
+html.lite .card::before,html.lite .card::after{display:none}
+html.lite .panel{will-change:auto}
 </style>
 </head>
 <body>
@@ -827,7 +865,7 @@ html.lite .th-bg[data-t=glass],html.lite .th-sw[data-t=glass]{-webkit-backdrop-f
         <div class="id-chip" id="id-chip" title="Нажмите, чтобы скопировать">
           <span class="lbl">ID</span><span class="val" id="p-id">—</span><span class="cp"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></span>
         </div>
-        <div class="ver-label" id="ver-label">v22.0.0 · MONOLITH</div>
+        <div class="ver-label" id="ver-label">v21.0.5 · CHROME</div>
         <button class="st-add" id="st-add"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> STICKER</button>
         <div class="st-layer" id="st-layer"></div>
         <div class="hint" id="p-hint" style="display:none">ДАННЫЕ TELEGRAM ВИДНЫ ПРИ ЗАПУСКЕ КНОПКОЙ РЯДОМ С ПОЛЕМ ВВОДА.</div>
@@ -1009,8 +1047,8 @@ if (tg) {
 }
 
 /* ===== version: single source of truth (edit via bump_version.py) ===== */
-const APP_VERSION = '22.0.0';
-const APP_CODENAME = 'MONOLITH';
+const APP_VERSION = '21.0.5';
+const APP_CODENAME = 'CHROME';
 (function () { const el = document.getElementById('ver-label'); if (el) el.textContent = 'v' + APP_VERSION + ' · ' + APP_CODENAME; })();
 
 function haptic(kind) {
@@ -1280,8 +1318,8 @@ const sky = (function () {
     for (let ci = 0; ci < clus.length; ci++) {
       const px = clus[ci][0], py = clus[ci][1], rad = clus[ci][3], k = clus[ci][4];
       const g = ctx.createRadialGradient(px, py, 0, px, py, rad);
-      g.addColorStop(0, 'rgba(190,205,255,' + (0.10 * k).toFixed(3) + ')');
-      g.addColorStop(0.55, 'rgba(160,180,255,' + (0.045 * k).toFixed(3) + ')');
+      g.addColorStop(0, 'rgba(236,233,227,' + (0.10 * k).toFixed(3) + ')');
+      g.addColorStop(0.55, 'rgba(221,218,212,' + (0.045 * k).toFixed(3) + ')');
       g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -2040,19 +2078,6 @@ function toast(msg) {
   toast._t = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
-document.addEventListener('pointerdown', e => {
-  const t = e.target && e.target.closest && e.target.closest('button:not(.reset-btn), .mrow, .chip-q, .id-chip, .send-btn, .st-el');
-  if (!t) return;
-  const r = t.getBoundingClientRect();
-  const d = Math.max(r.width, r.height) + 190;
-  const span = document.createElement('span');
-  span.className = 'ripple';
-  span.style.width = span.style.height = d + 'px';
-  span.style.left = ((e.clientX || 0) - r.left - d / 2) + 'px';
-  span.style.top = ((e.clientY || 0) - r.top - d / 2) + 'px';
-  t.appendChild(span);
-  setTimeout(() => span.remove(), 1100);
-}, { passive: true });
 
 const navEl = document.querySelector('.nav');
 function kbCheck() {
@@ -2868,14 +2893,16 @@ console.log('NEV0R miniapp');
     const K = 170, C = 2 * Math.sqrt(K) * 0.82;      // spring: weight + a hint of overshoot
     vx += ((t.x - cx) * K - vx * C) * dt; vy += ((t.y - cy) * K - vy * C) * dt;
     cx += vx * dt; cy += vy * dt;
-    const FK = 120, FC = 2 * Math.sqrt(FK) * 0.74;            // flip spring: slight overshoot, settles ~0.5s
+    const FK = 78, FC = 2 * Math.sqrt(FK) * 0.82;            // flip spring: slight overshoot, settles ~0.5s
     fv += ((fT - fa) * FK - fv * FC) * dt; fa += fv * dt;
     const face = (((Math.floor((fa + 90) / 180)) % 2) + 2) % 2;
     if (face !== fFace) { fFace = face; identity.classList.toggle('flipped', !!face); if (holoShown) haptic('soft'); }
-    if (holoShown) {
-      applyHolo(cx, cy); tick(now);
-      const k = fa.toFixed(2);
-      if (k !== lfk) { lfk = k; identity.style.setProperty('--fy', k + 'deg'); identity.style.setProperty('--fs', (1 + 0.075 * Math.sin((((fa % 180) + 180) % 180) / 180 * Math.PI)).toFixed(3)); }
+    if (holoShown) { applyHolo(cx, cy); tick(now); }
+    const k = fa.toFixed(2);
+    if (k !== lfk) {
+      lfk = k;
+      identity.style.rotate = 'y ' + k + 'deg';
+      identity.style.scale = (1 + 0.07 * Math.sin((((fa % 180) + 180) % 180) / 180 * Math.PI)).toFixed(3);
     }
     applyLight(cx, cy);
   }
@@ -2994,7 +3021,7 @@ console.log('NEV0R miniapp');
   function flip() {
     if (!identity || Math.abs(fT - fa) > 25) return;
     haptic('medium'); stats.flip = 1; saveStats(); checkAch(); refreshBack();
-    fT += 180; fv -= 70;                                     // wind-up, then swing through
+    fT += 180; fv -= 34;                                     // wind-up, then swing through
   }
   if (identity) {
     let lastTap = 0, lx = 0, ly = 0;
@@ -3041,12 +3068,12 @@ console.log('NEV0R miniapp');
 
   function holoOn() {
     if (!identity || holoShown) return;
-    holoShown = true; identity.classList.add('holo-on', 'gyro'); introAt = performance.now(); checkLevel(); try { startShake(); } catch (e) {}
+    holoShown = true; identity.classList.add('holo-on', 'gyro'); introAt = performance.now(); checkLevel();
     try { if (!localStorage.getItem('nev0r_flip_hint')) { localStorage.setItem('nev0r_flip_hint', '1'); setTimeout(function () { toast('Дважды коснитесь карточки'); }, 1300); } } catch (e) {}
   }
   function holoOff() {
     if (!identity || !holoShown) return;
-    holoShown = false; identity.classList.remove('holo-on', 'gyro', 'flipped'); fa = fv = fT = 0; fFace = 0; lfk = ''; identity.style.setProperty('--fy', '0deg'); identity.style.setProperty('--fs', '1'); try { if (P.grav) setGrav(false); stopShake(); } catch (e) {} checkLevel();
+    holoShown = false; identity.classList.remove('holo-on', 'gyro', 'flipped'); fa = fv = fT = 0; fFace = 0; lfk = ''; identity.style.rotate = ''; identity.style.scale = ''; try { if (P.grav) setGrav(false); stopShake(); } catch (e) {} checkLevel();
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { stopSensors(); cancelAnimationFrame(raf); raf = 0; }
@@ -3166,54 +3193,47 @@ console.log('NEV0R miniapp');
   syncNative();
   if (activePanel() === 'profile') holoOn();
 
-  /* ---------------- v22: STICKER PHYSICS (shake + gravity) ---------------- */
-  const P = { o: [], run: 0, grav: false, last: 0 };
+  /* ---------------- STICKER PHYSICS: gravity + soft spring return ---------------- */
+  const P = { o: [], run: 0, grav: false, last: 0, gx: 0, gy: 0 };
   const pb = i => P.o[i] || (P.o[i] = { x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0 });
   function pwake() { if (!P.run) { P.run = 1; P.last = performance.now(); requestAnimationFrame(pstep); } }
-  function shake(q) {
-    if (reduce || !window.nevSt) return;
-    const it = nevSt.items(), W = identity.offsetWidth, H = identity.offsetHeight; if (!it.length) return;
-    it.forEach(function (m, i) {
-      if (nevSt.editing() === m.s.pid) return;
-      const b = pb(i), dx = m.s.x / 100 * W - W / 2, dy = m.s.y / 100 * H - H / 2, l = Math.hypot(dx, dy) || 1, sp = (650 + 800 * q) * (0.7 + Math.random() * 0.6);
-      b.vx += dx / l * sp + (Math.random() - 0.5) * 500; b.vy += dy / l * sp + (Math.random() - 0.5) * 500 - 200;
-      b.w += (Math.random() < 0.5 ? -1 : 1) * (260 + Math.random() * 480);
-    });
-    vx += (Math.random() - 0.5) * 5; vy += (Math.random() - 0.5) * 5; haptic('heavy'); pwake();
-  }
+  function shake() {}
   function pstep(now) {
-    const dt = Math.min(0.02, (now - P.last) / 1000 || 0.016); P.last = now;
+    const frame = Math.min(0.033, (now - P.last) / 1000 || 0.016); P.last = now;
     const it = window.nevSt ? nevSt.items() : [], W = identity.offsetWidth, H = identity.offsetHeight;
-    const g = P.grav ? (pTarget || { x: tx, y: ty }) : { x: 0, y: 0 };
-    it.forEach(function (m, i) {
-      const b = pb(i), s = m.s; if (!m.el) return;
-      if (nevSt.editing() === s.pid) { b.x = b.y = b.vx = b.vy = 0; m.el.style.translate = ''; return; }
-      const hx = s.x / 100 * W, hy = s.y / 100 * H, r = s.s * 0.45;
-      let ax = g.x * 1500, ay = g.y * 1500;
-      if (!P.grav) { ax -= b.x * 34 + b.vx * 3.6; ay -= b.y * 34 + b.vy * 3.6; b.w += (-b.a * 55 - b.w * 4.2) * dt; }
-      else { b.vx *= 0.992; b.vy *= 0.992; b.w = b.vx * 0.45; }
-      b.vx += ax * dt; b.vy += ay * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt;
-      const px = hx + b.x, py = hy + b.y;
-      if (px < r) { b.x = r - hx; b.vx = Math.abs(b.vx) * 0.6; } else if (px > W - r) { b.x = W - r - hx; b.vx = -Math.abs(b.vx) * 0.6; }
-      if (py < r) { b.y = r - hy; b.vy = Math.abs(b.vy) * 0.6; } else if (py > H - r) { b.y = H - r - hy; b.vy = -Math.abs(b.vy) * 0.6; }
-    });
-    for (let i = 0; i < it.length; i++) for (let j = i + 1; j < it.length; j++) {
-      const a = P.o[i], b = P.o[j], A = it[i].s, B = it[j].s; if (!a || !b) continue;
-      const ra = A.s * 0.4, rb = B.s * 0.4, rx = (B.x - A.x) / 100 * W, ry = (B.y - A.y) / 100 * H;
-      if (Math.hypot(rx, ry) < ra + rb) continue;               // overlap by design: leave alone
-      const dx = rx + b.x - a.x, dy = ry + b.y - a.y, d = Math.hypot(dx, dy) || 1, ov = ra + rb - d;
-      if (ov > 0) {
-        const nx = dx / d, ny = dy / d, ma = ra * ra, mb = rb * rb, k = ov / (ma + mb);
-        a.x -= nx * k * mb; a.y -= ny * k * mb; b.x += nx * k * ma; b.y += ny * k * ma;
-        const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-        if (vn < 0) { const J = -1.55 * vn / (1 / ma + 1 / mb); a.vx -= J * nx / ma; a.vy -= J * ny / ma; b.vx += J * nx / mb; b.vy += J * ny / mb; a.w += vn * 0.5; b.w -= vn * 0.5; }
+    const tgt = P.grav ? (pTarget || { x: tx, y: ty }) : { x: 0, y: 0 }, sm = 1 - Math.exp(-frame * 7);
+    P.gx += (tgt.x - P.gx) * sm; P.gy += (tgt.y - P.gy) * sm;
+    const gxv = clamp(P.gx * 1.25, -1, 1), gyv = clamp(P.gy * 1.25, -1, 1), N = 3, dt = frame / N;
+    for (let st = 0; st < N; st++) {
+      it.forEach(function (m, i) {
+        const b = pb(i), s0 = m.s; if (!m.el) return;
+        if (nevSt.editing() === s0.pid) { b.x = b.y = b.vx = b.vy = 0; return; }
+        const hx = s0.x / 100 * W, hy = s0.y / 100 * H, r = s0.s * 0.45; let ax, ay;
+        if (P.grav) { ax = gxv * 2000; ay = gyv * 2000; const dr = Math.exp(-0.7 * dt); b.vx *= dr; b.vy *= dr; }
+        else { ax = -b.x * 40 - b.vx * 10.7; ay = -b.y * 40 - b.vy * 10.7; b.w += (-b.a * 60 - b.w * 13) * dt; }
+        b.vx += ax * dt; b.vy += ay * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+        if (P.grav) b.w += ((b.vx / r) * 57.3 * 0.55 - b.w) * Math.min(1, dt * 6);
+        b.a += b.w * dt;
+        const px = hx + b.x, py = hy + b.y;
+        if (px < r) { b.x = r - hx; if (b.vx < 0) b.vx *= -0.42; b.vy *= 0.985; } else if (px > W - r) { b.x = W - r - hx; if (b.vx > 0) b.vx *= -0.42; b.vy *= 0.985; }
+        if (py < r) { b.y = r - hy; if (b.vy < 0) b.vy *= -0.42; b.vx *= 0.985; } else if (py > H - r) { b.y = H - r - hy; if (b.vy > 0) b.vy *= -0.42; b.vx *= 0.985; }
+      });
+      for (let i = 0; i < it.length; i++) for (let j = i + 1; j < it.length; j++) {
+        const a = P.o[i], b = P.o[j], A = it[i].s, B = it[j].s; if (!a || !b) continue;
+        const ra = A.s * 0.4, rb = B.s * 0.4, rx = (B.x - A.x) / 100 * W, ry = (B.y - A.y) / 100 * H;
+        if (Math.hypot(rx, ry) < ra + rb) continue;
+        const dx = rx + b.x - a.x, dy = ry + b.y - a.y, d = Math.hypot(dx, dy) || 1, ov = ra + rb - d;
+        if (ov > 0) {
+          const nx = dx / d, ny = dy / d, ma = ra * ra, mb = rb * rb, k = ov * 0.8 / (ma + mb);
+          a.x -= nx * k * mb; a.y -= ny * k * mb; b.x += nx * k * ma; b.y += ny * k * ma;
+          const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (vn < 0) { const J = -1.35 * vn / (1 / ma + 1 / mb); a.vx -= J * nx / ma; a.vy -= J * ny / ma; b.vx += J * nx / mb; b.vy += J * ny / mb; }
+        }
       }
     }
     let rest = !P.grav;
-    it.forEach(function (m, i) {
-      const b = P.o[i]; if (!b || !m.el || nevSt.editing() === m.s.pid) return;
-      if (Math.abs(b.x) > 0.3 || Math.abs(b.y) > 0.3 || Math.abs(b.vx) > 4 || Math.abs(b.vy) > 4 || Math.abs(b.a) > 0.3 || Math.abs(b.w) > 4) rest = false;
-    });
+    it.forEach(function (m, i) { const b = P.o[i]; if (!b || !m.el) return;
+      if (Math.abs(b.x) > 0.3 || Math.abs(b.y) > 0.3 || Math.abs(b.vx) > 4 || Math.abs(b.vy) > 4 || Math.abs(b.a) > 0.3 || Math.abs(b.w) > 4) rest = false; });
     it.forEach(function (m, i) {
       const b = P.o[i]; if (!b || !m.el || nevSt.editing() === m.s.pid) return;
       if (rest) { b.x = b.y = b.vx = b.vy = b.a = b.w = 0; m.el.style.translate = ''; if (m.el.firstChild) m.el.firstChild.style.rotate = ''; }
@@ -3230,7 +3250,7 @@ console.log('NEV0R miniapp');
   function onTgAcc() { const a = tg.Accelerometer; if (a) onAcc(a.x, a.y, a.z); }
   function domMotion(e) { const a = e.accelerationIncludingGravity; if (a && a.x != null) onAcc(a.x, a.y, a.z); }
   function startShake() {
-    if (shakeOn || reduce) return; shakeOn = true;
+    return;   // shake removed
     try { if (supports('8.0') && tg.Accelerometer && tg.Accelerometer.start) {
       tg.onEvent('accelerometerChanged', onTgAcc);
       tg.Accelerometer.start({ refresh_rate: 60 }, function (ok) { if (!ok) window.addEventListener('devicemotion', domMotion); }); return; } } catch (e) {}
@@ -3241,11 +3261,13 @@ console.log('NEV0R miniapp');
     try { if (tg && tg.Accelerometer && tg.Accelerometer.stop) { tg.offEvent('accelerometerChanged', onTgAcc); tg.Accelerometer.stop(); } } catch (e) {}
     window.removeEventListener('devicemotion', domMotion);
   }
-  window.nevShake = function () { shake(0.8); };
+  window.nevShake = function () {};
+  identity.style.transition = 'border-color .3s ease';
+  const holoEl = document.createElement('div'); holoEl.className = 'holo'; identity.appendChild(holoEl);
   const addBtn = document.getElementById('st-add');
   function mkTop(id, label, fn) { const b = document.createElement('button'); b.className = 'st-add'; b.id = id; b.textContent = label; b.style.marginLeft = '6px'; b.addEventListener('click', fn); (mkTop.last || addBtn).after(b); mkTop.last = b; return b; }
   function setGrav(on) {
-    P.grav = on; freezeC = on; if (on) { b0 = lastB; g0 = lastG; if (!src) startSensors(); }
+    P.grav = on; freezeC = on; P.gx = P.gy = 0; if (on) { b0 = lastB; g0 = lastG; if (!src) startSensors(); P.o.forEach(function (b) { b.vx += (Math.random() - 0.5) * 160; b.vy += (Math.random() - 0.5) * 160; }); }
     gvBtn.textContent = on ? 'GRAVITY · ON' : 'GRAVITY'; gvBtn.style.color = on ? '#f4f1ea' : ''; haptic('medium'); pwake();
   }
 
@@ -3261,6 +3283,7 @@ console.log('NEV0R miniapp');
   function applyTheme(id, anim) {
     const old = identity.querySelectorAll('.th-bg'), bg = document.createElement('div');
     bg.className = 'th-bg' + (anim ? ' in' : ''); bg.dataset.t = id; identity.insertBefore(bg, identity.firstChild);
+    if (anim) { const sw = document.createElement('div'); sw.className = 'th-sweep'; identity.appendChild(sw); setTimeout(function () { sw.remove(); }, 1100); }
     const rm = function () { old.forEach(o => o.remove()); };
     if (anim) { bg.addEventListener('animationend', rm, { once: true }); setTimeout(rm, 900); } else rm();
     identity.dataset.theme = id; document.body.dataset.th = id; curTheme = id;
@@ -3283,7 +3306,7 @@ console.log('NEV0R miniapp');
       d.innerHTML = '<i class="th-sw" data-t="' + th.id + '"></i>' + th.n + '<small>' + (open ? (th.id === curTheme ? 'ВЫБРАНА' : 'ОТКРЫТА') : '🔒 ' + th.h) + '</small>';
       d.addEventListener('click', function () {
         if (!open) { haptic('error'); toast('Откроется: ' + th.h); return; }
-        if (th.id !== curTheme) applyTheme(th.id, true); haptic('success'); ov.classList.remove('show');
+        ov.classList.remove('show'); haptic('success'); if (th.id !== curTheme) setTimeout(function () { applyTheme(th.id, true); haptic('medium'); }, 300);
       });
       grid.appendChild(d);
     });
@@ -3389,6 +3412,26 @@ async function orderFromChat() {
 (function () {
   const b = document.createElement('button'); b.className = 'st-add'; b.id = 'ord-chat'; b.textContent = 'ОФОРМИТЬ ЗАЯВКУ ИЗ ДИАЛОГА';
   b.addEventListener('click', orderFromChat); chatBox.after(b);
+})();
+
+/* ===== lite mode: reliable toggle (replaces the old row listener) ===== */
+(function () {
+  const root = document.documentElement, LK = 'nev0r_lite_v1';
+  let row = document.getElementById('row-lite'); if (!row) return;
+  const fresh = row.cloneNode(true); row.replaceWith(fresh); row = fresh;
+  const sync = function () { const sw = row.querySelector('.sw'); if (sw) sw.classList.toggle('on', root.classList.contains('lite')); };
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['class'] }); sync();
+  let lastFire = 0, down = null;
+  function fire() {
+    const n = Date.now(); if (n - lastFire < 450) return; lastFire = n;
+    const on = !root.classList.contains('lite'); root.classList.toggle('lite', on);
+    try { localStorage.setItem(LK, on ? '1' : '0'); } catch (e) {}
+    try { skyPause('lite', on); } catch (e) {}
+    haptic('medium'); toast(on ? 'Облегчённый режим включён' : 'Облегчённый режим выключен');
+  }
+  row.addEventListener('click', fire);
+  row.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; });
+  row.addEventListener('pointerup', function (e) { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10) fire(); down = null; });
 })();
 </script>
 </body>
