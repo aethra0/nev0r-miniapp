@@ -685,6 +685,20 @@ html.lite *,html.lite *::before,html.lite *::after{animation-duration:.001s!impo
 html.lite .card{box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 6px 14px rgba(0,0,0,.5)!important}
 html.lite .card::before,html.lite .card::after{display:none}
 html.lite .panel{will-change:auto}
+
+/* ===== v21.0.5 · lighting cleanup + smoother theme change ===== */
+.identity>.holo,.identity::after{display:none!important}
+.th-bg[data-t=carbon]::after,.th-sw[data-t=carbon]::after{display:none}
+.th-sweep{display:none}
+.identity h2,.identity .uname,.identity .ver-label,.identity .lvl-chip{transition:color 1s ease,border-color 1s ease,background-color 1s ease}
+.th-bg{will-change:opacity}
+
+.bf-qr{display:flex;align-items:center;gap:14px;background:none;border:0;padding:0;text-align:left;pointer-events:auto;cursor:pointer;margin-top:4px}
+.bf-qr canvas{width:86px;height:86px;border-radius:10px;flex:0 0 auto}
+.bf-qr span{font-family:var(--mono);font-size:9px;letter-spacing:2px;line-height:1.8;color:var(--muted2)}
+.bf-qr b{display:block;font-weight:400;font-size:12px;letter-spacing:3px;color:var(--text)}
+#sh-img{display:block;max-width:100%;max-height:56vh;margin:0 auto 12px;border-radius:14px}
+.sh-note{font-family:var(--mono);font-size:10px;letter-spacing:1.6px;line-height:1.8;color:var(--muted2);text-align:center;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -2569,9 +2583,41 @@ if (!hasInitData) {
     plate.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
   }
 
+  function flingV(vs, now) {
+    if (vs.length < 2) return null;
+    var a = vs[0], b = vs[vs.length - 1], dt = (b.t - a.t) / 1000; if (dt <= 0 || now - b.t > 90) return null;
+    var vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt, sp = Math.hypot(vx, vy); if (sp < 380) return null;
+    var k = Math.min(1, 3200 / sp); return { x: vx * k, y: vy * k };
+  }
+  function fling(s, el, vx, vy) {
+    var W = card.offsetWidth, H = card.offsetHeight, x0 = s.x / 100 * W, y0 = s.y / 100 * H, px = x0, py = y0, alive = true,
+      xl = M.x0 / 100 * W, xh = M.x1 / 100 * W, yl = M.y0 / 100 * H, yh = M.y1 / 100 * H,
+      w = vx * 0.25, rot = s.r || 0, rt = el.querySelector('.st-rot'), last = performance.now(), lh = 0;
+    plateAway();
+    function commit() {
+      if (!alive) return; alive = false; s._fc = null;
+      s.x = clampPc(px / W * 100, M.x0, M.x1); s.y = clampPc(py / H * 100, M.y0, M.y1); s.r = rot;
+      el.style.transform = ''; el.style.left = s.x + '%'; el.style.top = s.y + '%'; persist(); plateHere();
+    }
+    s._fc = commit;
+    (function step(now) {
+      if (!alive) return;
+      var dt = Math.min(0.03, (now - last) / 1000 || 0.016); last = now;
+      var f = Math.exp(-1.7 * dt); vx *= f; vy *= f; w *= Math.exp(-2.2 * dt);
+      px += vx * dt; py += vy * dt; rot += w * dt;
+      var hit = 0;
+      if (px < xl) { px = xl; vx = Math.abs(vx) * 0.58; hit = 1; } else if (px > xh) { px = xh; vx = -Math.abs(vx) * 0.58; hit = 1; }
+      if (py < yl) { py = yl; vy = Math.abs(vy) * 0.58; hit = 1; } else if (py > yh) { py = yh; vy = -Math.abs(vy) * 0.58; hit = 1; }
+      if (hit && Math.hypot(vx, vy) > 260 && now - lh > 90) { lh = now; haptic('light'); w += (Math.random() - 0.5) * 120; }
+      el.style.transform = 'translate3d(' + (px - x0).toFixed(1) + 'px,' + (py - y0).toFixed(1) + 'px,0)';
+      if (rt) rt.style.setProperty('--sr', rot.toFixed(1) + 'deg');
+      if (Math.hypot(vx, vy) < 12) { commit(); return; }
+      requestAnimationFrame(step);
+    })(performance.now());
+  }
   function attach(el, s) {
     var sx = 0, sy = 0, ox = 0, oy = 0, moved = false, pressing = false, dragging = false;
-    var lpTimer = null, ptrs = new Map(), angBase = 0, rotBase = 0;
+    var lpTimer = null, ptrs = new Map(), angBase = 0, rotBase = 0, vs = [];
 
     function pairAngle() {
       var it = [];
@@ -2580,6 +2626,7 @@ if (!hasInitData) {
     }
 
     el.addEventListener('pointerdown', function (e) {
+      if (s._fc) s._fc();
       if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (err) {} }
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (ptrs.size === 2) {
@@ -2626,6 +2673,7 @@ if (!hasInitData) {
         var baseL = parseFloat(el.style.left) || 0, baseT = parseFloat(el.style.top) || 0;
         el.style.transform = 'translate3d(' + ((s.x - baseL) / 100 * (r.width || 1)) + 'px,' +
           ((s.y - baseT) / 100 * (r.height || 1)) + 'px,0)';
+        vs.push({ t: e.timeStamp, x: e.clientX, y: e.clientY }); if (vs.length > 6) vs.shift();
         positionPlate();
       }
     });
@@ -2643,7 +2691,8 @@ if (!hasInitData) {
           el.style.transform = '';
           el.style.left = s.x + '%';
           el.style.top = s.y + '%';
-          plateHere();
+          var fvv = flingV(vs, e.timeStamp); vs = [];
+          if (fvv) fling(s, el, fvv.x, fvv.y); else plateHere();
         }
         persist();
       }
@@ -2920,7 +2969,7 @@ console.log('NEV0R miniapp');
   })();
   function calc() {
     const st = identity ? identity.querySelectorAll('.st-el').length : 0;
-    const xp = stats.days * 12 + Math.min(stats.streak, 14) * 4 + stats.req * 40 + stats.ai * 4 + st * 6;
+    const xp = stats.days * 12 + Math.min(stats.streak, 14) * 4 + stats.req * 40 + (stats.inv || 0) * 60 + stats.ai * 4 + st * 6;
     const lvl = Math.floor(Math.sqrt(xp / 30)) + 1;
     return { st: st, xp: xp, lvl: lvl, lo: 30 * (lvl - 1) * (lvl - 1), hi: 30 * lvl * lvl };
   }
@@ -3004,7 +3053,8 @@ console.log('NEV0R miniapp');
       '<div class="bf-grid"><div><b id="bf-since">—</b><span>В СИСТЕМЕ С</span></div>' +
       '<div><b id="bf-streak">1</b><span>ДНЕЙ ПОДРЯД</span></div>' +
       '<div><b id="bf-req">0</b><span>ЗАЯВОК</span></div><div><b id="bf-ai">0</b><span>ВОПРОСОВ ИИ</span></div></div>' +
-      '<div class="bf-id" id="bf-id"></div>';
+      '<div class="bf-id" id="bf-id"></div>' +
+      '<button class="bf-qr" id="bf-qr"><canvas id="bf-qrc" width="336" height="336"></canvas><span><b>ПРИГЛАСИТЬ</b>+60 XP ЗА ДРУГА<br>НАЖМИТЕ, ЧТОБЫ ПОДЕЛИТЬСЯ</span></button>';
     identity.appendChild(back);
   }
   function refreshBack() {
@@ -3021,6 +3071,7 @@ console.log('NEV0R miniapp');
   function flip() {
     if (!identity || Math.abs(fT - fa) > 25) return;
     haptic('medium'); stats.flip = 1; saveStats(); checkAch(); refreshBack();
+    qrReady().then(function () { drawQR(document.getElementById('bf-qrc'), refLink(), '#0b0b0b', '#f4f1ea'); }).catch(function () {});
     fT += 180; fv -= 34;                                     // wind-up, then swing through
   }
   if (identity) {
@@ -3210,7 +3261,7 @@ console.log('NEV0R miniapp');
         if (nevSt.editing() === s0.pid) { b.x = b.y = b.vx = b.vy = 0; return; }
         const hx = s0.x / 100 * W, hy = s0.y / 100 * H, r = s0.s * 0.45; let ax, ay;
         if (P.grav) { ax = gxv * 2000; ay = gyv * 2000; const dr = Math.exp(-0.7 * dt); b.vx *= dr; b.vy *= dr; }
-        else { ax = -b.x * 40 - b.vx * 10.7; ay = -b.y * 40 - b.vy * 10.7; b.w += (-b.a * 60 - b.w * 13) * dt; }
+        else { ax = -b.x * 36 - b.vx * 3.3; ay = -b.y * 36 - b.vy * 3.3; b.w += (-b.a * 52 - b.w * 3.6) * dt; }
         b.vx += ax * dt; b.vy += ay * dt; b.x += b.vx * dt; b.y += b.vy * dt;
         if (P.grav) b.w += ((b.vx / r) * 57.3 * 0.55 - b.w) * Math.min(1, dt * 6);
         b.a += b.w * dt;
@@ -3268,6 +3319,7 @@ console.log('NEV0R miniapp');
   function mkTop(id, label, fn) { const b = document.createElement('button'); b.className = 'st-add'; b.id = id; b.textContent = label; b.style.marginLeft = '6px'; b.addEventListener('click', fn); (mkTop.last || addBtn).after(b); mkTop.last = b; return b; }
   function setGrav(on) {
     P.grav = on; freezeC = on; P.gx = P.gy = 0; if (on) { b0 = lastB; g0 = lastG; if (!src) startSensors(); P.o.forEach(function (b) { b.vx += (Math.random() - 0.5) * 160; b.vy += (Math.random() - 0.5) * 160; }); }
+    else P.o.forEach(function (b) { b.vx *= 1.15; b.vy *= 1.15; });
     gvBtn.textContent = on ? 'GRAVITY · ON' : 'GRAVITY'; gvBtn.style.color = on ? '#f4f1ea' : ''; haptic('medium'); pwake();
   }
 
@@ -3281,13 +3333,18 @@ console.log('NEV0R miniapp');
   const TK = 'nev0r_card_theme_v1';
   let curTheme = 'void';
   function applyTheme(id, anim) {
-    const old = identity.querySelectorAll('.th-bg'), bg = document.createElement('div');
-    bg.className = 'th-bg' + (anim ? ' in' : ''); bg.dataset.t = id; identity.insertBefore(bg, identity.firstChild);
-    if (anim) { const sw = document.createElement('div'); sw.className = 'th-sweep'; identity.appendChild(sw); setTimeout(function () { sw.remove(); }, 1100); }
-    const rm = function () { old.forEach(o => o.remove()); };
-    if (anim) { bg.addEventListener('animationend', rm, { once: true }); setTimeout(rm, 900); } else rm();
+    const old = Array.from(identity.querySelectorAll('.th-bg')), bg = document.createElement('div');
+    bg.className = 'th-bg'; bg.dataset.t = id;
+    if (old.length) old[old.length - 1].after(bg); else identity.insertBefore(bg, identity.firstChild);
     identity.dataset.theme = id; document.body.dataset.th = id; curTheme = id;
     try { localStorage.setItem(TK, id); } catch (e) {}
+    const rm = function () { old.forEach(o => o.remove()); };
+    if (!anim || !bg.animate) { rm(); return; }
+    const ez = 'cubic-bezier(.4,0,.2,1)';
+    bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1200, easing: ez });
+    old.forEach(o => o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, delay: 550, easing: 'ease-in', fill: 'forwards' }));
+    identity.animate([{ scale: '1' }, { scale: '.984', offset: 0.42 }, { scale: '1' }], { duration: 1200, easing: ez });
+    setTimeout(rm, 1250);
   }
   function thUnlockCheck() {
     const c = calc(); let fresh = [];
@@ -3315,6 +3372,80 @@ console.log('NEV0R miniapp');
   ov.addEventListener('click', function (e) { if (e.target === ov || e.target.id === 'th-close') ov.classList.remove('show'); });
   mkTop('th-add', 'THEME', openThemes);
   const gvBtn = mkTop('gv-add', 'GRAVITY', function () { setGrav(!P.grav); });
+  /* ---------------- v21.1: QR invite + story card ---------------- */
+  const STORY_UPLOAD = '';   // POST image/png -> {url}; нужен только для tg.shareToStory
+  let qrP = null;
+  function qrReady() {
+    if (window.qrcode) return Promise.resolve();
+    return qrP || (qrP = new Promise(function (ok, no) { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload = ok; s.onerror = function () { qrP = null; no(); }; document.head.appendChild(s); }));
+  }
+  function refLink() { const id = (document.getElementById('p-id').textContent || '').trim(); return botShareLink() + (/^\d+$/.test(id) ? '?start=ref_' + id : ''); }
+  function drawQR(cv, text, ink, bg) {
+    const q = qrcode(0, 'M'); q.addData(text); q.make();
+    const n = q.getModuleCount(), c = cv.getContext('2d'), S = cv.width, m = 2, u = S / (n + m * 2);
+    c.fillStyle = bg; c.fillRect(0, 0, S, S); c.fillStyle = ink;
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) {
+      const x = (k + m) * u, y = (r + m) * u, fin = (r < 7 && k < 7) || (r < 7 && k >= n - 7) || (r >= n - 7 && k < 7);
+      if (fin) c.fillRect(x - 0.3, y - 0.3, u + 0.6, u + 0.6); else { c.beginPath(); c.arc(x + u / 2, y + u / 2, u * 0.42, 0, 7); c.fill(); }
+    }
+  }
+  document.getElementById('bf-qr').addEventListener('click', function () {
+    const link = refLink(); haptic('medium');
+    if (tg && tg.openTelegramLink) tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('NEV0R — заходи по моей ссылке'));
+    else { copyText(link); toast('Ссылка скопирована'); }
+  });
+  window.nevSetInvited = function (n) { stats.inv = Math.max(0, +n || 0); saveStats(); checkLevel(); };
+  try { const iv = new URLSearchParams(location.search).get('inv'); if (iv !== null) window.nevSetInvited(iv); } catch (e) {}
+
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function loadImg(src) { return new Promise(function (ok) { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
+  async function renderCard() {
+    try { await document.fonts.load('64px Handjet'); } catch (e) {}
+    const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+    c.fillStyle = '#060606'; c.fillRect(0, 0, W, H);
+    let g = c.createRadialGradient(W / 2, 420, 40, W / 2, 420, 950); g.addColorStop(0, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const X = 90, Y = 330, CW = 900, CH = 1160, th = curTheme, light = th === 'chrome', ink = light ? '#0a0a0a' : '#f4f1ea', dim = light ? '#46474c' : '#8d8a83';
+    c.save(); rr(c, X, Y, CW, CH, 64); c.clip();
+    if (th === 'matte') { c.fillStyle = '#0b0b0b'; c.fillRect(X, Y, CW, CH); g = c.createRadialGradient(X + CW / 2, Y - 100, 0, X + CW / 2, Y - 100, 800); g.addColorStop(0, '#242424'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(X, Y, CW, CH); }
+    else if (th === 'carbon') { const tl = document.createElement('canvas'); tl.width = tl.height = 8; const q = tl.getContext('2d'); q.fillStyle = '#121212'; q.fillRect(0, 0, 8, 8); q.lineWidth = 2; q.strokeStyle = 'rgba(255,255,255,.09)'; q.beginPath(); q.moveTo(0, 8); q.lineTo(8, 0); q.stroke(); q.strokeStyle = 'rgba(0,0,0,.55)'; q.beginPath(); q.moveTo(-4, 4); q.lineTo(4, -4); q.moveTo(4, 12); q.lineTo(12, 4); q.stroke(); c.fillStyle = c.createPattern(tl, 'repeat'); c.fillRect(X, Y, CW, CH); }
+    else if (th === 'glass') { g = c.createLinearGradient(X, Y, X + CW, Y + CH); g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(0.45, 'rgba(255,255,255,.05)'); g.addColorStop(1, 'rgba(255,255,255,.13)'); c.fillStyle = '#1a1a1a'; c.fillRect(X, Y, CW, CH); c.fillStyle = g; c.fillRect(X, Y, CW, CH); }
+    else if (th === 'chrome') { const st = ['#f2f2f4', '#8d8e94', '#fafafb', '#6c6d73', '#e4e4e8', '#5b5c61', '#f0f0f2', '#f2f2f4']; g = c.createConicGradient ? c.createConicGradient(0.6, X + CW / 2, Y + CH * 0.35) : c.createLinearGradient(X, Y, X + CW, Y + CH); st.forEach(function (col, i) { g.addColorStop(i / (st.length - 1), col); }); c.fillStyle = g; c.fillRect(X, Y, CW, CH); }
+    else { g = c.createLinearGradient(0, Y, 0, Y + CH); g.addColorStop(0, '#1c1c1c'); g.addColorStop(0.46, '#131313'); g.addColorStop(1, '#0d0d0d'); c.fillStyle = g; c.fillRect(X, Y, CW, CH); }
+    c.restore(); c.lineWidth = 3; c.strokeStyle = light ? 'rgba(0,0,0,.3)' : 'rgba(255,255,255,.16)'; rr(c, X, Y, CW, CH, 64); c.stroke();
+    const cc = calc(), u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {}, cx = X + CW / 2, nm = document.getElementById('p-name').textContent || 'NEV0R';
+    c.textAlign = 'center'; c.fillStyle = '#f4f1ea'; c.font = '96px Handjet, monospace'; c.fillText('NEV0R', W / 2, 220);
+    c.textAlign = 'left'; c.fillStyle = dim; c.font = '44px Handjet, monospace'; c.fillText('LVL ' + cc.lvl, X + 60, Y + 100);
+    const av = u.photo_url ? await loadImg(u.photo_url) : null;
+    c.save(); c.beginPath(); c.arc(cx, Y + 330, 150, 0, 7); c.clip();
+    if (av) c.drawImage(av, cx - 150, Y + 180, 300, 300); else { c.fillStyle = light ? '#cfd0d4' : '#1f1f1f'; c.fillRect(cx - 150, Y + 180, 300, 300); c.fillStyle = ink; c.textAlign = 'center'; c.font = '150px Handjet, monospace'; c.fillText((nm[0] || 'n').toLowerCase(), cx, Y + 380); }
+    c.restore(); c.textAlign = 'center'; c.fillStyle = ink; c.font = '84px Handjet, monospace'; c.fillText(nm, cx, Y + 590);
+    c.fillStyle = dim; c.font = '46px Handjet, monospace'; c.fillText(document.getElementById('p-username').textContent || '', cx, Y + 650);
+    c.fillStyle = ink; c.font = '150px Handjet, monospace'; c.fillText(String(cc.lvl), cx, Y + 830);
+    c.fillStyle = dim; c.font = '44px Handjet, monospace'; c.fillText(TITLES[Math.min(cc.lvl - 1, TITLES.length - 1)], cx, Y + 890);
+    c.fillStyle = light ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.12)'; rr(c, X + 100, Y + 930, CW - 200, 14, 7); c.fill();
+    c.fillStyle = ink; rr(c, X + 100, Y + 930, Math.max(30, (CW - 200) * clamp((cc.xp - cc.lo) / (cc.hi - cc.lo), 0, 1)), 14, 7); c.fill();
+    try { await qrReady(); const qc = document.createElement('canvas'); qc.width = qc.height = 440; drawQR(qc, refLink(), '#0b0b0b', '#f4f1ea'); c.save(); rr(c, X + 70, Y + CH - 270, 200, 200, 22); c.clip(); c.drawImage(qc, X + 70, Y + CH - 270, 200, 200); c.restore();
+      c.textAlign = 'left'; c.fillStyle = ink; c.font = '44px Handjet, monospace'; c.fillText('ПРИГЛАСИТЬ', X + 300, Y + CH - 190); c.fillStyle = dim; c.font = '36px Handjet, monospace'; c.fillText('ОТСКАНИРУЙТЕ, ЧТОБЫ ВОЙТИ', X + 300, Y + CH - 140); } catch (e) {}
+    const items = window.nevSt ? nevSt.items() : [], k = CW / (identity.offsetWidth || CW);
+    for (const m of items) { const im = await loadImg(m.s.img); if (!im) continue; const sz = m.s.s * k; c.save(); c.translate(X + m.s.x / 100 * CW, Y + m.s.y / 100 * CH); c.rotate((m.s.r || 0) * Math.PI / 180); if (m.s.f) c.scale(-1, 1); c.drawImage(im, -sz / 2, -sz / 2, sz, sz); c.restore(); }
+    return new Promise(function (r) { cv.toBlob(r, 'image/png'); });
+  }
+  const shOv = document.createElement('div'); shOv.className = 'st-overlay'; shOv.id = 'sh-overlay';
+  shOv.innerHTML = '<div class="st-sheet"><div class="st-sheet-head"><span>КАРТОЧКА ДЛЯ СТОРИС</span><button id="sh-close">ЗАКРЫТЬ</button></div><img id="sh-img" alt=""><div class="sh-note">УДЕРЖИВАЙТЕ КАРТИНКУ, ЧТОБЫ СОХРАНИТЬ, И ВЫЛОЖИТЕ В СТОРИС</div><button class="st-upload" id="sh-copy">СКОПИРОВАТЬ ССЫЛКУ-ПРИГЛАШЕНИЕ</button></div>';
+  document.body.appendChild(shOv);
+  shOv.addEventListener('click', function (e) { if (e.target === shOv || e.target.id === 'sh-close') shOv.classList.remove('show'); });
+  document.getElementById('sh-copy').addEventListener('click', function () { copyText(refLink()); toast('Ссылка скопирована'); haptic('success'); });
+  async function shareCard() {
+    haptic('medium'); toast('Готовлю карточку…');
+    let blob; try { blob = await renderCard(); } catch (e) { blob = null; }
+    if (!blob) { toast('Не удалось создать картинку'); haptic('error'); return; }
+    const link = refLink(), text = 'Моя карточка NEV0R · LVL ' + calc().lvl;
+    if (STORY_UPLOAD && tg && tg.shareToStory) { try { const r = await fetch(STORY_UPLOAD, { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: blob }); const j = await r.json(); tg.shareToStory(j.url, { text: text, widget_link: { url: link, name: 'NEV0R' } }); return; } catch (e) {} }
+    try { const file = new File([blob], 'nev0r-card.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: text + ' ' + link }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    document.getElementById('sh-img').src = URL.createObjectURL(blob); shOv.classList.add('show');
+  }
+  mkTop('sh-add', 'STORY', shareCard);
+
   (function () { let s = 'void'; try { s = localStorage.getItem(TK) || 'void'; } catch (e) {} const th = THEMES.find(x => x.id === s); applyTheme(th && th.ok(calc()) ? s : 'void', false); thUnlockCheck(); })();
 })();
 
