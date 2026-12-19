@@ -516,29 +516,52 @@
     font-family:var(--mono);font-size:10px;letter-spacing:2px;cursor:pointer}
   .st-upload:active{transform:scale(.98);color:var(--text)}
 
-  /* ================= v21: holo foil on the profile card (gyro) ================= */
+  /* ================= v22: monochrome foil, back face, level chip ================= */
   .identity{--hx:50;--hy:50;--hi:.3;--px:0;--py:0}
-  .identity.gyro{transition:transform .09s linear,border-color .3s ease}
+  .identity.gyro{transition:border-color .3s ease}
   .identity>.holo{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:var(--radius);
-    overflow:hidden;opacity:0;transition:opacity .7s ease}
+    overflow:hidden;opacity:0;transition:opacity .7s ease;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,calc(.05 + var(--hi)*.16))}
   .identity.holo-on>.holo{opacity:1}
-  .holo::before{content:"";position:absolute;inset:-25%;
-    background:repeating-linear-gradient(115deg,
-      rgba(255,0,150,.60) 0%,rgba(255,200,0,.52) 8%,rgba(0,255,170,.52) 16%,
-      rgba(0,170,255,.60) 24%,rgba(170,90,255,.60) 32%,rgba(255,0,150,.60) 40%);
-    background-size:260% 260%;
-    background-position:calc(var(--hx)*1%) calc(var(--hy)*1%);
-    mix-blend-mode:color-dodge;opacity:calc(var(--hi)*.5);filter:saturate(1.15)}
+  .holo::before{content:"";position:absolute;inset:-30%;
+    background:conic-gradient(from calc(var(--hx)*3.2deg) at calc(30% + var(--hy)*.4%) 50%,
+      rgba(255,255,255,0) 0deg,rgba(255,255,255,.26) 28deg,rgba(170,175,186,.10) 62deg,rgba(255,255,255,0) 100deg,
+      rgba(255,255,255,.18) 168deg,rgba(255,255,255,0) 214deg,rgba(255,255,255,.24) 292deg,rgba(255,255,255,0) 360deg);
+    mix-blend-mode:screen;opacity:calc(.2 + var(--hi)*.8)}
   .holo::after{content:"";position:absolute;inset:0;
     background:
       radial-gradient(240px circle at calc(var(--hx)*1%) calc(var(--hy)*1%),
-        rgba(255,255,255,.42),rgba(255,255,255,.10) 40%,transparent 70%),
-      repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);
+        rgba(255,255,255,.34),rgba(255,255,255,.08) 42%,transparent 70%),
+      repeating-linear-gradient(100deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);
     mix-blend-mode:screen;opacity:calc(.3 + var(--hi)*.5)}
-  /* depth layers: canvas far, avatar mid, stickers near */
   .identity>.web-canvas{translate:calc(var(--px)*-8px) calc(var(--py)*-6px)}
   .identity .avatar-wrap{translate:calc(var(--px)*3px) calc(var(--py)*3px)}
   .identity>.st-layer{translate:calc(var(--px)*8px) calc(var(--py)*6px)}
+  @keyframes stFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(.8deg)}}
+  .identity .st-el:not(.editing) .st-jig{animation:stFloat 6s ease-in-out infinite}
+  .identity .st-el:nth-child(2n):not(.editing) .st-jig{animation-duration:7.4s;animation-delay:-2s}
+  .identity .st-el:nth-child(3n):not(.editing) .st-jig{animation-duration:5.2s;animation-delay:-3.4s}
+  @media (prefers-reduced-motion:reduce){.identity .st-el .st-jig{animation:none!important}}
+  .identity>.lvl-chip{position:absolute;top:14px;left:16px;z-index:5;pointer-events:none;
+    font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--muted);padding:5px 9px;
+    border:1px solid var(--line2);border-radius:10px;background:rgba(10,10,13,.45)}
+  .identity>.back-face{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;
+    justify-content:center;gap:14px;padding:26px 22px;text-align:left;pointer-events:none}
+  .identity.flipped>.back-face{display:flex}
+  .identity.flipped>*:not(.back-face):not(.holo):not(.web-canvas){visibility:hidden}
+  .bf-tag{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--muted2)}
+  .bf-lvl{display:flex;align-items:baseline;gap:12px}
+  .bf-lvl b{font-family:'Handjet',monospace;font-weight:400;font-size:54px;line-height:1;
+    background:linear-gradient(180deg,#fff 30%,#a9abb3);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .bf-lvl span{font-family:var(--mono);font-size:11px;letter-spacing:3px;color:var(--muted)}
+  .bf-bar{height:4px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+  .bf-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#8b8d95,#fff);
+    transition:width .9s var(--ease)}
+  .bf-xpt{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--muted2);margin-top:-6px}
+  .bf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+  .bf-grid div{display:flex;flex-direction:column;gap:3px}
+  .bf-grid b{font-family:'Handjet',monospace;font-weight:400;font-size:26px;letter-spacing:1px;color:var(--text)}
+  .bf-grid span,.bf-id{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--muted2)}
 
   /* ================= v21: native Telegram ================= */
   body.tg-back .back-btn{display:none}
@@ -728,7 +751,7 @@
         <div class="id-chip" id="id-chip" title="Нажмите, чтобы скопировать">
           <span class="lbl">ID</span><span class="val" id="p-id">—</span><span class="cp"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></span>
         </div>
-        <div class="ver-label">v20.1 · SMOOTH</div>
+        <div class="ver-label">v21.0.1 · MONOLITH</div>
         <button class="st-add" id="st-add"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> STICKER</button>
         <div class="st-layer" id="st-layer"></div>
         <div class="hint" id="p-hint" style="display:none">ДАННЫЕ TELEGRAM ВИДНЫ ПРИ ЗАПУСКЕ КНОПКОЙ РЯДОМ С ПОЛЕМ ВВОДА.</div>
@@ -2652,39 +2675,27 @@ console.log('NEV0R miniapp');
   const activePanel = () => { const a = document.querySelector('.panel.active'); return a ? a.id.replace('panel-', '') : 'home'; };
   const docOpen = () => document.getElementById('doc-overlay').classList.contains('show');
 
-  /* ---------------- HOLO ---------------- */
+  /* ---------------- HOLO: monochrome foil + spring physics ---------------- */
   const identity = document.querySelector('#panel-profile .identity');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let holoShown = false, raf = 0, src = null;       // src: 'tg' | 'dom' | null
-  let tx = 0, ty = 0, cx = 0, cy = 0;               // target / current, -1..1
-  let b0 = null, g0 = null;                         // calibration pose (radians)
-  let pTarget = null;                               // pointer target {x,y} while a finger/mouse is on the card
-  let permTried = false;
-  const RANGE = 22 * D2R;                           // ±22° of tilt = full effect
-
-  if (identity) {
-    const holo = document.createElement('div');
-    holo.className = 'holo'; holo.setAttribute('aria-hidden', 'true');
-    identity.appendChild(holo);
-  }
+  const TICKS = true;                               // soft haptic "clicks" while tilting the card
+  const RANGE = 22 * D2R;
+  let holoShown = false, raf = 0, src = null, permTried = false;
+  let tx = 0, ty = 0, cx = 0, cy = 0, vx = 0, vy = 0, b0 = null, g0 = null;
+  let pTarget = null, introAt = 0, lastT = 0, lastTick = 0, lastStep = 0;
 
   function onAngles(beta, gamma) {
     if (typeof beta !== 'number' || typeof gamma !== 'number' || isNaN(beta) || isNaN(gamma)) return;
     if (b0 === null) { b0 = beta; g0 = gamma; }
-    b0 += (beta - b0) * 0.002;                      // slowly re-centre so it works sitting or lying
-    g0 += (gamma - g0) * 0.002;
+    b0 += (beta - b0) * 0.002; g0 += (gamma - g0) * 0.002;   // slow re-centre
     tx = clamp((gamma - g0) / RANGE, -1, 1);
     ty = clamp((beta - b0) / RANGE, -1, 1);
   }
-  function onTgOrientation() {
-    const d = tg.DeviceOrientation;
-    if (d && d.isStarted) onAngles(d.beta, d.gamma);   // Telegram gives radians
-  }
+  function onTgOrientation() { const d = tg.DeviceOrientation; if (d && d.isStarted) onAngles(d.beta, d.gamma); }
   function domHandler(e) { if (e.beta != null && e.gamma != null) onAngles(e.beta * D2R, e.gamma * D2R); }
-
   function startDom() {
     if (typeof DeviceOrientationEvent === 'undefined') return;
-    if (typeof DeviceOrientationEvent.requestPermission === 'function' && !permTried) return; // wait for a tap
+    if (typeof DeviceOrientationEvent.requestPermission === 'function' && !permTried) return;
     window.removeEventListener('deviceorientation', domHandler, true);
     window.addEventListener('deviceorientation', domHandler, true);
     src = 'dom';
@@ -2693,34 +2704,25 @@ console.log('NEV0R miniapp');
     if (reduce || src) return;
     b0 = g0 = null;
     if (supports('8.0') && tg.DeviceOrientation && tg.DeviceOrientation.start) {
-      try {
-        tg.DeviceOrientation.start({ refresh_rate: 60, need_absolute: false }, function (ok) {
-          if (ok) { src = 'tg'; } else { startDom(); }
-        });
-        return;
-      } catch (e) {}
+      try { tg.DeviceOrientation.start({ refresh_rate: 60, need_absolute: false }, function (ok) { if (ok) src = 'tg'; else startDom(); }); return; } catch (e) {}
     }
     startDom();
   }
   function stopSensors() {
-    try { if (src === 'tg' && tg.DeviceOrientation && tg.DeviceOrientation.stop) tg.DeviceOrientation.stop(); } catch (e) {}
+    try { if (src === 'tg' && tg.DeviceOrientation.stop) tg.DeviceOrientation.stop(); } catch (e) {}
     window.removeEventListener('deviceorientation', domHandler, true);
     src = null; tx = ty = 0;
   }
   if (tg && tg.onEvent) {
-    try {
-      tg.onEvent('deviceOrientationChanged', onTgOrientation);
-      tg.onEvent('deviceOrientationFailed', function () { src = null; startDom(); });
-    } catch (e) {}
+    try { tg.onEvent('deviceOrientationChanged', onTgOrientation); tg.onEvent('deviceOrientationFailed', function () { src = null; startDom(); }); } catch (e) {}
   }
 
   function applyHolo(x, y) {
-    const editing = !!identity.querySelector('.st-el.editing');
-    const k = editing ? 0 : 1;                        // keep geometry still while dragging stickers
+    const k = identity.querySelector('.st-el.editing') ? 0 : 1;   // keep geometry still while dragging stickers
     const st = identity.style;
     st.setProperty('--hx', (50 + x * 50).toFixed(1));
     st.setProperty('--hy', (50 + y * 50).toFixed(1));
-    st.setProperty('--hi', (0.28 + Math.min(1, Math.hypot(x, y)) * 0.5).toFixed(2));
+    st.setProperty('--hi', clamp(0.28 + Math.hypot(x, y) * 0.5, 0, 0.95).toFixed(2));
     st.setProperty('--ry', (x * 9 * k).toFixed(2) + 'deg');
     st.setProperty('--rx', (-y * 9 * k).toFixed(2) + 'deg');
     st.setProperty('--px', (x * k).toFixed(3));
@@ -2728,51 +2730,155 @@ console.log('NEV0R miniapp');
     st.setProperty('--gx', (50 + x * 50).toFixed(1) + '%');
     st.setProperty('--gy', (50 + y * 50).toFixed(1) + '%');
   }
-  function loop() {
+  // every glass card on the active screen catches the same light
+  function applyLight(x, y) {
+    const pn = document.querySelector('.panel.active');
+    if (!pn || pn.id === 'panel-profile') return;
+    const gx = (50 + x * 42).toFixed(0) + '%', gy = (30 + y * 42).toFixed(0) + '%', key = gx + gy;
+    if (pn.__g !== key) { pn.__g = key; pn.style.setProperty('--gx', gx); pn.style.setProperty('--gy', gy); }
+  }
+  function tick(now) {
+    if (!TICKS || !src || pTarget || !(tg && tg.HapticFeedback)) return;
+    const step = Math.round(cx * 3 + cy * 2);
+    if (step !== lastStep) {
+      if (now - lastTick > 90 && Math.hypot(vx, vy) > 0.25) { try { tg.HapticFeedback.impactOccurred('soft'); } catch (e) {} lastTick = now; }
+      lastStep = step;
+    }
+  }
+  function loop(now) {
     raf = requestAnimationFrame(loop);
-    const t = pTarget || { x: tx, y: ty };
-    cx += (t.x - cx) * 0.14; cy += (t.y - cy) * 0.14;
-    applyHolo(cx, cy);
+    const dt = Math.min(0.032, (now - (lastT || now)) / 1000 || 0.016); lastT = now;
+    let t;
+    if (pTarget) t = pTarget;
+    else if (introAt && now - introAt < 1100) { const q = (now - introAt) / 1100, e = 1 - Math.pow(1 - q, 3); t = { x: -1 + 2 * e, y: -0.35 + 0.5 * Math.sin(q * Math.PI) }; }
+    else if (!src && !reduce) t = { x: 0.38 * Math.sin(now / 2100), y: 0.26 * Math.cos(now / 1700) };   // idle drift
+    else t = { x: tx, y: ty };
+    const K = 170, C = 2 * Math.sqrt(K) * 0.82;      // spring: weight + a hint of overshoot
+    vx += ((t.x - cx) * K - vx * C) * dt; vy += ((t.y - cy) * K - vy * C) * dt;
+    cx += vx * dt; cy += vy * dt;
+    if (holoShown) { applyHolo(cx, cy); tick(now); }
+    applyLight(cx, cy);
   }
-  function holoOn() {
-    if (!identity || holoShown) return;
-    holoShown = true;
-    identity.classList.add('holo-on', 'gyro');
-    startSensors();
-    if (!raf) raf = requestAnimationFrame(loop);
+
+  /* ---------------- STATS / LEVEL ---------------- */
+  const SK = 'nev0r_stats_v1';
+  const TITLES = ['НОВИЧОК', 'УЧАСТНИК', 'РЕЗИДЕНТ', 'ПРОФИ', 'ЭКСПЕРТ', 'ЛЕГЕНДА'];
+  const dayKey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  let stats = { first: Date.now(), days: 0, last: '', streak: 0, req: 0, ai: 0, lvl: 0 };
+  try { Object.assign(stats, JSON.parse(localStorage.getItem(SK) || '{}')); } catch (e) {}
+  const saveStats = () => { try { localStorage.setItem(SK, JSON.stringify(stats)); } catch (e) {} };
+  (function daily() {
+    const now = new Date(), k = dayKey(now);
+    if (stats.last !== k) { stats.streak = stats.last === dayKey(new Date(now - 864e5)) ? stats.streak + 1 : 1; stats.days++; stats.last = k; saveStats(); }
+  })();
+  function calc() {
+    const st = identity ? identity.querySelectorAll('.st-el').length : 0;
+    const xp = stats.days * 12 + Math.min(stats.streak, 14) * 4 + stats.req * 40 + stats.ai * 4 + st * 6;
+    const lvl = Math.floor(Math.sqrt(xp / 30)) + 1;
+    return { xp: xp, lvl: lvl, lo: 30 * (lvl - 1) * (lvl - 1), hi: 30 * lvl * lvl };
   }
-  function holoOff() {
-    if (!identity || !holoShown) return;
-    holoShown = false;
-    identity.classList.remove('holo-on', 'gyro');
-    stopSensors();
-    cancelAnimationFrame(raf); raf = 0;
+  function checkLevel() {
+    const c = calc();
+    if (c.lvl > stats.lvl) {
+      const first = stats.lvl === 0; stats.lvl = c.lvl; saveStats();
+      if (!first) { toast('Новый уровень · LVL ' + c.lvl); haptic('success'); introAt = performance.now(); }
+    }
+    const chip = identity && identity.querySelector('.lvl-chip');
+    if (chip) chip.textContent = 'LVL ' + c.lvl;
+  }
+
+  /* ---------------- BACK FACE + FLIP ---------------- */
+  let flipping = false;
+  if (identity) {
+    const chip = document.createElement('div'); chip.className = 'lvl-chip'; identity.appendChild(chip);
+    const back = document.createElement('div'); back.className = 'back-face';
+    back.innerHTML = '<div class="bf-tag">NEV0R · ID CARD</div>' +
+      '<div class="bf-lvl"><b id="bf-lvl">1</b><span id="bf-title">НОВИЧОК</span></div>' +
+      '<div class="bf-bar"><i id="bf-xp"></i></div><div class="bf-xpt" id="bf-xpt"></div>' +
+      '<div class="bf-grid"><div><b id="bf-since">—</b><span>В СИСТЕМЕ С</span></div>' +
+      '<div><b id="bf-streak">1</b><span>ДНЕЙ ПОДРЯД</span></div>' +
+      '<div><b id="bf-req">0</b><span>ЗАЯВОК</span></div><div><b id="bf-ai">0</b><span>ВОПРОСОВ ИИ</span></div></div>' +
+      '<div class="bf-id" id="bf-id"></div>';
+    identity.appendChild(back);
+  }
+  function refreshBack() {
+    const c = calc(), $ = id => document.getElementById(id);
+    $('bf-lvl').textContent = c.lvl;
+    $('bf-title').textContent = TITLES[Math.min(c.lvl - 1, TITLES.length - 1)];
+    $('bf-xpt').textContent = c.xp + ' / ' + c.hi + ' XP';
+    $('bf-since').textContent = new Date(stats.first).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' });
+    $('bf-streak').textContent = stats.streak; $('bf-req').textContent = stats.req; $('bf-ai').textContent = stats.ai;
+    $('bf-id').textContent = 'ID ' + ($('p-id').textContent || '—');
+    const bar = $('bf-xp'); bar.style.width = '0%';
+    setTimeout(function () { bar.style.width = clamp((c.xp - c.lo) / (c.hi - c.lo) * 100, 3, 100) + '%'; }, 320);
+  }
+  function flip() {
+    if (flipping || !identity) return;
+    flipping = true; haptic('medium'); refreshBack();
+    const done = function () { flipping = false; };
+    try {
+      identity.animate([{ scale: '1 1' }, { scale: '.02 1' }], { duration: 190, easing: 'ease-in' }).onfinish = function () {
+        identity.classList.toggle('flipped');
+        identity.animate([{ scale: '.02 1' }, { scale: '1 1' }], { duration: 260, easing: 'ease-out' }).onfinish = done;
+      };
+    } catch (e) { identity.classList.toggle('flipped'); done(); }
   }
   if (identity) {
-    // pointer drives the foil too (desktop / no sensor / finger on the card)
+    let lastTap = 0, lx = 0, ly = 0;
+    identity.addEventListener('pointerup', function (e) {
+      if (e.target.closest('.st-el, .st-add, .id-chip, button') || identity.querySelector('.st-el.editing')) return;
+      const now = Date.now();
+      if (now - lastTap < 320 && Math.hypot(e.clientX - lx, e.clientY - ly) < 36) { lastTap = 0; flip(); }
+      else { lastTap = now; lx = e.clientX; ly = e.clientY; }
+    });
     identity.addEventListener('pointermove', function (e) {
       if (e.target.closest && e.target.closest('.st-el, .st-add, .id-chip')) return;
       const r = identity.getBoundingClientRect();
-      pTarget = { x: clamp(((e.clientX - r.left) / r.width - 0.5) * 2, -1, 1),
-                  y: clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1) };
+      pTarget = { x: clamp(((e.clientX - r.left) / r.width - 0.5) * 2, -1, 1), y: clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1) };
     });
     const pEnd = function () { pTarget = null; };
-    identity.addEventListener('pointerleave', pEnd);
-    identity.addEventListener('pointerup', pEnd);
-    identity.addEventListener('pointercancel', pEnd);
-    // iOS Safari-style permission: must come from a tap
-    identity.addEventListener('pointerup', function () {
+    identity.addEventListener('pointerleave', pEnd); identity.addEventListener('pointerup', pEnd); identity.addEventListener('pointercancel', pEnd);
+    identity.addEventListener('pointerup', function () {     // iOS-style permission needs a tap
       if (permTried || src) return;
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         permTried = true;
-        DeviceOrientationEvent.requestPermission().then(function (s) { if (s === 'granted') startDom(); }).catch(function () {});
+        DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') startDom(); }).catch(function () {});
       }
     });
   }
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { if (holoShown) { stopSensors(); cancelAnimationFrame(raf); raf = 0; } }
-    else if (holoShown) { startSensors(); if (!raf) raf = requestAnimationFrame(loop); }
+  // stop cards from keeping a stale pointer glare once the finger is gone
+  document.addEventListener('pointerup', function () {
+    setTimeout(function () {
+      document.querySelectorAll('[data-tilt]:not(.identity)').forEach(function (c) { c.style.removeProperty('--gx'); c.style.removeProperty('--gy'); });
+    }, 700);
   });
+
+  // count real actions (wrappers: inner calls resolve the global binding)
+  const _so = window.showOverlay;
+  window.showOverlay = function (tag, title) {
+    try { if (/^(Request|Message) (sent|ready)$/.test(title)) { stats.req++; saveStats(); checkLevel(); } } catch (e) {}
+    return _so.apply(this, arguments);
+  };
+  const _sc = window.sendChat;
+  window.sendChat = function (a) {
+    try { const t = (a !== undefined ? a : chatText.value).trim(); if (t && !busy) { stats.ai++; saveStats(); checkLevel(); } } catch (e) {}
+    return _sc.apply(this, arguments);
+  };
+
+  function holoOn() {
+    if (!identity || holoShown) return;
+    holoShown = true; identity.classList.add('holo-on', 'gyro'); introAt = performance.now(); checkLevel();
+    try { if (!localStorage.getItem('nev0r_flip_hint')) { localStorage.setItem('nev0r_flip_hint', '1'); setTimeout(function () { toast('Дважды коснитесь карточки'); }, 1300); } } catch (e) {}
+  }
+  function holoOff() {
+    if (!identity || !holoShown) return;
+    holoShown = false; identity.classList.remove('holo-on', 'gyro', 'flipped');
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { stopSensors(); cancelAnimationFrame(raf); raf = 0; }
+    else { startSensors(); if (!raf) raf = requestAnimationFrame(loop); }
+  });
+  checkLevel(); startSensors(); raf = requestAnimationFrame(loop);
 
   /* ---------------- NATIVE: fullscreen ---------------- */
   const FS_KEY = 'nev0r_fullscreen_v1';
