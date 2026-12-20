@@ -699,6 +699,17 @@ html.lite .panel{will-change:auto}
 .bf-qr b{display:block;font-weight:400;font-size:12px;letter-spacing:3px;color:var(--text)}
 #sh-img{display:block;max-width:100%;max-height:56vh;margin:0 auto 12px;border-radius:14px}
 .sh-note{font-family:var(--mono);font-size:10px;letter-spacing:1.6px;line-height:1.8;color:var(--muted2);text-align:center;margin-bottom:6px}
+
+.bf-qr{position:absolute;top:22px;right:22px;display:block;width:86px;height:86px;margin:0;padding:0;border-radius:12px;overflow:hidden;transition:transform .45s var(--ease,cubic-bezier(.22,1,.36,1)),box-shadow .45s}
+.bf-qr:active{transform:scale(.93)}
+.bf-qr canvas{display:block;width:86px;height:86px;border-radius:12px;opacity:0;transition:opacity .7s ease}
+.bf-qr canvas.drawn{opacity:1}
+.bf-qr-cap{position:absolute;top:114px;right:14px;width:102px;text-align:center;font-family:var(--mono);font-size:8px;letter-spacing:2px;color:var(--muted2);pointer-events:none}
+.sh-row{display:flex;gap:10px;margin-top:4px}
+.sh-btn{flex:1;font-family:var(--mono);font-size:11px;letter-spacing:3px;color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:14px;padding:15px 8px;cursor:pointer;transition:background .35s ease,transform .35s var(--ease,cubic-bezier(.22,1,.36,1))}
+.sh-btn:active{transform:scale(.97);background:rgba(255,255,255,.12)}
+#sh-img{opacity:0;transform:translateY(12px) scale(.98);transition:opacity .5s ease,transform .7s var(--ease,cubic-bezier(.22,1,.36,1))}
+#sh-overlay.show #sh-img{opacity:1;transform:none;transition-delay:.12s}
 </style>
 </head>
 <body>
@@ -2141,7 +2152,7 @@ const canSendData = !!(inTelegram && tg && typeof tg.sendData === 'function' && 
 
 function botShareLink() {
   const r = tg && tg.initDataUnsafe && tg.initDataUnsafe.receiver;
-  return r && r.username ? 'https://t.me/' + r.username : 'https://t.me';
+  return 'https://t.me/' + ((r && r.username) || 'nev0rs_bot');
 }
 
 function blockText(p) {
@@ -3054,7 +3065,7 @@ console.log('NEV0R miniapp');
       '<div><b id="bf-streak">1</b><span>ДНЕЙ ПОДРЯД</span></div>' +
       '<div><b id="bf-req">0</b><span>ЗАЯВОК</span></div><div><b id="bf-ai">0</b><span>ВОПРОСОВ ИИ</span></div></div>' +
       '<div class="bf-id" id="bf-id"></div>' +
-      '<button class="bf-qr" id="bf-qr"><canvas id="bf-qrc" width="336" height="336"></canvas><span><b>ПРИГЛАСИТЬ</b>+60 XP ЗА ДРУГА<br>НАЖМИТЕ, ЧТОБЫ ПОДЕЛИТЬСЯ</span></button>';
+      '<button class="bf-qr" id="bf-qr" aria-label="Пригласить"><canvas id="bf-qrc" width="336" height="336"></canvas></button><div class="bf-qr-cap">INVITE · +60 XP</div>';
     identity.appendChild(back);
   }
   function refreshBack() {
@@ -3071,7 +3082,7 @@ console.log('NEV0R miniapp');
   function flip() {
     if (!identity || Math.abs(fT - fa) > 25) return;
     haptic('medium'); stats.flip = 1; saveStats(); checkAch(); refreshBack();
-    qrReady().then(function () { drawQR(document.getElementById('bf-qrc'), refLink(), '#0b0b0b', '#f4f1ea'); }).catch(function () {});
+    qrReady().then(function () { var qc = document.getElementById('bf-qrc'); drawQR(qc, refLink(), '#0b0b0b', '#f4f1ea'); qc.classList.add('drawn'); }).catch(function () {});
     fT += 180; fv -= 34;                                     // wind-up, then swing through
   }
   if (identity) {
@@ -3379,7 +3390,7 @@ console.log('NEV0R miniapp');
     if (window.qrcode) return Promise.resolve();
     return qrP || (qrP = new Promise(function (ok, no) { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload = ok; s.onerror = function () { qrP = null; no(); }; document.head.appendChild(s); }));
   }
-  function refLink() { const id = (document.getElementById('p-id').textContent || '').trim(); return botShareLink() + (/^\d+$/.test(id) ? '?start=ref_' + id : ''); }
+  function refLink() { const id = (document.getElementById('p-id').textContent || '').trim(); return 'https://t.me/nev0rs_bot' + (/^\d+$/.test(id) ? '?start=ref_' + id : ''); }
   function drawQR(cv, text, ink, bg) {
     const q = qrcode(0, 'M'); q.addData(text); q.make();
     const n = q.getModuleCount(), c = cv.getContext('2d'), S = cv.width, m = 2, u = S / (n + m * 2);
@@ -3402,49 +3413,72 @@ console.log('NEV0R miniapp');
   async function renderCard() {
     try { await document.fonts.load('64px Handjet'); } catch (e) {}
     const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
-    c.fillStyle = '#060606'; c.fillRect(0, 0, W, H);
-    let g = c.createRadialGradient(W / 2, 420, 40, W / 2, 420, 950); g.addColorStop(0, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-    const X = 90, Y = 330, CW = 900, CH = 1160, th = curTheme, light = th === 'chrome', ink = light ? '#0a0a0a' : '#f4f1ea', dim = light ? '#46474c' : '#8d8a83';
-    c.save(); rr(c, X, Y, CW, CH, 64); c.clip();
-    if (th === 'matte') { c.fillStyle = '#0b0b0b'; c.fillRect(X, Y, CW, CH); g = c.createRadialGradient(X + CW / 2, Y - 100, 0, X + CW / 2, Y - 100, 800); g.addColorStop(0, '#242424'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(X, Y, CW, CH); }
+    const T = function (s, x, y, px, col, al, ls) { c.font = px + 'px Handjet, monospace'; c.fillStyle = col; c.textAlign = al || 'center'; if ('letterSpacing' in c) c.letterSpacing = (ls || 0) + 'px'; c.fillText(s, x, y); };
+    let sd = 7; const rnd = function () { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    c.fillStyle = '#050505'; c.fillRect(0, 0, W, H);
+    let g = c.createRadialGradient(W / 2, 760, 40, W / 2, 760, 1150); g.addColorStop(0, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const pts = []; for (let i = 0; i < 48; i++) pts.push([rnd() * W, rnd() * H]);
+    c.lineWidth = 1.2;
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) { const d = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]); if (d < 240) { c.strokeStyle = 'rgba(255,255,255,' + (0.08 * (1 - d / 240)).toFixed(3) + ')'; c.beginPath(); c.moveTo(pts[i][0], pts[i][1]); c.lineTo(pts[j][0], pts[j][1]); c.stroke(); } }
+    pts.forEach(function (p) { c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.arc(p[0], p[1], 2.2, 0, 7); c.fill(); });
+    T('NEV0R', W / 2, 150, 112, '#f4f1ea', 'center', 12); T('ID CARD', W / 2, 205, 38, '#8d8a83', 'center', 16);
+    const X = 80, Y = 270, CW = 920, CH = 1210, R = 72, th = curTheme, light = th === 'chrome', ink = light ? '#0a0a0a' : '#f4f1ea', dim = light ? '#3a3b40' : '#8d8a83';
+    c.save(); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 100; c.shadowOffsetY = 44; rr(c, X, Y, CW, CH, R); c.fillStyle = '#101010'; c.fill(); c.restore();
+    c.save(); rr(c, X, Y, CW, CH, R); c.clip();
+    if (th === 'matte') { c.fillStyle = '#0b0b0b'; c.fillRect(X, Y, CW, CH); g = c.createRadialGradient(X + CW / 2, Y - 100, 0, X + CW / 2, Y - 100, 820); g.addColorStop(0, '#262626'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(X, Y, CW, CH); }
     else if (th === 'carbon') { const tl = document.createElement('canvas'); tl.width = tl.height = 8; const q = tl.getContext('2d'); q.fillStyle = '#121212'; q.fillRect(0, 0, 8, 8); q.lineWidth = 2; q.strokeStyle = 'rgba(255,255,255,.09)'; q.beginPath(); q.moveTo(0, 8); q.lineTo(8, 0); q.stroke(); q.strokeStyle = 'rgba(0,0,0,.55)'; q.beginPath(); q.moveTo(-4, 4); q.lineTo(4, -4); q.moveTo(4, 12); q.lineTo(12, 4); q.stroke(); c.fillStyle = c.createPattern(tl, 'repeat'); c.fillRect(X, Y, CW, CH); }
-    else if (th === 'glass') { g = c.createLinearGradient(X, Y, X + CW, Y + CH); g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(0.45, 'rgba(255,255,255,.05)'); g.addColorStop(1, 'rgba(255,255,255,.13)'); c.fillStyle = '#1a1a1a'; c.fillRect(X, Y, CW, CH); c.fillStyle = g; c.fillRect(X, Y, CW, CH); }
+    else if (th === 'glass') { g = c.createLinearGradient(X, Y, X + CW, Y + CH); g.addColorStop(0, 'rgba(255,255,255,.24)'); g.addColorStop(0.45, 'rgba(255,255,255,.05)'); g.addColorStop(1, 'rgba(255,255,255,.14)'); c.fillStyle = 'rgba(20,20,20,.55)'; c.fillRect(X, Y, CW, CH); c.fillStyle = g; c.fillRect(X, Y, CW, CH); }
     else if (th === 'chrome') { const st = ['#f2f2f4', '#8d8e94', '#fafafb', '#6c6d73', '#e4e4e8', '#5b5c61', '#f0f0f2', '#f2f2f4']; g = c.createConicGradient ? c.createConicGradient(0.6, X + CW / 2, Y + CH * 0.35) : c.createLinearGradient(X, Y, X + CW, Y + CH); st.forEach(function (col, i) { g.addColorStop(i / (st.length - 1), col); }); c.fillStyle = g; c.fillRect(X, Y, CW, CH); }
     else { g = c.createLinearGradient(0, Y, 0, Y + CH); g.addColorStop(0, '#1c1c1c'); g.addColorStop(0.46, '#131313'); g.addColorStop(1, '#0d0d0d'); c.fillStyle = g; c.fillRect(X, Y, CW, CH); }
-    c.restore(); c.lineWidth = 3; c.strokeStyle = light ? 'rgba(0,0,0,.3)' : 'rgba(255,255,255,.16)'; rr(c, X, Y, CW, CH, 64); c.stroke();
-    const cc = calc(), u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {}, cx = X + CW / 2, nm = document.getElementById('p-name').textContent || 'NEV0R';
-    c.textAlign = 'center'; c.fillStyle = '#f4f1ea'; c.font = '96px Handjet, monospace'; c.fillText('NEV0R', W / 2, 220);
-    c.textAlign = 'left'; c.fillStyle = dim; c.font = '44px Handjet, monospace'; c.fillText('LVL ' + cc.lvl, X + 60, Y + 100);
-    const av = u.photo_url ? await loadImg(u.photo_url) : null;
-    c.save(); c.beginPath(); c.arc(cx, Y + 330, 150, 0, 7); c.clip();
-    if (av) c.drawImage(av, cx - 150, Y + 180, 300, 300); else { c.fillStyle = light ? '#cfd0d4' : '#1f1f1f'; c.fillRect(cx - 150, Y + 180, 300, 300); c.fillStyle = ink; c.textAlign = 'center'; c.font = '150px Handjet, monospace'; c.fillText((nm[0] || 'n').toLowerCase(), cx, Y + 380); }
-    c.restore(); c.textAlign = 'center'; c.fillStyle = ink; c.font = '84px Handjet, monospace'; c.fillText(nm, cx, Y + 590);
-    c.fillStyle = dim; c.font = '46px Handjet, monospace'; c.fillText(document.getElementById('p-username').textContent || '', cx, Y + 650);
-    c.fillStyle = ink; c.font = '150px Handjet, monospace'; c.fillText(String(cc.lvl), cx, Y + 830);
-    c.fillStyle = dim; c.font = '44px Handjet, monospace'; c.fillText(TITLES[Math.min(cc.lvl - 1, TITLES.length - 1)], cx, Y + 890);
-    c.fillStyle = light ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.12)'; rr(c, X + 100, Y + 930, CW - 200, 14, 7); c.fill();
-    c.fillStyle = ink; rr(c, X + 100, Y + 930, Math.max(30, (CW - 200) * clamp((cc.xp - cc.lo) / (cc.hi - cc.lo), 0, 1)), 14, 7); c.fill();
-    try { await qrReady(); const qc = document.createElement('canvas'); qc.width = qc.height = 440; drawQR(qc, refLink(), '#0b0b0b', '#f4f1ea'); c.save(); rr(c, X + 70, Y + CH - 270, 200, 200, 22); c.clip(); c.drawImage(qc, X + 70, Y + CH - 270, 200, 200); c.restore();
-      c.textAlign = 'left'; c.fillStyle = ink; c.font = '44px Handjet, monospace'; c.fillText('ПРИГЛАСИТЬ', X + 300, Y + CH - 190); c.fillStyle = dim; c.font = '36px Handjet, monospace'; c.fillText('ОТСКАНИРУЙТЕ, ЧТОБЫ ВОЙТИ', X + 300, Y + CH - 140); } catch (e) {}
+    if (!light) { g = c.createLinearGradient(0, Y, 0, Y + CH * 0.26); g.addColorStop(0, 'rgba(255,255,255,.09)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(X, Y, CW, CH * 0.26); }
+    for (let i = 0; i < 3600; i++) { c.fillStyle = 'rgba(' + (light ? '0,0,0' : '255,255,255') + ',' + (rnd() * 0.035).toFixed(3) + ')'; c.fillRect(X + rnd() * CW, Y + rnd() * CH, 1.6, 1.6); }
+    c.restore(); c.lineWidth = 3; c.strokeStyle = light ? 'rgba(0,0,0,.3)' : 'rgba(255,255,255,.15)'; rr(c, X, Y, CW, CH, R); c.stroke();
+    const cc = calc(), u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {}, cx = X + CW / 2, cy = Y + 400, AR = 175;
+    const nm = (document.getElementById('p-name').textContent || 'NEV0R').trim(), un = (document.getElementById('p-username').textContent || '').trim();
+    T('NEV0R · ID CARD', X + 70, Y + 110, 32, dim, 'left', 8);
+    let av = null;
+    if (u.photo_url) { av = await loadImg(u.photo_url); if (!av) { try { const r = await fetch(u.photo_url); av = await loadImg(URL.createObjectURL(await r.blob())); } catch (e) {} } }
+    c.strokeStyle = light ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.28)'; c.lineWidth = 3; c.beginPath(); c.arc(cx, cy, AR + 24, 0, 7); c.stroke();
+    c.save(); c.beginPath(); c.arc(cx, cy, AR, 0, 7); c.clip();
+    if (av) c.drawImage(av, cx - AR, cy - AR, AR * 2, AR * 2);
+    else { g = c.createRadialGradient(cx - 50, cy - 70, 10, cx, cy, AR); g.addColorStop(0, light ? '#ffffff' : '#343434'); g.addColorStop(1, light ? '#b9bac0' : '#111'); c.fillStyle = g; c.fillRect(cx - AR, cy - AR, AR * 2, AR * 2); T((nm[0] || 'N').toUpperCase(), cx, cy + 75, 230, ink, 'center', 0); }
+    c.restore();
+    T(nm, cx, Y + 735, 104, ink, 'center', 3); T(un, cx, Y + 797, 48, dim, 'center', 3);
+    c.fillStyle = light ? 'rgba(0,0,0,.2)' : 'rgba(255,255,255,.12)'; c.fillRect(X + 120, Y + 855, CW - 240, 2);
+    T('LVL ' + cc.lvl, cx, Y + 990, 134, ink, 'center', 6); T(TITLES[Math.min(cc.lvl - 1, TITLES.length - 1)], cx, Y + 1050, 46, dim, 'center', 12);
+    const bw = CW - 240, fr = clamp((cc.xp - cc.lo) / ((cc.hi - cc.lo) || 1), 0, 1);
+    c.fillStyle = light ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.12)'; rr(c, X + 120, Y + 1092, bw, 14, 7); c.fill();
+    c.fillStyle = ink; rr(c, X + 120, Y + 1092, Math.max(28, bw * fr), 14, 7); c.fill();
+    T(Math.round(cc.xp) + ' / ' + cc.hi + ' XP', cx, Y + 1165, 38, dim, 'center', 6);
     const items = window.nevSt ? nevSt.items() : [], k = CW / (identity.offsetWidth || CW);
-    for (const m of items) { const im = await loadImg(m.s.img); if (!im) continue; const sz = m.s.s * k; c.save(); c.translate(X + m.s.x / 100 * CW, Y + m.s.y / 100 * CH); c.rotate((m.s.r || 0) * Math.PI / 180); if (m.s.f) c.scale(-1, 1); c.drawImage(im, -sz / 2, -sz / 2, sz, sz); c.restore(); }
+    for (const m of items) { const im = await loadImg(m.s.img); if (!im) continue; const sz = m.s.s * k;
+      c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 34; c.shadowOffsetY = 12; c.translate(X + m.s.x / 100 * CW, Y + m.s.y / 100 * CH); c.rotate((m.s.r || 0) * Math.PI / 180); if (m.s.f) c.scale(-1, 1); c.drawImage(im, -sz / 2, -sz / 2, sz, sz); c.restore(); }
+    try { await qrReady(); const qc = document.createElement('canvas'); qc.width = qc.height = 440; drawQR(qc, refLink(), '#0b0b0b', '#f4f1ea');
+      c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 40; rr(c, X, 1570, 210, 210, 28); c.fillStyle = '#f4f1ea'; c.fill(); c.restore();
+      c.save(); rr(c, X, 1570, 210, 210, 28); c.clip(); c.drawImage(qc, X, 1570, 210, 210); c.restore(); } catch (e) {}
+    T('ВСТУПАЙ В NEV0R', X + 255, 1640, 58, '#f4f1ea', 'left', 5); T('@nev0rs_bot', X + 255, 1702, 46, '#8d8a83', 'left', 3); T('+60 XP ЗА ДРУГА', X + 255, 1756, 36, '#8d8a83', 'left', 6);
     return new Promise(function (r) { cv.toBlob(r, 'image/png'); });
   }
+  let shBlob = null;
   const shOv = document.createElement('div'); shOv.className = 'st-overlay'; shOv.id = 'sh-overlay';
-  shOv.innerHTML = '<div class="st-sheet"><div class="st-sheet-head"><span>КАРТОЧКА ДЛЯ СТОРИС</span><button id="sh-close">ЗАКРЫТЬ</button></div><img id="sh-img" alt=""><div class="sh-note">УДЕРЖИВАЙТЕ КАРТИНКУ, ЧТОБЫ СОХРАНИТЬ, И ВЫЛОЖИТЕ В СТОРИС</div><button class="st-upload" id="sh-copy">СКОПИРОВАТЬ ССЫЛКУ-ПРИГЛАШЕНИЕ</button></div>';
+  shOv.innerHTML = '<div class="st-sheet"><div class="st-sheet-head"><span>КАРТОЧКА</span><button id="sh-close">ЗАКРЫТЬ</button></div><img id="sh-img" alt=""><div class="sh-row"><button class="sh-btn" id="sh-go">ПОДЕЛИТЬСЯ</button><button class="sh-btn" id="sh-copy">ССЫЛКА</button></div><div class="sh-note">УДЕРЖИВАЙТЕ КАРТИНКУ, ЧТОБЫ СОХРАНИТЬ</div></div>';
   document.body.appendChild(shOv);
   shOv.addEventListener('click', function (e) { if (e.target === shOv || e.target.id === 'sh-close') shOv.classList.remove('show'); });
   document.getElementById('sh-copy').addEventListener('click', function () { copyText(refLink()); toast('Ссылка скопирована'); haptic('success'); });
+  document.getElementById('sh-go').addEventListener('click', async function () {
+    haptic('medium'); const link = refLink(), text = 'Моя карточка NEV0R · LVL ' + calc().lvl;
+    try { const file = new File([shBlob], 'nev0r-card.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: text + '\n' + link }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    if (tg && tg.openTelegramLink) tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text)); else { copyText(link); toast('Ссылка скопирована'); }
+  });
   async function shareCard() {
-    haptic('medium'); toast('Готовлю карточку…');
-    let blob; try { blob = await renderCard(); } catch (e) { blob = null; }
+    const b = document.getElementById('sh-add'); if (b.dataset.busy) return; b.dataset.busy = '1'; const t0 = b.textContent; b.textContent = '· · ·'; haptic('medium');
+    let blob = null; try { blob = await renderCard(); } catch (e) {}
+    b.textContent = t0; delete b.dataset.busy;
     if (!blob) { toast('Не удалось создать картинку'); haptic('error'); return; }
-    const link = refLink(), text = 'Моя карточка NEV0R · LVL ' + calc().lvl;
-    if (STORY_UPLOAD && tg && tg.shareToStory) { try { const r = await fetch(STORY_UPLOAD, { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: blob }); const j = await r.json(); tg.shareToStory(j.url, { text: text, widget_link: { url: link, name: 'NEV0R' } }); return; } catch (e) {} }
-    try { const file = new File([blob], 'nev0r-card.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: text + ' ' + link }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-    document.getElementById('sh-img').src = URL.createObjectURL(blob); shOv.classList.add('show');
+    shBlob = blob; const im = document.getElementById('sh-img'); if (im.dataset.u) URL.revokeObjectURL(im.dataset.u);
+    im.dataset.u = URL.createObjectURL(blob); im.src = im.dataset.u; shOv.classList.add('show'); haptic('light');
   }
-  mkTop('sh-add', 'STORY', shareCard);
+  mkTop('sh-add', 'SHARE', shareCard);
 
   (function () { let s = 'void'; try { s = localStorage.getItem(TK) || 'void'; } catch (e) {} const th = THEMES.find(x => x.id === s); applyTheme(th && th.ok(calc()) ? s : 'void', false); thUnlockCheck(); })();
 })();
