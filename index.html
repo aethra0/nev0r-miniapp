@@ -687,7 +687,7 @@ html.lite .card::before,html.lite .card::after{display:none}
 html.lite .panel{will-change:auto}
 
 /* ===== v21.0.5 · lighting cleanup + smoother theme change ===== */
-.identity>.holo,.identity::after{display:none!important}
+.identity::after{display:none!important}
 .th-bg[data-t=carbon]::after,.th-sw[data-t=carbon]::after{display:none}
 .th-sweep{display:none}
 .identity h2,.identity .uname,.identity .ver-label,.identity .lvl-chip{transition:color 1s ease,border-color 1s ease,background-color 1s ease}
@@ -775,6 +775,36 @@ html.modal-open,html.modal-open body{overflow:hidden!important}
 .identity>.rar-tag{font-size:10px;color:var(--text);opacity:.75}
 .lvl-chip{font-size:11px;color:var(--text)}
 html.lite .st-jig,html.lite .avatar-halo{animation:none!important}
+
+/* ===== v21.4 Motion & Physics ===== */
+.identity>.holo::before{inset:0;mix-blend-mode:normal;opacity:calc(.6 + var(--hi)*.4);
+  background:radial-gradient(78% 62% at calc(var(--hx)*1%) calc(var(--hy)*1%),rgba(255,255,255,.085),rgba(255,255,255,.03) 46%,transparent 76%)}
+.identity>.holo::after{mix-blend-mode:normal;padding:1.5px;opacity:calc(.4 + var(--hi)*.4);
+  background:radial-gradient(62% 46% at calc(var(--hx)*1%) calc(var(--hy)*1%),rgba(255,255,255,.55),rgba(255,255,255,.12) 55%,transparent 82%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* depth layers (one orientation source: --px/--py) */
+.identity>*:has(>.st-el){translate:calc(var(--px,0)*10px) calc(var(--py,0)*10px)}
+#avatar-wrap{translate:calc(var(--px,0)*6px) calc(var(--py,0)*6px)}
+.identity>.web-canvas{translate:calc(var(--px,0)*-3px) calc(var(--py,0)*-3px)}
+.identity h2,.identity .uname{translate:calc(var(--px,0)*1.5px) calc(var(--py,0)*1.5px)}
+.identity.grav>*:has(>.st-el){translate:none}
+html.lite .identity>*:has(>.st-el),html.lite #avatar-wrap,html.lite .identity>.web-canvas,html.lite .identity h2,html.lite .identity .uname{translate:none!important}
+@media (prefers-reduced-motion:reduce){.identity>*:has(>.st-el),#avatar-wrap,.identity>.web-canvas,.identity h2,.identity .uname{translate:none!important}}
+.identity.lvlup{animation:lvlPulse .9s ease-out}
+@keyframes lvlPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 30px rgba(255,255,255,0)}}
+/* microinteractions */
+.chip-q,.send-btn,.st-add,.sh-btn,.reset-btn,.id-chip,.mrow,.nav button{transition:transform .5s cubic-bezier(.34,1.56,.64,1),background-color .25s ease,border-color .25s ease,box-shadow .25s ease,color .25s ease}
+.chip-q:active,.send-btn:active,.st-add:active,.sh-btn:active,.reset-btn:active,.id-chip:active{transform:scale(.95);border-color:rgba(255,255,255,.35);transition-duration:.12s}
+.nav button.active{transform:scale(1.07)}
+.sw{transition:background-color .28s ease,border-color .28s ease}
+.st-overlay.show{animation:ovIn .3s ease both}
+.st-overlay.show .st-sheet{animation:shIn .4s cubic-bezier(.22,1,.36,1) both}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+@keyframes shIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+/* ambient visualizer */
+#amb{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.4s ease}
+#amb.on{opacity:1}
+html.lite #amb{display:none}
 </style>
 </head>
 <body>
@@ -1587,7 +1617,7 @@ function skyPause(reason, on) {
 
 /* ================= Card tilt: volumetric, alive ================= */
 (function cardTilt() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  return;   // replaced by the spring controller at the end of the script
   document.querySelectorAll('[data-tilt]').forEach(card => {
     let raf = null;
     function onMove(e) {
@@ -2942,7 +2972,7 @@ console.log('NEV0R miniapp');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TICKS = true;                               // soft haptic "clicks" while tilting the card
   const RANGE = 22 * D2R;
-  let fa = 0, fv = 0, fT = 0, fFace = 0, lfk = '', lastB = 0, lastG = 0, freezeC = false, holoShown = false, raf = 0, src = null, permTried = false;
+  let lpx = '', lpy = '', fa = 0, fv = 0, fT = 0, fFace = 0, lfk = '', lastB = 0, lastG = 0, freezeC = false, holoShown = false, raf = 0, src = null, permTried = false;
   let tx = 0, ty = 0, cx = 0, cy = 0, vx = 0, vy = 0, b0 = null, g0 = null;
   let pTarget = null, introAt = 0, lastT = 0, lastTick = 0, lastStep = 0;
 
@@ -3022,7 +3052,11 @@ console.log('NEV0R miniapp');
     fv += ((fT - fa) * FK - fv * FC) * dt; fa += fv * dt;
     const face = (((Math.floor((fa + 90) / 180)) % 2) + 2) % 2;
     if (face !== fFace) { fFace = face; identity.classList.toggle('flipped', !!face); if (holoShown) haptic('soft'); }
-    if (holoShown) { applyHolo(cx, cy); tick(now); }
+    if (holoShown) {
+      applyHolo(cx, cy); tick(now);
+      const sx = clamp(cx, -1, 1).toFixed(2), sy = clamp(cy, -1, 1).toFixed(2);
+      if (sx !== lpx || sy !== lpy) { lpx = sx; lpy = sy; identity.style.setProperty('--px', sx); identity.style.setProperty('--py', sy); }
+    }
     const k = fa.toFixed(2);
     if (k !== lfk) {
       lfk = k;
@@ -3323,23 +3357,25 @@ console.log('NEV0R miniapp');
   /* ---------------- STICKER PHYSICS: gravity + soft spring return ---------------- */
   const P = { o: [], run: 0, grav: false, last: 0, gx: 0, gy: 0 };
   const pb = i => P.o[i] || (P.o[i] = { x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0 });
-  function pwake() { if (!P.run) { P.run = 1; P.last = performance.now(); requestAnimationFrame(pstep); } }
+  function pwake() { if (!P.run) { P.run = 1; P.last = performance.now(); nevMotion.add('phys', pstep); } }
   function shake() {}
   function pstep(now) {
-    if (document.hidden) { P.run = 0; return; }
+    if (document.hidden) { P.run = 0; return false; }
     const frame = Math.min(0.033, (now - P.last) / 1000 || 0.016); P.last = now;
     const it = window.nevSt ? nevSt.items() : [], W = identity.offsetWidth, H = identity.offsetHeight;
     const tgt = P.grav ? (pTarget || { x: tx, y: ty }) : { x: 0, y: 0 }, sm = 1 - Math.exp(-frame * 7);
     P.gx += (tgt.x - P.gx) * sm; P.gy += (tgt.y - P.gy) * sm;
     const gxv = clamp(P.gx * 1.25, -1, 1), gyv = clamp(P.gy * 1.25, -1, 1), N = 3, dt = frame / N;
-    P.f = (P.f || 0) + 1; if (P.grav && (P.f % 30 === 1 || !P.obs)) P.obs = pobs();
+    const jerk = Math.abs(gxv - (P.pgx || 0)) + Math.abs(gyv - (P.pgy || 0)); P.pgx = gxv; P.pgy = gyv;
+    if (P.grav && jerk > 0.04) it.forEach(function (m, i) { pb(i).w += (Math.random() - 0.5) * jerk * 700; });
     for (let st = 0; st < N; st++) {
       it.forEach(function (m, i) {
         const b = pb(i), s0 = m.s; if (!m.el) return;
         if (nevSt.editing() === s0.pid) { b.x = b.y = b.vx = b.vy = 0; return; }
         const hx = s0.x / 100 * W, hy = s0.y / 100 * H, r = s0.s * 0.45; let ax, ay;
         if (P.grav) { ax = gxv * 1100; ay = gyv * 1100; const dr = Math.exp(-1.9 * dt); b.vx *= dr; b.vy *= dr; }
-        else { ax = -b.x * 34 - b.vx * 5.2; ay = -b.y * 34 - b.vy * 5.2; b.w += (-b.a * 50 - b.w * 7) * dt; }
+        else if (b.dl > 0) { b.dl -= dt; ax = ay = 0; const dd = Math.exp(-1.2 * dt); b.vx *= dd; b.vy *= dd; }
+        else { const mm = b.m || 1, kk = 62, cd = 2 * 0.46 * Math.sqrt(kk * mm); ax = (-kk * b.x - cd * b.vx) / mm; ay = (-kk * b.y - cd * b.vy) / mm; b.w += (-b.a * 50 - b.w * 6) * dt; }
         b.vx += ax * dt; b.vy += ay * dt;
         const spd = Math.hypot(b.vx, b.vy), VM = P.grav ? 520 : 800; if (spd > VM) { b.vx *= VM / spd; b.vy *= VM / spd; }
         b.x += b.vx * dt; b.y += b.vy * dt;
@@ -3364,7 +3400,7 @@ console.log('NEV0R miniapp');
           const nx = dx / d, ny = dy / d, ma = ra * ra, mb = rb * rb, k = ov * 0.8 / (ma + mb);
           a.x -= nx * k * mb; a.y -= ny * k * mb; b.x += nx * k * ma; b.y += ny * k * ma;
           const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-          if (vn < 0) { const J = -1.35 * vn / (1 / ma + 1 / mb); a.vx -= J * nx / ma; a.vy -= J * ny / ma; b.vx += J * nx / mb; b.vy += J * ny / mb; }
+          if (vn < 0) { const J = -1.35 * vn / (1 / ma + 1 / mb); a.vx -= J * nx / ma; a.vy -= J * ny / ma; b.vx += J * nx / mb; b.vy += J * ny / mb; a.w += vn * 0.6; b.w -= vn * 0.6; }
         }
       }
     }
@@ -3376,7 +3412,8 @@ console.log('NEV0R miniapp');
       if (rest) { b.x = b.y = b.vx = b.vy = b.a = b.w = 0; m.el.style.translate = ''; if (m.el.firstChild) m.el.firstChild.style.rotate = ''; }
       else { m.el.style.translate = b.x.toFixed(1) + 'px ' + b.y.toFixed(1) + 'px'; if (m.el.firstChild) m.el.firstChild.style.rotate = b.a.toFixed(1) + 'deg'; }
     });
-    if (rest) P.run = 0; else requestAnimationFrame(pstep);
+    if (rest) { P.run = 0; return false; }
+    return true;
   }
   let gA = [0, 0, 9.8], lastShake = 0, shakeOn = false;
   function onAcc(x, y, z) {
@@ -3412,8 +3449,8 @@ console.log('NEV0R miniapp');
   const addBtn = document.getElementById('st-add');
   function mkTop(id, label, fn) { const b = document.createElement('button'); b.className = 'st-add'; b.id = id; b.textContent = label; b.style.marginLeft = '6px'; b.addEventListener('click', fn); (mkTop.last || addBtn).after(b); mkTop.last = b; return b; }
   function setGrav(on) {
-    P.grav = on; freezeC = on; P.gx = P.gy = 0; P.obs = on ? pobs() : null; if (on) { b0 = lastB; g0 = lastG; if (!src) startSensors(); P.o.forEach(function (b) { b.vx += (Math.random() - 0.5) * 60; b.vy += (Math.random() - 0.5) * 60; }); }
-    else P.o.forEach(function (b) { b.vx *= 1.15; b.vy *= 1.15; });
+    P.grav = on; freezeC = on; P.gx = P.gy = 0; identity.classList.toggle('grav', on); P.obs = null; if (on) { b0 = lastB; g0 = lastG; if (!src) startSensors(); P.o.forEach(function (b) { b.vx += (Math.random() - 0.5) * 60; b.vy += (Math.random() - 0.5) * 60; }); }
+    else P.o.forEach(function (b, i) { b.dl = 0.03 + i * 0.045; b.m = 0.9 + (i % 3) * 0.12; });
     gvBtn.textContent = on ? 'GRAVITY · ON' : 'GRAVITY'; gvBtn.style.color = on ? '#f4f1ea' : ''; haptic('medium'); pwake();
   }
 
@@ -3579,7 +3616,7 @@ console.log('NEV0R miniapp');
   const n2rf = document.createElement('div'); n2rf.className = 'rar-frame'; identity.appendChild(n2rf);
   const n2rt = document.createElement('div'); n2rt.className = 'rar-tag'; identity.appendChild(n2rt);
   function applyRarity() { const r = n2rar(calc().lvl); identity.dataset.rarity = r.toLowerCase(); n2rt.textContent = r; }
-  function lvlLog() { applyRarity(); const l = calc().lvl; if (stats.llv && l > stats.llv) { n2log('lvl', 'Новый уровень · LVL ' + l + ' · ' + n2rar(l)); haptic('success'); } if (stats.llv !== l) { stats.llv = l; saveStats(); } }
+  function lvlLog() { applyRarity(); const l = calc().lvl; if (stats.llv && l > stats.llv) { n2log('lvl', 'Новый уровень · LVL ' + l + ' · ' + n2rar(l)); haptic('success'); identity.classList.remove('lvlup'); void identity.offsetWidth; identity.classList.add('lvlup'); setTimeout(function () { identity.classList.remove('lvlup'); }, 1000); } if (stats.llv !== l) { stats.llv = l; saveStats(); } }
 
   const N2LG = 'nev0r_log_v1', n2feed = document.createElement('section'); n2feed.className = 'act'; n2g('panel-home').appendChild(n2feed);
   function n2get() { try { return JSON.parse(localStorage.getItem(N2LG)) || []; } catch (e) { return []; } }
@@ -3792,6 +3829,83 @@ async function orderFromChat() {
     const mark = function () { if (p.classList.contains('active') && !p.dataset.s) { p.dataset.s = '1'; setTimeout(function () { p.classList.add('seen'); }, 700); } };
     new MutationObserver(mark).observe(p, { attributes: true, attributeFilter: ['class'] }); mark();
   });
+})();
+
+/* ===== Motion Controller: one rAF for menu springs, sticker physics, ambient ===== */
+const nevMotion = window.nevMotion = (function () {
+  const tasks = new Map(); let raf = 0, last = 0;
+  function run(now) {
+    raf = 0; if (document.hidden) return;
+    const dt = Math.min(0.033, (now - last) / 1000 || 0.016); last = now;
+    tasks.forEach(function (fn, id) { if (fn(now, dt) === false) tasks.delete(id); });
+    if (tasks.size) raf = requestAnimationFrame(run);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && tasks.size && !raf) { last = performance.now(); raf = requestAnimationFrame(run); } });
+  return { add: function (id, fn) { tasks.set(id, fn); if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(run); } } };
+})();
+
+/* ===== Menu card spring: max 3.5deg, overshoot, settles ~0.45s ===== */
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const K = 220, C = 16, MAXA = 3.5;
+  const cards = Array.from(document.querySelectorAll('[data-tilt]')).filter(function (c) { return !c.classList.contains('identity'); }).map(function (el) {
+    el.style.transition = 'border-color .3s ease'; return { el: el, rx: 0, ry: 0, vx: 0, vy: 0, tx: 0, ty: 0, down: false, lx: '', ly: '' };
+  });
+  function step(now, dt) {
+    let busy = false;
+    cards.forEach(function (s) {
+      s.vx += ((s.tx - s.rx) * K - s.vx * C) * dt; s.vy += ((s.ty - s.ry) * K - s.vy * C) * dt; s.rx += s.vx * dt; s.ry += s.vy * dt;
+      if (!s.down && Math.abs(s.rx) < 0.01 && Math.abs(s.ry) < 0.01 && Math.abs(s.vx) < 0.05 && Math.abs(s.vy) < 0.05) { s.rx = s.ry = s.vx = s.vy = 0; } else busy = true;
+      const a = s.rx.toFixed(2), b = s.ry.toFixed(2);
+      if (a !== s.lx || b !== s.ly) { s.lx = a; s.ly = b; s.el.style.setProperty('--rx', a + 'deg'); s.el.style.setProperty('--ry', b + 'deg'); }
+    });
+    return busy;
+  }
+  function move(s, e) {
+    const r = s.el.getBoundingClientRect(), px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    s.ty = Math.max(-MAXA, Math.min(MAXA, (px - 0.5) * 7)); s.tx = Math.max(-MAXA, Math.min(MAXA, (0.5 - py) * 7));
+    s.el.style.setProperty('--gx', (px * 100).toFixed(1) + '%'); s.el.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+    if (!s.down) { s.down = true; s.el.classList.add('tilting'); }
+    nevMotion.add('menu', step);
+  }
+  function release(s) { if (!s.down) return; s.down = false; s.tx = s.ty = 0; s.el.classList.remove('tilting'); nevMotion.add('menu', step); }
+  cards.forEach(function (s) {
+    s.el.addEventListener('pointerdown', function (e) { move(s, e); }, { passive: true });
+    s.el.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' || s.down || e.buttons === 0) move(s, e); }, { passive: true });
+    ['pointerleave', 'pointerup', 'pointercancel'].forEach(function (n) { s.el.addEventListener(n, function () { release(s); }, { passive: true }); });
+  });
+  ['pointerup', 'pointercancel', 'blur'].forEach(function (n) { window.addEventListener(n, function () { cards.forEach(release); }, { passive: true }); });
+})();
+
+/* ===== Ambient visualizer: one low-res canvas, 30 fps, off in lite / reduced motion / hidden ===== */
+(function () {
+  const root = document.documentElement;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.createElement('canvas'); cv.id = 'amb'; document.body.appendChild(cv); const c = cv.getContext('2d');
+  const S = 0.5; let W = 0, H = 0, last = 0, act = 0.75, lastTap = performance.now(); const pulses = [];
+  const blobs = Array.from({ length: 6 }, function () { return { x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 0.02, vy: (Math.random() - 0.5) * 0.02, r: 0.3 + Math.random() * 0.25 }; });
+  function size() { W = cv.width = Math.round(innerWidth * S); H = cv.height = Math.round(innerHeight * S); }
+  size(); addEventListener('resize', size);
+  document.addEventListener('pointerdown', function (e) { lastTap = performance.now(); if (pulses.length < 4) pulses.push({ x: e.clientX * S, y: e.clientY * S, t: 0 }); }, { passive: true, capture: true });
+  function level() { const p = document.querySelector('.panel.active'); return p && p.id === 'panel-profile' ? 1 : p && p.id === 'panel-ai' ? 0.55 : 0.75; }
+  function step(now) {
+    if (root.classList.contains('lite')) { cv.classList.remove('on'); return false; }
+    if (now - last < 33) return true; const d = Math.min(0.1, (now - last) / 1000); last = now;
+    act += (level() * ((now - lastTap) / 1000 > 8 ? 0.3 : 1) - act) * 0.04;
+    c.clearRect(0, 0, W, H);
+    blobs.forEach(function (b) {
+      b.x += b.vx * d; b.y += b.vy * d; if (b.x < 0 || b.x > 1) b.vx *= -1; if (b.y < 0 || b.y > 1) b.vy *= -1;
+      const g = c.createRadialGradient(b.x * W, b.y * H, 0, b.x * W, b.y * H, b.r * W);
+      g.addColorStop(0, 'rgba(235,232,226,' + (0.05 * act).toFixed(3) + ')'); g.addColorStop(1, 'rgba(235,232,226,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    });
+    c.lineWidth = 1; c.strokeStyle = 'rgba(235,232,226,' + (0.04 * act).toFixed(3) + ')';
+    for (let i = 0; i < 3; i++) { c.beginPath(); for (let x = 0; x <= W; x += 12) { const y = H * (0.25 + 0.25 * i) + Math.sin(x * 0.012 + now * 0.0003 * (i + 1)) * 16; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
+    for (let i = pulses.length - 1; i >= 0; i--) { const p = pulses[i]; p.t += d * 1.4; if (p.t >= 1) { pulses.splice(i, 1); continue; } c.strokeStyle = 'rgba(235,232,226,' + (0.16 * (1 - p.t) * act).toFixed(3) + ')'; c.beginPath(); c.arc(p.x, p.y, 8 + 70 * p.t, 0, 6.2832); c.stroke(); }
+    return true;
+  }
+  const start = function () { if (!root.classList.contains('lite')) { cv.classList.add('on'); nevMotion.add('amb', step); } };
+  new MutationObserver(start).observe(root, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(start, 700);
 })();
 </script>
 </body>
