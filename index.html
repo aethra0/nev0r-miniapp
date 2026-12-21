@@ -1461,8 +1461,8 @@ if (tg) {
 }
 
 /* ===== version: single source of truth (edit via bump_version.py) ===== */
-const APP_VERSION = '22.3.3';
-const APP_CODENAME = 'CORE OWNER';
+const APP_VERSION = '22.3.4';
+const APP_CODENAME = 'CORE OWNER · MATERIAL MOTION';
 (function () { const el = document.getElementById('ver-label'); if (el) el.textContent = 'v' + APP_VERSION + ' · ' + APP_CODENAME; })();
 
 function haptic(kind) {
@@ -3407,7 +3407,9 @@ console.log('NEV0R miniapp');
   if (NEV_OWNER) {
     const ownerStyle = document.createElement('style');
     ownerStyle.textContent = `
-      #nev-owner-trigger{position:fixed;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:99990;border:1px solid rgba(220,205,160,.45);background:rgba(12,12,13,.9);color:#e9dfc2;border-radius:999px;padding:10px 14px;font:700 10px/1.1 var(--mono,monospace);letter-spacing:1.6px;box-shadow:0 8px 30px #0008;backdrop-filter:blur(16px)}
+      #nev-owner-trigger{display:none!important}
+      .identity .nev-owner-mark{position:absolute;z-index:40;top:16px;left:16px;right:auto;bottom:auto;padding:7px 11px;border:1px solid rgba(220,205,160,.58);border-radius:999px;background:linear-gradient(145deg,rgba(18,18,18,.9),rgba(5,5,6,.72));color:#f0e5c4;font:700 9px/1 var(--mono,monospace);letter-spacing:1.7px;pointer-events:auto;cursor:pointer;box-shadow:0 4px 16px #0005;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .25s ease,border-color .25s ease,background .25s ease}
+      .identity .nev-owner-mark:active{transform:scale(.96);border-color:rgba(240,225,180,.9)}
       #nev-owner-panel{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.72);backdrop-filter:blur(14px)}
       #nev-owner-panel.open{display:flex}#nev-owner-panel .owner-sheet{width:min(420px,100%);border:1px solid rgba(220,205,160,.3);border-radius:22px;padding:22px;background:linear-gradient(145deg,#191919,#090909);color:#f1eee7;box-shadow:0 24px 80px #000b;font-family:inherit}
       #nev-owner-panel .owner-kicker{font:10px var(--mono,monospace);letter-spacing:2px;color:#c9b986}#nev-owner-panel h2{margin:10px 0 6px;font-size:23px;letter-spacing:1px}#nev-owner-panel p{color:#aaa;font-size:12px;line-height:1.5}
@@ -3415,14 +3417,59 @@ console.log('NEV0R miniapp');
       #nev-owner-panel button{width:100%;border:1px solid #ffffff2b;border-radius:12px;padding:12px;background:#eee;color:#111;font-weight:700;margin-top:8px}#nev-owner-panel button.secondary{background:#ffffff0b;color:#eee}
       .identity .nev-owner-mark{position:absolute;z-index:30;top:12px;left:12px;padding:6px 9px;border:1px solid rgba(220,205,160,.5);border-radius:99px;background:rgba(10,10,10,.72);color:#e8d9ae;font:9px var(--mono,monospace);letter-spacing:1.5px;pointer-events:none}
     `;
+
+    ownerStyle.textContent += `
+      /* OWNER card: one clear status, no ordinary progression label. */
+      .identity.nev-is-owner>.lvl-chip,.identity.nev-is-owner>.rar-tag,.identity.nev-is-owner>.rar-frame{display:none!important}
+      .identity.nev-is-owner .bf-lvl,.identity.nev-is-owner .bf-bar,.identity.nev-is-owner .bf-xpt{display:none!important}
+      .identity.nev-is-owner .nev-owner-mark{display:inline-flex;align-items:center;justify-content:center;min-height:27px}
+      /* Animated, physically layered materials. The motion follows card tilt variables. */
+      .identity>.th-bg{transform:translateZ(-2px);transform-style:preserve-3d;overflow:hidden;will-change:background-position,filter}
+      .identity>.th-bg::before,.identity>.th-bg::after{content:"";position:absolute;inset:-35%;pointer-events:none;transform:translate3d(calc(var(--px,0)*-10px),calc(var(--py,0)*-8px),18px);mix-blend-mode:screen}
+      .identity>.th-bg::after{inset:-15%;opacity:.48;mix-blend-mode:overlay}
+      .identity[data-theme=titanium]>.th-bg{background:linear-gradient(112deg,#111820 0%,#8795a1 12%,#293642 25%,#dce4e8 40%,#4c5b66 54%,#b8c5cc 70%,#17212b 100%);background-size:230% 230%;animation:nevTitanium 11s ease-in-out infinite alternate}
+      .identity[data-theme=titanium]>.th-bg::before{background:linear-gradient(118deg,transparent 25%,rgba(255,255,255,.62) 43%,rgba(160,205,225,.12) 48%,transparent 62%);background-size:220% 100%;animation:nevSweep 7s ease-in-out infinite}
+      .identity[data-theme=titanium]>.th-bg::after{background:repeating-linear-gradient(105deg,rgba(255,255,255,.10) 0 1px,transparent 1px 5px);opacity:.28}
+      .identity[data-theme=platinum]>.th-bg{background:linear-gradient(125deg,#5b626c,#f4f6f8 18%,#9ba4ad 32%,#fff 48%,#89939d 64%,#e8edf1 80%,#505862);background-size:250% 250%;animation:nevPlatinum 9s ease-in-out infinite alternate}
+      .identity[data-theme=platinum]>.th-bg::before{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.85) 48%,transparent 59%);animation:nevSweep 5.5s ease-in-out infinite}
+      .identity[data-theme=iridium]>.th-bg{background:linear-gradient(130deg,#10151e,#596779 18%,#c6d0dc 31%,#303b4b 46%,#aebaca 61%,#222c39 76%,#0b1119);background-size:260% 260%;animation:nevIridium 13s ease-in-out infinite alternate}
+      .identity[data-theme=iridium]>.th-bg::before{background:radial-gradient(ellipse at 30% 35%,rgba(160,205,255,.42),transparent 38%),linear-gradient(70deg,transparent 35%,rgba(255,255,255,.55) 49%,transparent 61%);animation:nevIridGlow 8s ease-in-out infinite alternate}
+      .identity[data-theme=hologram]>.th-bg{background:conic-gradient(from var(--holo-angle,0deg) at 50% 50%,#e8e8ed,#8b9bb4,#d6a8d7,#7bb9c2,#f4e3bf,#7887a5,#e8e8ed);background-size:180% 180%;animation:nevHolo 12s linear infinite}
+      .identity[data-theme=hologram]>.th-bg::before{background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.65) 43%,rgba(255,255,255,.08) 52%,transparent 70%);animation:nevSweep 4.8s ease-in-out infinite}
+      .identity[data-theme=hologram]>.th-bg::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.13) 0 1px,transparent 1px 4px);opacity:.18}
+      .identity[data-theme=obsidian]>.th-bg{background:radial-gradient(ellipse at 28% 22%,#50545d 0,transparent 38%),linear-gradient(145deg,#020304,#20242b 42%,#08090c 68%,#343941);background-size:180% 180%;animation:nevObsidian 10s ease-in-out infinite alternate}
+      .identity[data-theme=obsidian]>.th-bg::before{background:radial-gradient(ellipse at 70% 65%,rgba(180,195,220,.25),transparent 30%),linear-gradient(125deg,transparent 38%,rgba(255,255,255,.23) 49%,transparent 58%);animation:nevSweep 8s ease-in-out infinite}
+      .identity[data-theme=aurora]>.th-bg{background:radial-gradient(ellipse at 22% 78%,rgba(34,220,190,.48),transparent 38%),radial-gradient(ellipse at 80% 18%,rgba(112,125,255,.42),transparent 42%),linear-gradient(130deg,#030b12,#123a42 42%,#171c3a 75%,#05070e);background-size:180% 180%;animation:nevAurora 12s ease-in-out infinite alternate}
+      .identity[data-theme=aurora]>.th-bg::before{background:linear-gradient(118deg,transparent 20%,rgba(75,255,220,.18) 35%,rgba(155,130,255,.28) 49%,rgba(255,255,255,.12) 54%,transparent 72%);filter:blur(9px);animation:nevAuroraVeil 8s ease-in-out infinite alternate}
+      .identity[data-theme=singularity]>.th-bg{background:radial-gradient(circle at 50% 50%,#f4f5ff 0 1.2%,#9da6c4 2.2%,rgba(96,110,155,.45) 7%,transparent 24%),radial-gradient(circle at 50% 50%,#29334d 0,transparent 43%),linear-gradient(145deg,#03040a,#0c1020 48%,#020308);background-size:100% 100%;animation:nevSingularity 8s ease-in-out infinite}
+      .identity[data-theme=singularity]>.th-bg::before{inset:-60%;border:1px solid rgba(205,220,255,.22);border-radius:50%;background:repeating-radial-gradient(ellipse at center,transparent 0 24px,rgba(170,195,255,.12) 25px 26px,transparent 27px 48px);transform:translate3d(calc(var(--px,0)*-12px),calc(var(--py,0)*-10px),22px) rotateX(68deg);animation:nevSingRing 18s linear infinite}
+      .identity[data-theme=singularity]>.th-bg::after{background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.35),transparent 15%);filter:blur(12px);animation:nevCorePulse 3.8s ease-in-out infinite}
+      @keyframes nevSweep{0%,100%{transform:translate3d(-12%,0,18px) rotate(-8deg);opacity:0}25%,65%{opacity:.9}50%{transform:translate3d(12%,0,18px) rotate(8deg);opacity:.7}}
+      @keyframes nevTitanium{from{background-position:0% 50%}to{background-position:100% 50%}}
+      @keyframes nevPlatinum{from{background-position:0% 30%}to{background-position:100% 70%}}
+      @keyframes nevIridium{from{background-position:0% 40%}to{background-position:100% 60%}}
+      @keyframes nevIridGlow{from{opacity:.25;transform:translate3d(-2%,1%,18px)}to{opacity:.85;transform:translate3d(3%,-2%,18px)}}
+      @keyframes nevHolo{to{filter:hue-rotate(360deg) saturate(1.2)}}
+      @keyframes nevObsidian{from{background-position:0% 20%}to{background-position:100% 80%}}
+      @keyframes nevAurora{from{background-position:0% 50%}to{background-position:100% 50%}}
+      @keyframes nevAuroraVeil{from{transform:translate3d(-7%,4%,18px) rotate(-8deg);opacity:.35}to{transform:translate3d(7%,-4%,18px) rotate(9deg);opacity:.9}}
+      @keyframes nevSingularity{0%,100%{filter:brightness(.85) saturate(.9)}50%{filter:brightness(1.25) saturate(1.3)}}
+      @keyframes nevSingRing{from{rotate:0deg}to{rotate:360deg}}
+      @keyframes nevCorePulse{0%,100%{opacity:.28;transform:scale(.86)}50%{opacity:.8;transform:scale(1.08)}}
+      @media(prefers-reduced-motion:reduce){.identity>.th-bg,.identity>.th-bg::before,.identity>.th-bg::after{animation:none!important}}
+    `;
     document.head.appendChild(ownerStyle);
     const trigger = document.createElement('button'); trigger.id='nev-owner-trigger'; trigger.type='button'; trigger.textContent='✦ OWNER';
     const panel = document.createElement('div'); panel.id='nev-owner-panel';
     panel.innerHTML = '<div class="owner-sheet"><div class="owner-kicker">NEV0R CORE · OWNER ACCESS</div><h2>OWNER MODE</h2><p>Полный локальный доступ к прогрессии и визуальным возможностям Mini App.</p><div class="owner-grid"><div class="owner-stat"><b>LEVEL 30</b><span>MAX RANK · LEGEND</span></div><div class="owner-stat"><b>'+ACH.length+'/'+ACH.length+'</b><span>ACHIEVEMENTS</span></div><div class="owner-stat"><b>ALL</b><span>RANKS UNLOCKED</span></div><div class="owner-stat"><b>ALL</b><span>THEMES AVAILABLE</span></div></div><p>Owner ID подтверждён в Telegram WebApp UI. Серверные административные операции пока не подключены.</p><button type="button" id="nev-owner-close">CLOSE</button><button type="button" class="secondary" id="nev-owner-info">OWNER ID · '+NEV_OWNER_ID+'</button></div>';
-    document.body.appendChild(trigger); document.body.appendChild(panel);
-    trigger.addEventListener('click',()=>panel.classList.add('open'));
+    document.body.appendChild(panel);
     panel.addEventListener('click',e=>{if(e.target===panel||e.target.id==='nev-owner-close')panel.classList.remove('open');});
-    if (identity) { const mark=document.createElement('div'); mark.className='nev-owner-mark'; mark.textContent='✦ OWNER'; identity.appendChild(mark); }
+    if (identity) {
+      const mark=document.createElement('button'); mark.type='button'; mark.className='nev-owner-mark'; mark.textContent='✦ OWNER'; mark.setAttribute('aria-label','Open NEV0R Owner Mode');
+      mark.addEventListener('click',()=>panel.classList.add('open'));
+      identity.appendChild(mark);
+      identity.classList.add('nev-is-owner');
+    }
   }
   function checkAch() {
     const c=calc(); let unlocked=[];
