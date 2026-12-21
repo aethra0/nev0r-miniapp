@@ -980,6 +980,9 @@ html.lite .identity>*:has(>.st-el),html.lite #avatar-wrap,html.lite .identity>.w
 #amb{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.4s ease}
 #amb.on{opacity:1}
 html.lite #amb{display:none}
+
+/* ===== v22.1.0: hidden panels do not animate ===== */
+.panel:not(.active) *,.panel:not(.active) *::before,.panel:not(.active) *::after{animation-play-state:paused!important}
 </style>
 </head>
 <body>
@@ -1160,7 +1163,7 @@ html.lite #amb{display:none}
         <div class="id-chip" id="id-chip" title="Нажмите, чтобы скопировать">
           <span class="lbl">ID</span><span class="val" id="p-id">—</span><span class="cp"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></span>
         </div>
-        <div class="ver-label" id="ver-label">v22.0.0 · HYDROX</div>
+        <div class="ver-label" id="ver-label">v22.1.0 · HYDROX</div>
         <button class="st-add" id="st-add"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> STICKER</button>
         <div class="st-layer" id="st-layer"></div>
         <div class="hint" id="p-hint" style="display:none">ДАННЫЕ TELEGRAM ВИДНЫ ПРИ ЗАПУСКЕ КНОПКОЙ РЯДОМ С ПОЛЕМ ВВОДА.</div>
@@ -1462,7 +1465,7 @@ if (tg) {
 }
 
 /* ===== version: single source of truth (edit via bump_version.py) ===== */
-const APP_VERSION = '22.0.0';
+const APP_VERSION = '22.1.0';
 const APP_CODENAME = 'HYDROX';
 (function () { const el = document.getElementById('ver-label'); if (el) el.textContent = 'v' + APP_VERSION + ' · ' + APP_CODENAME; })();
 
@@ -2522,6 +2525,7 @@ function sendData(payload, onDone) {
         finish(true, false, '');
       } catch (e) {
         lastSendError = 'Telegram не принял данные: ' + (e && e.message ? e.message : 'ошибка sendData');
+        document.querySelectorAll('#btn-order,#btn-support').forEach(b => btnBusy(b, false));
         finish(false, false, lastSendError);
         showOverlay('NEV0R', 'Could not send', lastSendError, false, 5000);
       }
@@ -2529,9 +2533,12 @@ function sendData(payload, onDone) {
     lastSendError = '';
     return true;
   }
-  setTimeout(() => openShare(blockText(payload)), 850);
   lastSendError = '';
-  finish(true, true, '');
+  setTimeout(() => {
+    openShare(blockText(payload));
+    document.querySelectorAll('#btn-order,#btn-support').forEach(b => btnBusy(b, false));
+    finish(!lastSendError, !lastSendError, lastSendError);
+  }, 850);
   return true;
 }
 
@@ -2726,20 +2733,13 @@ if (!hasInitData) {
   function jset(key, val) {
     try { localStorage.setItem(key, JSON.stringify(val)); return true; }
     catch (e) {
-      /* Переполнение хранилища: стикеры и предметы НИКОГДА не удаляются автоматически.
-         1) Жертвуем только мягким кешем — историей AI-чата (не пользовательские стикеры/предметы). */
-      try { localStorage.removeItem('nev0r_ai_chat_v1'); } catch (e0) {}
-      try {
-        localStorage.setItem(key, JSON.stringify(val));
-        toast('МЕСТО ОСВОБОЖДЕНО · ИСТОРИЯ ЧАТА ОЧИЩЕНА · СТИКЕРЫ И ПРЕДМЕТЫ СОХРАНЕНЫ');
-        return true;
-      } catch (e2) {}
-      /* 2) Не удалось — отклоняем запись, старые данные остаются нетронутыми. */
-      try { stoast('НЕ ХВАТАЕТ МЕСТА В ПАМЯТИ БРАУЗЕРА · ИЗМЕНЕНИЯ НЕ СОХРАНЕНЫ'); } catch (e5) {}
+      /* Никаких автоматических удалений: запись отклонена, прежние данные нетронуты. */
+      var quota = e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014);
+      try { stoast(quota ? 'НЕТ МЕСТА В ПАМЯТИ БРАУЗЕРА · ИЗМЕНЕНИЯ НЕ СОХРАНЕНЫ' : 'НЕ УДАЛОСЬ СОХРАНИТЬ · ИЗМЕНЕНИЯ НЕ ЗАПИСАНЫ'); } catch (e5) {}
       return false;
     }
   }
-  function persist() { jset(KEY, state); }
+  function persist() { return jset(KEY, state); }
 
   function currentUid() {
     try {
@@ -3125,7 +3125,7 @@ if (!hasInitData) {
         img: img, x: p.x, y: p.y, s: 74, f: false, r: 0
       };
       state.push(s);
-      persist();
+      if (!persist()) { state.pop(); haptic('error'); overlay.classList.remove('show'); skyPause('picker', false); return; }
       buildEl(s);
     }
     overlay.classList.remove('show');
@@ -3218,7 +3218,7 @@ console.log('NEV0R miniapp');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TICKS = true;                               // soft haptic "clicks" while tilting the card
   const RANGE = 22 * D2R;
-  let lpx = '', lpy = '', fa = 0, fv = 0, fT = 0, fFace = 0, lfk = '', lastB = 0, lastG = 0, freezeC = false, holoShown = false, raf = 0, src = null, permTried = false;
+  let lastDraw = 0, lpx = '', lpy = '', fa = 0, fv = 0, fT = 0, fFace = 0, lfk = '', lastB = 0, lastG = 0, freezeC = false, holoShown = false, raf = 0, src = null, permTried = false;
   let tx = 0, ty = 0, cx = 0, cy = 0, vx = 0, vy = 0, b0 = null, g0 = null;
   let pTarget = null, introAt = 0, lastT = 0, lastTick = 0, lastStep = 0;
 
@@ -3256,6 +3256,8 @@ console.log('NEV0R miniapp');
   }
 
   function applyHolo(x, y) {
+    const __k = x.toFixed(3) + ',' + y.toFixed(3) + '|' + (window.nevLabCfg ? window.nevLabCfg.li + ',' + window.nevLabCfg.depth + ',' + window.nevLabCfg.tilt + ',' + window.nevLabCfg.lr : '');
+    if (__k === applyHolo._k) return; applyHolo._k = __k;
     const k = identity.querySelector('.st-el.editing') ? 0 : 1;   // keep geometry still while dragging stickers
     const st = identity.style;
     const lg = window.nevLabCfg || null;
@@ -3288,12 +3290,15 @@ console.log('NEV0R miniapp');
     }
   }
   function loop(now) {
+    if (!holoShown && !src && !pTarget && Math.abs(fT - fa) < 0.05 && Math.abs(fv) < 0.05) { raf = 0; return; }   // nothing to animate: stop the loop
     raf = requestAnimationFrame(loop);
+    if (!src && !pTarget && !(introAt && now - introAt < 1100) && now - lastDraw < 33) return;   // drift at 30 fps
+    lastDraw = now;
     const dt = Math.min(0.032, (now - (lastT || now)) / 1000 || 0.016); lastT = now;
     let t;
     if (pTarget) t = pTarget;
     else if (introAt && now - introAt < 1100) { const q = (now - introAt) / 1100, e = 1 - Math.pow(1 - q, 3); t = { x: -1 + 2 * e, y: -0.35 + 0.5 * Math.sin(q * Math.PI) }; }
-    else if (!src && !reduce) t = { x: 0.38 * Math.sin(now / 2100), y: 0.26 * Math.cos(now / 1700) };   // idle drift
+    else if (!src && !reduce && holoShown) t = { x: 0.38 * Math.sin(now / 2100), y: 0.26 * Math.cos(now / 1700) };   // idle drift
     else t = { x: tx, y: ty };
     const K = 170, C = 2 * Math.sqrt(K) * 0.82;      // spring: weight + a hint of overshoot
     vx += ((t.x - cx) * K - vx * C) * dt; vy += ((t.y - cy) * K - vy * C) * dt;
@@ -3304,8 +3309,6 @@ console.log('NEV0R miniapp');
     if (face !== fFace) { fFace = face; identity.classList.toggle('flipped', !!face); if (holoShown) haptic('soft'); }
     if (holoShown) {
       applyHolo(cx, cy); tick(now);
-      const sx = clamp(cx, -1, 1).toFixed(2), sy = clamp(cy, -1, 1).toFixed(2);
-      if (sx !== lpx || sy !== lpy) { lpx = sx; lpy = sy; identity.style.setProperty('--px', sx); identity.style.setProperty('--py', sy); }
     }
     const k = fa.toFixed(2);
     if (k !== lfk) {
@@ -3479,7 +3482,7 @@ console.log('NEV0R miniapp');
 
   function holoOn() {
     if (!identity || holoShown) return;
-    holoShown = true; identity.classList.add('holo-on', 'gyro'); introAt = performance.now(); checkLevel();
+    holoShown = true; if (!raf) raf = requestAnimationFrame(loop); identity.classList.add('holo-on', 'gyro'); introAt = performance.now(); checkLevel();
     try { if (!localStorage.getItem('nev0r_flip_hint')) { localStorage.setItem('nev0r_flip_hint', '1'); setTimeout(function () { toast('Дважды коснитесь карточки'); }, 1300); } } catch (e) {}
   }
   function holoOff() {
@@ -3879,7 +3882,7 @@ console.log('NEV0R miniapp');
   let n2st = { s: 'ONLINE', c: '' }; try { n2st = Object.assign(n2st, JSON.parse(localStorage.getItem(N2SK))); } catch (e) {}
   const n2chip = document.querySelector('.chip');
   function n2paint() { const d = N2STS.find(function (x) { return x[0] === n2st.s; }) || N2STS[0]; n2chip.dataset.st = n2st.s.toLowerCase(); n2chip.style.setProperty('--sc', d[1]); n2chip.innerHTML = '<span class="dot"></span> ' + n2st.s + (n2st.c ? ' · ' + n2esc(n2st.c) : ''); }
-  function n2save() { try { localStorage.setItem(N2SK, JSON.stringify(n2st)); } catch (e) {} }
+  function n2save() { try { localStorage.setItem(N2SK, JSON.stringify(n2st)); return true; } catch (e) { try { stoast('НЕТ МЕСТА · СТАТУС НЕ СОХРАНЁН'); } catch (e2) {} return false; } }
   const n2so = document.createElement('div'); n2so.className = 'st-overlay'; n2so.id = 'stt-overlay';
   n2so.innerHTML = '<div class="st-sheet"><div class="st-sheet-head"><span>СТАТУС</span><button id="stt-close">ГОТОВО</button></div><div class="stt-list"></div><input id="stt-cap" class="stt-in" maxlength="28" placeholder="КОРОТКАЯ ПОДПИСЬ"></div>';
   document.body.appendChild(n2so);
@@ -3887,7 +3890,7 @@ console.log('NEV0R miniapp');
     const list = n2so.querySelector('.stt-list'); list.innerHTML = '';
     N2STS.forEach(function (d) {
       const b = document.createElement('button'); b.className = 'sh-btn stt-b' + (d[0] === n2st.s ? ' cur' : ''); b.innerHTML = '<i style="background:' + d[1] + '"></i>' + d[0];
-      b.addEventListener('click', function () { if (n2st.s !== d[0]) { n2st.s = d[0]; n2save(); n2paint(); n2log('status', 'Статус · ' + d[0]); } haptic('medium'); n2so.classList.remove('show'); });
+      b.addEventListener('click', function () { if (n2st.s !== d[0]) { const prev = n2st.s; n2st.s = d[0]; if (!n2save()) n2st.s = prev; n2paint(); if (n2st.s !== prev) n2log('status', 'Статус · ' + d[0]); } haptic('medium'); n2so.classList.remove('show'); });
       list.appendChild(b);
     });
     n2g('stt-cap').value = n2st.c; n2so.classList.add('show'); haptic('light');
@@ -4035,13 +4038,28 @@ console.log('NEV0R miniapp');
   const byId = {}; ITEMS.forEach(function (i) { byId[i.id] = i; });
 
   /* inventory: owned map + equip {frame,bg,title,fx,mat + stickers:[]} */
-  let inv = LS.get(INV_K, null) || { owned: {}, equip: { stickers: [] } };
+  const EQ_CAT = { frame: 'frames', bg: 'bgs', title: 'titles', fx: 'fx', mat: 'materials' };
+  function normInv(v) {
+    v = (v && typeof v === 'object') ? v : {};
+    if (!v.owned || typeof v.owned !== 'object' || Array.isArray(v.owned)) v.owned = {};
+    if (!v.equip || typeof v.equip !== 'object') v.equip = {};
+    Object.keys(EQ_CAT).forEach(function (k) { const id = v.equip[k]; if (id && !(byId[id] && byId[id].cat === EQ_CAT[k])) v.equip[k] = ''; });
+    v.equip.stickers = (Array.isArray(v.equip.stickers) ? v.equip.stickers : []).filter(function (id) { return byId[id] && byId[id].cat === 'stickers'; }).slice(0, 3);
+    return v;
+  }
+  function resolveItem(cat, v) {
+    if (!v) return null;
+    if (byId[v] && byId[v].cat === cat) return byId[v];
+    const key = { materials: 'mat', bgs: 'bg', fx: 'fx' }[cat];
+    return ITEMS.find(function (i) { return i.cat === cat && key && i.data && i.data[key] === v; }) || null;
+  }
+  let inv = normInv(LS.get(INV_K, null));
   function invSave() { return LS.set(INV_K, inv); }
   function owns(id) { return !!inv.owned[id]; }
   function grant(id, silent) {
     if (owns(id)) return false;
     const it = byId[id]; if (!it) return false;
-    inv.owned[id] = Date.now(); invSave();
+    inv.owned[id] = Date.now(); if (!invSave()) { delete inv.owned[id]; return false; }
     if (!silent) { unlockBanner(it); achEv('collect'); }
     syncColl(); achCheck();
     return true;
@@ -4064,6 +4082,7 @@ console.log('NEV0R miniapp');
   }
   function equipItem(id) {
     const it = byId[id]; if (!it || !owns(id)) return false;
+    const snapInv = JSON.stringify(inv);
     if (it.cat === 'stickers') {
       const l = inv.equip.stickers;
       const i = l.indexOf(id);
@@ -4073,7 +4092,8 @@ console.log('NEV0R miniapp');
     else if (it.cat === 'bgs') { inv.equip.bg = inv.equip.bg === id ? '' : id; }
     else if (it.cat === 'titles') { inv.equip.title = inv.equip.title === id ? '' : id; }
     else if (it.cat === 'fx') { inv.equip.fx = inv.equip.fx === id ? '' : id; }
-    invSave(); applyEquip(); haptic('success'); achEv('equip'); achCheck();
+    if (!invSave()) { inv = normInv(JSON.parse(snapInv)); applyEquip(); syncColl(); haptic('error'); return false; }
+    applyEquip(); haptic('success'); achEv('equip'); achCheck();
     syncColl(); renderLabLive();
     return true;
   }
@@ -4108,12 +4128,12 @@ console.log('NEV0R miniapp');
   let events = LS.get('nev0r_events_v1', {}) || {};
   function eventSet(k) { if (!events[k]) { events[k] = 1; LS.set('nev0r_events_v1', events); } }
   function eventInc(k) { events[k] = (events[k] || 0) + 1; LS.set('nev0r_events_v1', events); return events[k]; }
-  let labCfg = LS.get(LAB_K, null) || { li: 1, ldir: 35, lr: 1, depth: .55, tilt: 1, stick: 1, mat: '', bg: '', fx: '' };
+  let labCfg = Object.assign({ li: 1, ldir: 35, lr: 1, depth: .55, tilt: 1, stick: 1, mat: '', bg: '', fx: '' }, (function (v) { return v && typeof v === 'object' ? v : {}; })(LS.get(LAB_K, null)));
   window.nevLabCfg = labCfg;
   function labSave() { return LS.set(LAB_K, labCfg); }
 
   /* ================= 2. ACHIEVEMENTS 2.0 ================= */
-  let ach2 = LS.get(ACH_K, null) || { unlocked: {}, hist: [], fav: [], c: {} };
+  let ach2 = (function (v) { v = (v && typeof v === 'object') ? v : {}; return { unlocked: (v.unlocked && typeof v.unlocked === 'object') ? v.unlocked : {}, hist: Array.isArray(v.hist) ? v.hist : [], fav: Array.isArray(v.fav) ? v.fav : [], c: (v.c && typeof v.c === 'object') ? v.c : {} }; })(LS.get(ACH_K, null));
   function ach2Save() { return LS.set(ACH_K, ach2); }
   function acnt(k) { return ach2.c[k] || 0; }
   function achEv(k, n) { ach2.c[k] = acnt(k) + (n || 1); ach2Save(); }
@@ -4176,7 +4196,7 @@ console.log('NEV0R miniapp');
   const achTimer = setInterval(function () {
     if (document.hidden) return; /* фон: не расходуем ресурсы */
     try { achUnlockCheck(); } catch (e) {}
-  }, 2200);
+  }, 6000);
 
   /* ================= 3. UNLOCK BANNER + PANEL SHELL ================= */
   let banner = null;
@@ -4341,10 +4361,18 @@ console.log('NEV0R miniapp');
   }
   function labApply() {
     /* commit: equipment for mat/bg/fx + lab cfg persisted */
-    if (labCfg.mat) { inv.equip.mat = labCfg.mat; }
-    if (labCfg.bg) { inv.equip.bg = labCfg.bg; }
-    if (labCfg.fx) { inv.equip.fx = labCfg.fx; }
-    invSave(); labSave(); applyEquip(); applyLabLive(); applyLabPhys();
+    const snapInv = JSON.stringify(inv), snapCfg = (function () { try { return localStorage.getItem(LAB_K); } catch (e) { return null; } })();
+    [['mat', 'materials'], ['bg', 'bgs'], ['fx', 'fx']].forEach(function (p) {
+      if (!labCfg[p[0]]) return;
+      const it = resolveItem(p[1], labCfg[p[0]]);
+      if (it && owns(it.id)) inv.equip[p[0]] = it.id; else labCfg[p[0]] = inv.equip[p[0]] || '';
+    });
+    if (!invSave() || !labSave()) {
+      inv = normInv(JSON.parse(snapInv));
+      try { if (snapCfg == null) localStorage.removeItem(LAB_K); else localStorage.setItem(LAB_K, snapCfg); } catch (e) {}
+      applyEquip(); toast('LAB: не удалось сохранить — конфигурация не применена'); haptic('error'); return false;
+    }
+    applyEquip(); applyLabLive(); applyLabPhys();
     eventSet('lab1'); achEv('lab'); achCheck(); grantReady();
     toast('LAB: конфигурация применена'); haptic('success');
     if (C.log) try { C.log('lab', 'LAB · конфигурация применена'); } catch (e) {}
@@ -4828,12 +4856,7 @@ console.log('NEV0R miniapp');
   }
   function achCheck() { try { achUnlockCheck(); } catch (e) {} }
   function kitBoot() {
-    grantReady(true);
-    applyEquip();
-    applyLabLive();
-    applyLabPhys();
-    initColl(); initLab(); initAch(); initTools(); syncFav();
-    cardLight(); hooks();
+    [function () { grantReady(true); }, applyEquip, applyLabLive, applyLabPhys, initColl, initLab, initAch, initTools, syncFav, cardLight, hooks].forEach(function (f) { try { f(); } catch (e) { console.error('[nevKit boot]', e); } });
     (function themeSync() {
       const idn = C.identity; if (!idn || !window.MutationObserver) return;
       let lastT = idn.dataset.theme || '';
@@ -4899,17 +4922,19 @@ async function streamOne(model, msgs, ctl, onTok) {
 function streamAI(userText, onTok) {
   return new Promise(function (res) {
     const msgs = makeMessages(userText), models = ['openai-fast', 'mistral'], cs = []; let win = -1, got = '', fin = 0, n = 0, rate = 0, idle = 0, hedge = 0, over = false;
-    let stopped = false;
-    const done = function () { if (over) return; over = true; clearTimeout(hedge); clearTimeout(idle); aiCtl = null; res(got ? { text: got } : stopped ? { stopped: true } : rate ? { rate: rate } : { fail: true }); };
-    aiCtl = { abort: function () { stopped = true; cs.forEach(c => c.abort()); done(); } };
+    let stopped = false, me = null;
+    const done = function () { if (over) return; over = true; clearTimeout(hedge); clearTimeout(idle); if (aiCtl === me) aiCtl = null; res(got ? { text: got } : stopped ? { stopped: true } : rate ? { rate: rate } : { fail: true }); };
+    aiCtl = me = { abort: function () { stopped = true; cs.forEach(c => c.abort()); done(); } };
     function launch(i) {
-      if (cs[i]) return; n++; const c = new AbortController(); cs[i] = c;
+      if (cs[i] || over) return; n++; const c = new AbortController(); cs[i] = c;
       const kill = setTimeout(function () { if (win < 0) c.abort(); }, i ? 14000 : 10000);
       streamOne(models[i], msgs, c, function (t) {
+        if (over) return;
         if (win < 0) { win = i; clearTimeout(kill); clearTimeout(hedge); cs.forEach((x, k) => k !== i && x.abort()); }
         if (win !== i) return; got = t; onTok(t); clearTimeout(idle); idle = setTimeout(function () { c.abort(); }, 9000);
       }).catch(function (e) { if (e && e.rate) rate = e.rate; }).then(function () {
         clearTimeout(kill); fin++;
+        if (over) return;
         if (win === i) done();
         else if (win < 0) { if (i === 0 && n === 1) { clearTimeout(hedge); launch(1); } else if (fin >= n && n === 2) done(); }
       });
@@ -5105,5 +5130,5 @@ const nevMotion = window.nevMotion = (function () {
   setTimeout(start, 700);
 })();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d233df98b5d0a3',t:'MTc5NzgwNjk5MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d233df98b5d0a3',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
