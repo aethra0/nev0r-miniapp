@@ -1026,6 +1026,36 @@ html.lite #amb{display:none}
   html.lite #sky{display:none}
   html.lite .nav,html.lite .card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
+
+/* NEV0R v22.3 — extended material library */
+.th-bg[data-t=titanium],.th-sw[data-t=titanium]{background:linear-gradient(118deg,#15191d 0%,#8b969f 13%,#303941 26%,#c4ccd1 42%,#48525a 58%,#d7dde0 74%,#20272d 100%)}
+.th-bg[data-t=platinum],.th-sw[data-t=platinum]{background:linear-gradient(135deg,#f4f5f7,#8f969e 18%,#fff 34%,#aeb5bd 51%,#e8ebef 67%,#777f88 84%,#f7f8fa)}
+.th-bg[data-t=iridium],.th-sw[data-t=iridium]{background:linear-gradient(125deg,#17191e,#535c69 20%,#c2c9d2 38%,#4a5261 55%,#a5aeba 72%,#1d2028)}
+.th-bg[data-t=hologram],.th-sw[data-t=hologram]{background:conic-gradient(from 35deg,#e8e8ed,#7e8b9d,#d4c6e8,#718b98,#f1e7d5,#687486,#e8e8ed)}
+.th-bg[data-t=obsidian],.th-sw[data-t=obsidian]{background:radial-gradient(ellipse at 30% 15%,#4a4b50,transparent 42%),linear-gradient(145deg,#050506,#202126 48%,#080809)}
+.th-bg[data-t=aurora],.th-sw[data-t=aurora]{background:linear-gradient(125deg,#071516,#254e50 28%,#8a9c9b 48%,#273c48 68%,#080e18)}
+.th-bg[data-t=singularity],.th-sw[data-t=singularity]{background:radial-gradient(circle at 50% 50%,#e8e8eb 0 2%,#777b85 8%,#171923 28%,#050507 68%)}
+.sh-ref{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
+.sh-ref-head{font:10px var(--mono);letter-spacing:2px;color:var(--muted);margin-bottom:8px}
+.sh-ref-url{font:11px var(--mono);overflow-wrap:anywhere;color:var(--text);margin-bottom:10px}
+.sh-ref-actions{display:flex;gap:8px;flex-wrap:wrap}.sh-ref-count{font:10px var(--mono);letter-spacing:1px;color:var(--muted);margin-top:12px}
+.sh-ref-count b{color:var(--text);font-size:14px}
+/* Independent star clusters and rotating bundles on the physical ID card. */
+.identity{isolation:isolate;transform-style:preserve-3d;perspective:1200px;}
+.identity .card-cosmos{position:absolute;inset:0;z-index:3;overflow:hidden;border-radius:inherit;pointer-events:none;transform:translateZ(24px);transform-style:preserve-3d;mix-blend-mode:screen;opacity:.78}
+.card-cosmos .cosmos-cluster{position:absolute;width:clamp(58px,18%,112px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0 1px,transparent 2px),radial-gradient(circle at 50% 50%,rgba(255,255,255,.18),transparent 68%);background-size:13px 13px,100% 100%;filter:drop-shadow(0 0 5px rgba(220,230,255,.55));animation:cosmosOrbit 18s linear infinite}
+.card-cosmos .cosmos-cluster::before,.card-cosmos .cosmos-cluster::after{content:"";position:absolute;inset:13%;border:1px solid rgba(255,255,255,.34);border-radius:50%;transform:rotateX(68deg) rotateZ(22deg);box-shadow:0 0 10px rgba(255,255,255,.18)}
+.card-cosmos .cosmos-cluster::after{inset:27%;transform:rotateX(68deg) rotateZ(-34deg);border-style:dashed;animation:cosmosOrbit 9s linear infinite reverse}
+.card-cosmos .cosmos-cluster.c1{left:7%;top:16%;animation-duration:23s}
+.card-cosmos .cosmos-cluster.c2{right:8%;top:48%;width:clamp(42px,13%,82px);animation-duration:16s;animation-direction:reverse}
+.card-cosmos .cosmos-cluster.c3{left:42%;bottom:8%;width:clamp(34px,10%,68px);animation-duration:29s}
+.card-cosmos .cosmos-beam{position:absolute;width:34%;height:1px;left:32%;top:32%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);transform-origin:50% 50%;filter:drop-shadow(0 0 4px rgba(255,255,255,.75));animation:cosmosBeam 11s linear infinite}
+.card-cosmos .cosmos-beam.b2{top:66%;left:18%;width:48%;animation-duration:17s;animation-direction:reverse}
+@keyframes cosmosOrbit{from{rotate:0deg}to{rotate:360deg}}
+@keyframes cosmosBeam{0%{transform:rotate(0deg) scaleX(.65);opacity:0}18%{opacity:.8}55%{opacity:.3}100%{transform:rotate(360deg) scaleX(1.15);opacity:0}}
+.identity[data-theme=chrome] .card-cosmos{opacity:.58;mix-blend-mode:soft-light}
+@media(prefers-reduced-motion:reduce){.card-cosmos *{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -1192,7 +1222,7 @@ html.lite #amb{display:none}
 <div class="id-chip" id="id-chip" title="Нажмите, чтобы скопировать">
 <span class="lbl">ID</span><span class="val" id="p-id">—</span><span class="cp"><svg fill="none" height="12" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="12"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h8"></path></svg></span>
 </div>
-<div class="ver-label" id="ver-label">v22.1.5 · RECOVERY</div>
+<div class="ver-label" id="ver-label">REPEAT</div>
 <button class="st-add" id="st-add"><svg fill="none" height="13" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24" width="13"><path d="M12 5v14M5 12h14"></path></svg> STICKER</button>
 <div class="st-layer" id="st-layer"></div>
 <div class="hint" id="p-hint" style="display:none">ДАННЫЕ TELEGRAM ВИДНЫ ПРИ ЗАПУСКЕ КНОПКОЙ РЯДОМ С ПОЛЕМ ВВОДА.</div>
@@ -1408,7 +1438,7 @@ html.lite #amb{display:none}
 </script>
 <script>
 /* =========================================================
-   NEV0R Mini App v22.1.5
+   NEV0R Mini App v22.3.1 — REPEAT
    ========================================================= */
 
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -1423,7 +1453,7 @@ if (tg) {
 }
 
 /* ===== version: single source of truth (edit via bump_version.py) ===== */
-const APP_VERSION = '22.2.0';
+const APP_VERSION = '22.3.0';
 const APP_CODENAME = 'HYDROX';
 (function () { const el = document.getElementById('ver-label'); if (el) el.textContent = 'v' + APP_VERSION + ' · ' + APP_CODENAME; })();
 
@@ -3160,6 +3190,7 @@ console.log('NEV0R miniapp');
 
   /* ---------------- HOLO: monochrome foil + spring physics ---------------- */
   const identity = document.querySelector('#panel-profile .identity');
+  if (identity && !identity.querySelector('.card-cosmos')) { const cosmos=document.createElement('div'); cosmos.className='card-cosmos'; cosmos.setAttribute('aria-hidden','true'); cosmos.innerHTML='<i class="cosmos-cluster c1"></i><i class="cosmos-cluster c2"></i><i class="cosmos-cluster c3"></i><i class="cosmos-beam"></i><i class="cosmos-beam b2"></i>'; identity.insertBefore(cosmos,identity.firstChild); }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TICKS = true;                               // soft haptic "clicks" while tilting the card
   const RANGE = 22 * D2R;
@@ -3704,7 +3735,14 @@ console.log('NEV0R miniapp');
     { id: 'matte', n: 'MATTE', ok: c => c.lvl >= 2, h: 'LVL 2' },
     { id: 'glass', n: 'GLASS', ok: () => !!stats.ach.r1, h: 'Первая заявка' },
     { id: 'carbon', n: 'CARBON', ok: c => c.lvl >= 3, h: 'LVL 3' },
-    { id: 'chrome', n: 'CHROME', ok: c => c.lvl >= 4 || !!stats.ach.s7, h: 'LVL 4 или 7 дней' }];
+    { id: 'chrome', n: 'CHROME', ok: c => c.lvl >= 4 || !!stats.ach.s7, h: 'LVL 4 или 7 дней' },
+    { id: 'titanium', n: 'TITANIUM', ok: c => c.lvl >= 6, h: 'LVL 6' },
+    { id: 'platinum', n: 'PLATINUM', ok: c => c.lvl >= 9, h: 'LVL 9' },
+    { id: 'iridium', n: 'IRIDIUM', ok: c => c.lvl >= 12, h: 'LVL 12' },
+    { id: 'hologram', n: 'HOLOGRAM', ok: c => c.lvl >= 15, h: 'LVL 15' },
+    { id: 'obsidian', n: 'OBSIDIAN', ok: c => c.lvl >= 18, h: 'LVL 18' },
+    { id: 'aurora', n: 'AURORA', ok: c => c.lvl >= 21, h: 'LVL 21' },
+    { id: 'singularity', n: 'SINGULARITY', ok: c => c.lvl >= 25, h: 'LVL 25' }];
   const TK = 'nev0r_card_theme_v1';
   let curTheme = 'void';
   function applyTheme(id, anim) {
@@ -3767,7 +3805,7 @@ console.log('NEV0R miniapp');
   refOverlay.addEventListener('click', function (e) { if (e.target === refOverlay || e.target.id === 'ref-close') refOverlay.classList.remove('show'); });
   document.getElementById('ref-share').addEventListener('click', function () { const link = refLink(); const u = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('Присоединяйся к NEV0R'); if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.location.href = u; });
   document.getElementById('ref-copy').addEventListener('click', function () { copyText(refLink()); toast('Реферальная ссылка скопирована'); haptic('success'); });
-  mkTop('rf-add', 'INVITE', openReferral);
+  /* Referral actions are consolidated into the existing SHARE sheet. */
   function drawQR(cv, text, ink, bg) {
     const q = qrcode(0, 'M'); q.addData(text); q.make();
     const n = q.getModuleCount(), c = cv.getContext('2d'), S = cv.width, m = 2, u = S / (n + m * 2);
@@ -3783,7 +3821,7 @@ console.log('NEV0R miniapp');
     else { copyText(link); toast('Ссылка скопирована'); }
   });
   /* Bot backend must call this with a verified referral count; URL parameters are not trusted. */
-  window.nevSetInvited = function (n) { stats.inv = Math.max(0, Math.floor(Number(n) || 0)); saveStats(); checkLevel(); const el = document.getElementById('ref-count'); if (el) el.textContent = String(stats.inv); };
+  window.nevSetInvited = function (n) { stats.inv = Math.max(0, Math.floor(Number(n) || 0)); saveStats(); checkLevel(); const el = document.getElementById('ref-count'); if (el) el.textContent = String(stats.inv); refreshShareReferral(); };
 
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function loadImg(src) { return new Promise(function (ok) { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
@@ -3847,10 +3885,13 @@ console.log('NEV0R miniapp');
   }
   let shBlob = null;
   const shOv = document.createElement('div'); shOv.className = 'st-overlay'; shOv.id = 'sh-overlay';
-  shOv.innerHTML = '<div class="st-sheet"><div class="st-sheet-head"><span>КАРТОЧКА</span><button id="sh-close">ЗАКРЫТЬ</button></div><img id="sh-img" alt=""><div class="sh-row"><button class="sh-btn" id="sh-go">ПОДЕЛИТЬСЯ</button><button class="sh-btn" id="sh-copy">ССЫЛКА</button></div><div class="sh-note">УДЕРЖИВАЙТЕ КАРТИНКУ — «СОХРАНИТЬ», ИЛИ ПОДЕЛИТЬСЯ</div></div>';
+  shOv.innerHTML = '<div class="st-sheet"><div class="st-sheet-head"><span>КАРТОЧКА · SHARE</span><button id="sh-close">ЗАКРЫТЬ</button></div><img id="sh-img" alt=""><div class="sh-row"><button class="sh-btn" id="sh-go">ПОДЕЛИТЬСЯ</button><button class="sh-btn" id="sh-copy">ССЫЛКА</button></div><div class="sh-note">УДЕРЖИВАЙТЕ КАРТИНКУ — «СОХРАНИТЬ», ИЛИ ПОДЕЛИТЬСЯ</div><div class="sh-ref"><div class="sh-ref-head">NEV0R · REFERRAL</div><div class="sh-ref-url" id="sh-ref-url"></div><div class="sh-ref-actions"><button class="sh-btn" id="sh-ref-send">ПРИГЛАСИТЬ</button><button class="sh-btn" id="sh-ref-copy">КОПИРОВАТЬ</button></div><div class="sh-ref-count">ПОДТВЕРЖДЁННЫЕ ПРИГЛАШЕНИЯ · <b id="sh-ref-count">0</b></div></div></div></div>';
   document.body.appendChild(shOv);
   shOv.addEventListener('click', function (e) { if (e.target === shOv || e.target.id === 'sh-close') shOv.classList.remove('show'); });
   document.getElementById('sh-copy').addEventListener('click', function () { copyText(refLink()); toast('Ссылка скопирована'); haptic('success'); });
+  function refreshShareReferral() { const u=document.getElementById('sh-ref-url'), n=document.getElementById('sh-ref-count'); if(u) u.textContent=refLink(); if(n) n.textContent=String(Math.max(0,Number(stats.inv)||0)); }
+  document.getElementById('sh-ref-copy').addEventListener('click', function () { copyText(refLink()); toast('Реферальная ссылка скопирована'); haptic('success'); });
+  document.getElementById('sh-ref-send').addEventListener('click', function () { const link=refLink(), u='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Присоединяйся к NEV0R — мой профиль и приглашение:'); if(tg&&tg.openTelegramLink) tg.openTelegramLink(u); else window.location.href=u; haptic('medium'); });
   document.getElementById('sh-go').addEventListener('click', async function () {
     haptic('medium'); const link = refLink(), text = 'Моя карточка NEV0R · LVL ' + calc().lvl;
     if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text)); return; }
@@ -3862,7 +3903,7 @@ console.log('NEV0R miniapp');
     let blob = null; try { blob = await renderCard(); } catch (e) {}
     b.textContent = t0; delete b.dataset.busy;
     if (!blob) { toast('Не удалось создать картинку'); haptic('error'); return; }
-    shBlob = blob; const im = document.getElementById('sh-img'); if (im.dataset.u) URL.revokeObjectURL(im.dataset.u);
+    shBlob = blob; refreshShareReferral(); const im = document.getElementById('sh-img'); if (im.dataset.u) URL.revokeObjectURL(im.dataset.u);
     im.dataset.u = URL.createObjectURL(blob); im.src = im.dataset.u; shOv.classList.add('show'); haptic('light');
   }
   mkTop('sh-add', 'SHARE', shareCard);
