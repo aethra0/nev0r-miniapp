@@ -1027,6 +1027,7 @@ html.lite #amb{display:none}
   html.lite .nav,html.lite .card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
 
+/* NEV0R v22.3.2 — stellar motion system */
 /* NEV0R v22.3 — extended material library */
 .th-bg[data-t=titanium],.th-sw[data-t=titanium]{background:linear-gradient(118deg,#15191d 0%,#8b969f 13%,#303941 26%,#c4ccd1 42%,#48525a 58%,#d7dde0 74%,#20272d 100%)}
 .th-bg[data-t=platinum],.th-sw[data-t=platinum]{background:linear-gradient(135deg,#f4f5f7,#8f969e 18%,#fff 34%,#aeb5bd 51%,#e8ebef 67%,#777f88 84%,#f7f8fa)}
@@ -1040,7 +1041,10 @@ html.lite #amb{display:none}
 .sh-ref-url{font:11px var(--mono);overflow-wrap:anywhere;color:var(--text);margin-bottom:10px}
 .sh-ref-actions{display:flex;gap:8px;flex-wrap:wrap}.sh-ref-count{font:10px var(--mono);letter-spacing:1px;color:var(--muted);margin-top:12px}
 .sh-ref-count b{color:var(--text);font-size:14px}
-/* Independent star clusters and rotating bundles on the physical ID card. */
+/* Independent stellar field on the physical ID card. */
+.card-cosmos .cosmos-field{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:.92}
+.identity[data-theme=chrome] .card-cosmos{opacity:.76;mix-blend-mode:screen}
+
 .identity{isolation:isolate;transform-style:preserve-3d;perspective:1200px;}
 .identity .card-cosmos{position:absolute;inset:0;z-index:3;overflow:hidden;border-radius:inherit;pointer-events:none;transform:translateZ(24px);transform-style:preserve-3d;mix-blend-mode:screen;opacity:.78}
 .card-cosmos .cosmos-cluster{position:absolute;width:clamp(58px,18%,112px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0 1px,transparent 2px),radial-gradient(circle at 50% 50%,rgba(255,255,255,.18),transparent 68%);background-size:13px 13px,100% 100%;filter:drop-shadow(0 0 5px rgba(220,230,255,.55));animation:cosmosOrbit 18s linear infinite}
@@ -1438,10 +1442,14 @@ html.lite #amb{display:none}
 </script>
 <script>
 /* =========================================================
-   NEV0R Mini App v22.3.1 — REPEAT
+   NEV0R Mini App v22.3.3 — CORE OWNER
    ========================================================= */
 
 const tg = window.Telegram && window.Telegram.WebApp;
+// NEV0R CORE · Owner UI gate. Client-side identity is for presentation only;
+// sensitive owner actions must also be authorized by the bot/backend using validated initData.
+const NEV_OWNER_ID = '5071640866';
+const NEV_OWNER = !!(tg && tg.initDataUnsafe && tg.initDataUnsafe.user && String(tg.initDataUnsafe.user.id) === NEV_OWNER_ID);
 if (tg) {
   try {
     tg.ready(); tg.expand();
@@ -1453,8 +1461,8 @@ if (tg) {
 }
 
 /* ===== version: single source of truth (edit via bump_version.py) ===== */
-const APP_VERSION = '22.3.0';
-const APP_CODENAME = 'HYDROX';
+const APP_VERSION = '22.3.3';
+const APP_CODENAME = 'CORE OWNER';
 (function () { const el = document.getElementById('ver-label'); if (el) el.textContent = 'v' + APP_VERSION + ' · ' + APP_CODENAME; })();
 
 function haptic(kind) {
@@ -3190,7 +3198,28 @@ console.log('NEV0R miniapp');
 
   /* ---------------- HOLO: monochrome foil + spring physics ---------------- */
   const identity = document.querySelector('#panel-profile .identity');
-  if (identity && !identity.querySelector('.card-cosmos')) { const cosmos=document.createElement('div'); cosmos.className='card-cosmos'; cosmos.setAttribute('aria-hidden','true'); cosmos.innerHTML='<i class="cosmos-cluster c1"></i><i class="cosmos-cluster c2"></i><i class="cosmos-cluster c3"></i><i class="cosmos-beam"></i><i class="cosmos-beam b2"></i>'; identity.insertBefore(cosmos,identity.firstChild); }
+  if (identity && !identity.querySelector('.card-cosmos')) { const cosmos=document.createElement('div'); cosmos.className='card-cosmos'; cosmos.setAttribute('aria-hidden','true'); cosmos.innerHTML='<canvas class="cosmos-field"></canvas>'; identity.insertBefore(cosmos,identity.firstChild); }
+  /* Living stellar field: parallax depth, irregular constellations and rare fast comets. */
+  (function stellarField(){
+    const host=identity && identity.querySelector('.card-cosmos'); if(!host || host.dataset.live==='1') return; host.dataset.live='1';
+    const cv=host.querySelector('canvas'), c=cv.getContext('2d'); let w=0,h=0,dpr=1,stars=[],raf=0,last=0,comet=null;
+    const rand=(a,b)=>a+Math.random()*(b-a);
+    function resize(){const r=host.getBoundingClientRect();w=Math.max(1,r.width);h=Math.max(1,r.height);dpr=Math.min(1.5,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);c.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:Math.max(34,Math.round(w*h/4200))},()=>({x:rand(0,w),y:rand(0,h),z:rand(.25,1),r:rand(.35,1.35),p:rand(0,6.28),s:rand(.35,1.4),hue:rand(205,225)}));}
+    function draw(t){raf=0;if(document.hidden||!identity.closest('.panel.active')||document.documentElement.classList.contains('lite'))return;if(t-last<34){raf=requestAnimationFrame(draw);return;}const dt=Math.min(.05,(t-last)/1000||.016);last=t;c.clearRect(0,0,w,h);
+      const px=parseFloat(getComputedStyle(identity).getPropertyValue('--px'))||0,py=parseFloat(getComputedStyle(identity).getPropertyValue('--py'))||0;
+      const pts=stars.map(s=>{const tw=.35+.65*(.5+.5*Math.sin(t*.001*s.s+s.p));const x=s.x+px*10*s.z+Math.sin(t*.00017+s.p)*4*s.z;const y=s.y+py*8*s.z+Math.cos(t*.0002+s.p)*3*s.z;return {...s,x,y,a:tw*(.28+.58*s.z)};});
+      // Connect only a few nearby stars; links breathe and never form a rigid grid.
+      for(let i=0;i<pts.length;i++){let links=0;for(let j=i+1;j<pts.length&&links<2;j++){const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy),max= Math.min(w,h)*.19;if(d<max&&Math.sin(t*.00045+i*1.7+j)>.35){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.strokeStyle='rgba(220,232,255,'+((1-d/max)*.12*Math.min(a.a,b.a))+')';c.lineWidth=.55;c.stroke();links++;}}}
+      for(const s of pts){c.beginPath();c.fillStyle='rgba(232,239,255,'+s.a+')';c.shadowColor='rgba(190,215,255,'+(s.a*.8)+')';c.shadowBlur=5*s.z;c.arc(s.x,s.y,s.r*s.z,0,Math.PI*2);c.fill();if(s.a>.68&&s.z>.68){c.shadowBlur=0;c.strokeStyle='rgba(235,242,255,'+(s.a*.22)+')';c.lineWidth=.45;c.beginPath();c.moveTo(s.x-3*s.z,s.y);c.lineTo(s.x+3*s.z,s.y);c.moveTo(s.x,s.y-3*s.z);c.lineTo(s.x,s.y+3*s.z);c.stroke();}}
+      c.shadowBlur=0;
+      if(!comet&&Math.random()<.006)comet={x:rand(-w*.2,w*.5),y:rand(0,h*.65),vx:rand(260,430),vy:rand(90,180),life:0,max:rand(.55,.9)};
+      if(comet){const q=comet; q.life+=dt; q.x+=q.vx*dt;q.y+=q.vy*dt;const k=Math.max(0,1-q.life/q.max),len=rand(38,54);const g=c.createLinearGradient(q.x,q.y,q.x-q.vx*.12,q.y-q.vy*.12);g.addColorStop(0,'rgba(255,255,255,'+(k*.95)+')');g.addColorStop(1,'rgba(170,205,255,0)');c.strokeStyle=g;c.lineWidth=1.5;c.beginPath();c.moveTo(q.x,q.y);c.lineTo(q.x-q.vx*.12,q.y-q.vy*.12);c.stroke();c.fillStyle='rgba(255,255,255,'+k+')';c.beginPath();c.arc(q.x,q.y,1.7,0,6.283);c.fill();if(q.life>q.max||q.x>w+80||q.y>h+80)comet=null;}
+      raf=requestAnimationFrame(draw);
+    }
+    function start(){if(!raf&&!reduceMotion()&&!document.hidden&&identity.closest('.panel.active')&&!document.documentElement.classList.contains('lite')){last=0;raf=requestAnimationFrame(draw);}}
+    function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}function reduceMotion(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
+    new ResizeObserver(resize).observe(host);resize();const panel=identity.closest('.panel');if(panel)new MutationObserver(()=>panel.classList.contains('active')?start():stop()).observe(panel,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>document.hidden?stop():start());new MutationObserver(()=>document.documentElement.classList.contains('lite')?stop():start()).observe(document.documentElement,{attributes:true,attributeFilter:['class']});start();
+  })();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TICKS = true;                               // soft haptic "clicks" while tilting the card
   const RANGE = 22 * D2R;
@@ -3348,6 +3377,18 @@ console.log('NEV0R miniapp');
     {id:'ref10',group:'РЕФЕРАЛЫ',name:'Network Builder',desc:'Пригласить 10 подтверждённых участников',goal:10,reward:450,progress:s=>[Math.min(s.inv||0,10),10],done:s=>(s.inv||0)>=10},
     {id:'ref25',group:'РЕФЕРАЛЫ',name:'Community Architect',desc:'Пригласить 25 подтверждённых участников',goal:25,reward:900,progress:s=>[Math.min(s.inv||0,25),25],done:s=>(s.inv||0)>=25}
   ];
+  // Owner preview: unlock the complete progression locally for the verified UI identity.
+  // This does not grant server-side privileges or alter other users' accounts.
+  if (NEV_OWNER) {
+    stats.days = Math.max(Number(stats.days) || 0, 100);
+    stats.streak = Math.max(Number(stats.streak) || 0, 60);
+    stats.req = Math.max(Number(stats.req) || 0, 50);
+    stats.ai = Math.max(Number(stats.ai) || 0, 100);
+    stats.inv = Math.max(Number(stats.inv) || 0, 25);
+    ACH.forEach(a => { if (!stats.ach[a.id]) stats.ach[a.id] = Date.now(); });
+    stats.lvl = TITLES.length;
+    saveStats();
+  }
   function levelInfo(xp) {
     let level=1;
     for (let i=1;i<LEVEL_XP.length;i++) if (xp>=LEVEL_XP[i]) level=i+1; else break;
@@ -3357,10 +3398,31 @@ console.log('NEV0R miniapp');
   }
   function calc() {
     const st = identity ? identity.querySelectorAll('.st-el').length : 0;
+    if (NEV_OWNER) return {st,xp:24000,baseXp:20000,bonusXp:4000,lvl:TITLES.length,lo:21800,hi:24000,title:TITLES[TITLES.length-1],progress:1};
     const baseXp = stats.days*12 + Math.min(stats.streak,14)*4 + stats.req*40 + stats.ai*4 + st*6;
     const bonusXp = ACH.reduce((sum,a)=>sum+(stats.ach[a.id]?a.reward:0),0);
     const xp=baseXp+bonusXp, li=levelInfo(xp);
     return {st,xp,baseXp,bonusXp,lvl:li.level,lo:li.lo,hi:li.hi,title:li.title,progress:li.progress};
+  }
+  if (NEV_OWNER) {
+    const ownerStyle = document.createElement('style');
+    ownerStyle.textContent = `
+      #nev-owner-trigger{position:fixed;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:99990;border:1px solid rgba(220,205,160,.45);background:rgba(12,12,13,.9);color:#e9dfc2;border-radius:999px;padding:10px 14px;font:700 10px/1.1 var(--mono,monospace);letter-spacing:1.6px;box-shadow:0 8px 30px #0008;backdrop-filter:blur(16px)}
+      #nev-owner-panel{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.72);backdrop-filter:blur(14px)}
+      #nev-owner-panel.open{display:flex}#nev-owner-panel .owner-sheet{width:min(420px,100%);border:1px solid rgba(220,205,160,.3);border-radius:22px;padding:22px;background:linear-gradient(145deg,#191919,#090909);color:#f1eee7;box-shadow:0 24px 80px #000b;font-family:inherit}
+      #nev-owner-panel .owner-kicker{font:10px var(--mono,monospace);letter-spacing:2px;color:#c9b986}#nev-owner-panel h2{margin:10px 0 6px;font-size:23px;letter-spacing:1px}#nev-owner-panel p{color:#aaa;font-size:12px;line-height:1.5}
+      #nev-owner-panel .owner-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}#nev-owner-panel .owner-stat{padding:12px;border:1px solid #ffffff1a;border-radius:12px;background:#ffffff08}#nev-owner-panel .owner-stat b{display:block;font:700 17px var(--mono,monospace)}#nev-owner-panel .owner-stat span{font:9px var(--mono,monospace);letter-spacing:1px;color:#999}
+      #nev-owner-panel button{width:100%;border:1px solid #ffffff2b;border-radius:12px;padding:12px;background:#eee;color:#111;font-weight:700;margin-top:8px}#nev-owner-panel button.secondary{background:#ffffff0b;color:#eee}
+      .identity .nev-owner-mark{position:absolute;z-index:30;top:12px;left:12px;padding:6px 9px;border:1px solid rgba(220,205,160,.5);border-radius:99px;background:rgba(10,10,10,.72);color:#e8d9ae;font:9px var(--mono,monospace);letter-spacing:1.5px;pointer-events:none}
+    `;
+    document.head.appendChild(ownerStyle);
+    const trigger = document.createElement('button'); trigger.id='nev-owner-trigger'; trigger.type='button'; trigger.textContent='✦ OWNER';
+    const panel = document.createElement('div'); panel.id='nev-owner-panel';
+    panel.innerHTML = '<div class="owner-sheet"><div class="owner-kicker">NEV0R CORE · OWNER ACCESS</div><h2>OWNER MODE</h2><p>Полный локальный доступ к прогрессии и визуальным возможностям Mini App.</p><div class="owner-grid"><div class="owner-stat"><b>LEVEL 30</b><span>MAX RANK · LEGEND</span></div><div class="owner-stat"><b>'+ACH.length+'/'+ACH.length+'</b><span>ACHIEVEMENTS</span></div><div class="owner-stat"><b>ALL</b><span>RANKS UNLOCKED</span></div><div class="owner-stat"><b>ALL</b><span>THEMES AVAILABLE</span></div></div><p>Owner ID подтверждён в Telegram WebApp UI. Серверные административные операции пока не подключены.</p><button type="button" id="nev-owner-close">CLOSE</button><button type="button" class="secondary" id="nev-owner-info">OWNER ID · '+NEV_OWNER_ID+'</button></div>';
+    document.body.appendChild(trigger); document.body.appendChild(panel);
+    trigger.addEventListener('click',()=>panel.classList.add('open'));
+    panel.addEventListener('click',e=>{if(e.target===panel||e.target.id==='nev-owner-close')panel.classList.remove('open');});
+    if (identity) { const mark=document.createElement('div'); mark.className='nev-owner-mark'; mark.textContent='✦ OWNER'; identity.appendChild(mark); }
   }
   function checkAch() {
     const c=calc(); let unlocked=[];
