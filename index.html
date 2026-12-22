@@ -1065,283 +1065,36 @@ html.lite #amb{display:none}
 <style id="nev-material-optics-v235">
 /* NEV0R v22.3.5 — material-specific optical response.
    --gx/--gy/--hi/--px/--py are supplied by the existing orientation controller. */
-.identity>.th-bg{
+.identity>.th-bg:where([data-t=chrome]){
   background-position:var(--gx,50%) var(--gy,50%);
   transition:filter .35s ease;
 }
-.identity>.th-bg::before,.identity>.th-bg::after{
+.identity>.th-bg:where([data-t=chrome])::before,.identity>.th-bg:where([data-t=chrome])::after{
   content:"";position:absolute;inset:-28%;pointer-events:none;
   transform:translate3d(calc((var(--gx,50%) - 50%)*-.18),calc((var(--gy,50%) - 50%)*-.18),18px);
 }
-.identity>.th-bg::before{opacity:calc(.22 + var(--hi,.35)*.7);mix-blend-mode:screen}
-.identity>.th-bg::after{opacity:.42;mix-blend-mode:soft-light}
-
-/* ONYX — deep, quiet mineral black; almost no specular response. */
-.identity[data-theme=void]>.th-bg{
- background:radial-gradient(ellipse at var(--gx,50%) var(--gy,50%),rgba(115,125,145,.15),transparent 34%),
- linear-gradient(145deg,#191b20 0%,#090a0d 48%,#15171c 100%);
-}
-.identity[data-theme=void]>.th-bg::before{
- background:radial-gradient(ellipse at var(--gx,50%) var(--gy,50%),rgba(220,228,245,.18),transparent 20%);
-}
-.identity[data-theme=void]>.th-bg::after{background:repeating-linear-gradient(115deg,rgba(255,255,255,.018) 0 1px,transparent 1px 5px)}
-
-/* MATTE — diffuse ceramic, soft broad light, no mirror stripe. */
-.identity[data-theme=matte]>.th-bg{
- background:radial-gradient(ellipse at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.22),transparent 42%),
- linear-gradient(135deg,#34363a,#17191d 52%,#25272b);
-}
-.identity[data-theme=matte]>.th-bg::before{
- background:radial-gradient(ellipse at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.32),transparent 36%);
- filter:blur(16px);mix-blend-mode:screen;
-}
-.identity[data-theme=matte]>.th-bg::after{
- background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);
- opacity:.35;
-}
-
-/* GLASS — layered smoked glass with moving edge refraction. */
-.identity[data-theme=glass]>.th-bg{
- background:
- radial-gradient(ellipse at var(--gx,50%) var(--gy,50%),rgba(190,220,255,.28),transparent 34%),
- linear-gradient(135deg,rgba(185,205,225,.2),rgba(22,28,38,.78) 42%,rgba(105,130,155,.22)),
- linear-gradient(145deg,#111820,#303b49 52%,#10151d);
-}
-.identity[data-theme=glass]>.th-bg::before{
- background:linear-gradient(112deg,transparent 24%,rgba(220,240,255,.48) 39%,rgba(255,255,255,.08) 44%,transparent 58%);
- transform:translate3d(calc((var(--gx,50%) - 50%)*-.34),calc((var(--gy,50%) - 50%)*-.34),24px) rotate(-8deg);
-}
-.identity[data-theme=glass]>.th-bg::after{
- border:1px solid rgba(220,235,255,.28);border-radius:inherit;
- box-shadow:inset 0 0 32px rgba(180,215,255,.12);
-}
-
-/* CARBON — directional woven composite, visible weave and satin edge glint. */
-.identity[data-theme=carbon]>.th-bg{
- background:
- repeating-linear-gradient(45deg,rgba(255,255,255,.075) 0 1px,rgba(0,0,0,.12) 1px 3px,transparent 3px 6px),
- repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 1px,transparent 1px 6px),
- linear-gradient(145deg,#30343a,#090b0e 52%,#242930);
-}
-.identity[data-theme=carbon]>.th-bg::before{
- background:linear-gradient(110deg,transparent 34%,rgba(205,225,240,.42) 48%,transparent 61%);
- transform:translate3d(calc((var(--gx,50%) - 50%)*-.4),calc((var(--gy,50%) - 50%)*-.4),22px);
-}
-.identity[data-theme=carbon]>.th-bg::after{background:radial-gradient(ellipse at var(--gx,50%) var(--gy,50%),rgba(220,235,255,.22),transparent 30%)}
-
-/* CHROME — preserve the existing liquid mirror response and gyro highlight. */
-
-/* TITANIUM — cool brushed alloy with long anisotropic grain. */
-.identity[data-theme=titanium]>.th-bg{
- background:linear-gradient(100deg,#111820 0%,#64717b 9%,#26323c 20%,#c6d0d5 31%,#53616b 43%,#e0e5e8 51%,#34414a 64%,#9daab2 78%,#151d25 100%);
- background-size:190% 100%;background-position:var(--gx,50%) var(--gy,50%);
-}
-.identity[data-theme=titanium]>.th-bg::before{
- background:linear-gradient(102deg,transparent 28%,rgba(255,255,255,.8) 39%,rgba(190,225,245,.22) 43%,transparent 52%);
- transform:translate3d(calc((var(--gx,50%) - 50%)*-.5),calc((var(--gy,50%) - 50%)*-.35),25px);
-}
-.identity[data-theme=titanium]>.th-bg::after{
- background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 1px,rgba(0,0,0,.08) 1px 2px,transparent 2px 4px);
- opacity:.36;mix-blend-mode:overlay;
-}
-
-/* PLATINUM — bright noble metal, broad white reflection and dark mirror falloff. */
-.identity[data-theme=platinum]>.th-bg{
- background:linear-gradient(128deg,#555e68 0%,#dce2e7 13%,#858f99 25%,#fbfcff 39%,#b4bdc6 48%,#626d78 61%,#f4f6f8 76%,#59636d 100%);
- background-size:220% 190%;background-position:var(--gx,50%) var(--gy,50%);
-}
-.identity[data-theme=platinum]>.th-bg::before{
- background:radial-gradient(ellipse at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.92),rgba(255,255,255,.18) 12%,transparent 33%),
- linear-gradient(112deg,transparent 38%,rgba(255,255,255,.72) 48%,transparent 57%);
-}
-.identity[data-theme=platinum]>.th-bg::after{
- background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 4px);
-}
-
-/* IRIDIUM — hard, dark alloy with angle-dependent blue-violet interference. */
-.identity[data-theme=iridium]>.th-bg{
- background:
- radial-gradient(ellipse at var(--gx,50%) var(--gy,50%),rgba(185,205,255,.32),transparent 29%),
- linear-gradient(118deg,#080d16 0%,#26364b 17%,#a7b3c5 27%,#30354c 39%,#75678d 51%,#263c4b 64%,#b4c0cb 75%,#101722 100%);
- background-size:190% 190%;background-position:var(--gx,50%) var(--gy,50%);
-}
-.identity[data-theme=iridium]>.th-bg::before{
- background:linear-gradient(112deg,transparent 24%,rgba(125,190,255,.55) 37%,rgba(236,170,255,.55) 43%,rgba(255,238,200,.38) 48%,transparent 61%);
- transform:translate3d(calc((var(--gx,50%) - 50%)*-.55),calc((var(--gy,50%) - 50%)*-.5),26px);
-}
-.identity[data-theme=iridium]>.th-bg::after{
- background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 1px,transparent 1px 7px);
- mix-blend-mode:overlay;
-}
-
-/* HOLOGRAM — mirror-backed interference film. Highlight tracks the phone tilt;
-   spectral fringe shifts in the opposite direction to the white specular core. */
-.identity[data-theme=hologram]>.th-bg{
- background:
- radial-gradient(ellipse 42% 34% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.96) 0%,rgba(255,255,255,.42) 8%,rgba(255,255,255,.08) 22%,transparent 46%),
- linear-gradient(118deg,#252c3b 0%,#c8d8e8 12%,#7d88a9 22%,#f1d8ee 32%,#6ac9d0 43%,#f5edcf 53%,#858fd3 64%,#d5e6f4 77%,#20283a 100%);
- background-size:100% 100%,210% 210%;background-position:center,var(--gx,50%) var(--gy,50%);
-}
-.identity[data-theme=hologram]>.th-bg::before{
- background:
- linear-gradient(108deg,transparent 20%,rgba(255,255,255,.08) 31%,rgba(255,255,255,.95) 39%,rgba(255,255,255,.16) 43%,transparent 54%),
- linear-gradient(112deg,transparent 29%,rgba(255,70,190,.48) 37%,rgba(70,235,255,.52) 43%,rgba(190,140,255,.42) 48%,transparent 58%);
- background-size:190% 190%;background-position:var(--gx,50%) var(--gy,50%);
- transform:translate3d(calc((var(--gx,50%) - 50%)*-.65),calc((var(--gy,50%) - 50%)*-.65),28px);
- mix-blend-mode:screen;opacity:calc(.45 + var(--hi,.35)*.55);
-}
-.identity[data-theme=hologram]>.th-bg::after{
- background:repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,transparent 1px 5px);
- border:1px solid rgba(255,255,255,.36);border-radius:inherit;
- box-shadow:inset 0 0 34px rgba(120,210,255,.16),0 0 22px rgba(170,130,255,.12);
- mix-blend-mode:overlay;
-}
-
-/* OBSIDIAN — black volcanic glass, deep body and a narrow polished rim. */
-.identity[data-theme=obsidian]>.th-bg{
- background:
- radial-gradient(ellipse at var(--gx,50%) var(--gy,50%),rgba(170,190,220,.34),transparent 22%),
- linear-gradient(145deg,#010203 0%,#080b10 34%,#252b35 48%,#050609 63%,#171c24 82%,#020304);
-}
-.identity[data-theme=obsidian]>.th-bg::before{
- background:linear-gradient(120deg,transparent 35%,rgba(235,245,255,.62) 43%,rgba(150,185,230,.16) 47%,transparent 56%);
- transform:translate3d(calc((var(--gx,50%) - 50%)*-.55),calc((var(--gy,50%) - 50%)*-.5),28px);
-}
-.identity[data-theme=obsidian]>.th-bg::after{
- border:1px solid rgba(190,210,235,.2);border-radius:inherit;
- background:radial-gradient(ellipse at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.12),transparent 32%);
-}
-
-/* AURORA — translucent curtains of polar light, not a metallic gradient. */
-.identity[data-theme=aurora]>.th-bg{
- background:
- radial-gradient(ellipse at 18% 82%,rgba(20,245,205,.34),transparent 38%),
- radial-gradient(ellipse at 82% 18%,rgba(120,95,255,.32),transparent 42%),
- linear-gradient(145deg,#030912,#0c202c 48%,#10132a 78%,#03060c);
-}
-.identity[data-theme=aurora]>.th-bg::before{
- background:
- radial-gradient(ellipse 24% 76% at 25% 52%,rgba(30,255,210,.48),transparent 72%),
- radial-gradient(ellipse 20% 84% at 56% 45%,rgba(80,155,255,.38),transparent 70%),
- radial-gradient(ellipse 24% 72% at 82% 50%,rgba(200,100,255,.34),transparent 72%);
- filter:blur(14px);
- transform:translate3d(calc((var(--gx,50%) - 50%)*-.42),calc((var(--gy,50%) - 50%)*-.35),26px) skewX(-12deg);
- animation:nevAuroraCurtain 10s ease-in-out infinite alternate;
-}
-.identity[data-theme=aurora]>.th-bg::after{
- background:linear-gradient(105deg,transparent 15%,rgba(90,255,225,.13) 32%,rgba(130,160,255,.22) 48%,rgba(255,150,240,.12) 62%,transparent 78%);
- mix-blend-mode:screen;filter:blur(5px);
-}
+.identity>.th-bg:where([data-t=chrome])::before{opacity:calc(.22 + var(--hi,.35)*.7);mix-blend-mode:screen}
+.identity>.th-bg:where([data-t=chrome])::after{opacity:.42;mix-blend-mode:soft-light}
 @keyframes nevAuroraCurtain{0%{translate:-3% 2%;scale:1 .92;opacity:.55}100%{translate:4% -2%;scale:1.08 1.08;opacity:1}}
-
-/* SINGULARITY — event horizon, thin accretion disc and gravitational lensing arcs. */
-.identity[data-theme=singularity]>.th-bg{
- background:
- radial-gradient(ellipse 30% 16% at var(--gx,50%) var(--gy,50%),rgba(170,205,255,.55),transparent 72%),
- radial-gradient(circle at 50% 50%,#020308 0 10%,#080b17 15%,rgba(45,58,92,.65) 22%,transparent 39%),
- linear-gradient(145deg,#02030a,#11182b 52%,#03040b);
-}
-.identity[data-theme=singularity]>.th-bg::before{
- inset:-42%;border-radius:50%;
- background:
- radial-gradient(ellipse 42% 11% at 50% 50%,transparent 38%,rgba(225,235,255,.95) 43%,rgba(120,165,255,.48) 47%,transparent 56%),
- repeating-radial-gradient(ellipse at 50% 50%,transparent 0 38px,rgba(150,180,255,.12) 39px 40px,transparent 41px 66px);
- transform:translate3d(calc(var(--px,0)*-15px),calc(var(--py,0)*-12px),28px) rotateX(68deg) rotateZ(-14deg);
- animation:nevAccretion 16s linear infinite;
-}
-.identity[data-theme=singularity]>.th-bg::after{
- background:
- radial-gradient(circle at 50% 50%,#010207 0 8%,rgba(0,0,0,.96) 11%,transparent 12%),
- conic-gradient(from 0deg at 50% 50%,transparent 0 12%,rgba(150,190,255,.0) 20%,rgba(175,205,255,.35) 25%,transparent 32% 64%,rgba(210,225,255,.22) 70%,transparent 78%);
- filter:blur(2px);mix-blend-mode:screen;opacity:.75;
- animation:nevLens 9s ease-in-out infinite alternate;
-}
 @keyframes nevAccretion{from{rotate:0deg}to{rotate:360deg}}
 @keyframes nevLens{from{transform:translate3d(calc(var(--px,0)*-8px),calc(var(--py,0)*-6px),30px) scale(.96)}to{transform:translate3d(calc(var(--px,0)*8px),calc(var(--py,0)*6px),30px) scale(1.05)}}
-
-/* All premium surfaces use the same live orientation vector, but keep distinct optics. */
-.identity[data-theme=titanium]>.th-bg,.identity[data-theme=platinum]>.th-bg,
-.identity[data-theme=iridium]>.th-bg,.identity[data-theme=hologram]>.th-bg,
-.identity[data-theme=obsidian]>.th-bg{
- background-position:var(--gx,50%) var(--gy,50%);
-}
 @media(prefers-reduced-motion:reduce){
- .identity[data-theme=aurora]>.th-bg::before,.identity[data-theme=singularity]>.th-bg::before,
- .identity[data-theme=singularity]>.th-bg::after{animation:none!important}
 }
 </style>
 
 
 <style id="nev0r-v236-material-engine">
 /* v22.3.6 — independent optical signatures. Sensor variables are driven by applyHolo(). */
-.identity>.th-bg{isolation:isolate;transform:translateZ(-3px);background-position:var(--gx,50%) var(--gy,50%)!important;transition:background-position .08s linear,filter .18s ease;}
-.identity>.th-bg::before,.identity>.th-bg::after{inset:-22%;pointer-events:none;will-change:transform,background-position;}
-/* HOLOGRAM: mirror substrate + moving white specular core + dispersive RGB fringe. */
-.identity[data-theme=hologram]>.th-bg{background:
- radial-gradient(ellipse 31% 25% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.98) 0%,rgba(255,255,255,.72) 5%,rgba(255,255,255,.12) 18%,transparent 42%),
- radial-gradient(ellipse 70% 55% at calc(100% - var(--gx,50%)) calc(100% - var(--gy,50%)),rgba(255,70,210,.24),transparent 60%),
- conic-gradient(from calc((var(--hx,50) - 50)*1.6deg) at var(--gx,50%) var(--gy,50%),#fff 0deg,#72f5ff 38deg,#6a7cff 76deg,#e76cff 118deg,#ffb66b 160deg,#faff9a 202deg,#64ffd2 245deg,#7d8dff 290deg,#fff 360deg)!important;background-size:100% 100%,150% 150%,220% 220%!important;background-position:center,calc(100% - var(--gx,50%)) calc(100% - var(--gy,50%)),var(--gx,50%) var(--gy,50%)!important;filter:saturate(1.45) contrast(1.13);}
-.identity[data-theme=hologram]>.th-bg::before{background:
- linear-gradient(105deg,transparent 25%,rgba(255,255,255,.10) 34%,rgba(255,255,255,.96) 40%,rgba(255,255,255,.18) 44%,transparent 56%),
- linear-gradient(112deg,transparent 22%,rgba(255,35,170,.62) 35%,rgba(40,235,255,.68) 43%,rgba(180,100,255,.6) 51%,transparent 64%),
- repeating-linear-gradient(0deg,rgba(255,255,255,.11) 0 1px,transparent 1px 5px);background-size:190% 190%;background-position:var(--gx,50%) var(--gy,50%);transform:translate3d(calc((var(--px,0))*-18px),calc((var(--py,0))*-15px),34px) rotateZ(calc(var(--px,0)*-5deg));mix-blend-mode:screen;opacity:calc(.62 + var(--hi,.3)*.38);}
-.identity[data-theme=hologram]>.th-bg::after{inset:2%;border:1px solid rgba(255,255,255,.36);border-radius:inherit;background:radial-gradient(ellipse at var(--gx,50%) var(--gy,50%),transparent 10%,rgba(255,255,255,.22) 35%,transparent 66%);box-shadow:inset 0 0 35px rgba(100,220,255,.2),inset 0 0 8px rgba(255,255,255,.25);mix-blend-mode:screen;}
-/* TITANIUM: brushed directional grain, anisotropic narrow reflection. */
-.identity[data-theme=titanium]>.th-bg{background:linear-gradient(105deg,#101820 0%,#78858e 9%,#26333d 18%,#d5dce0 27%,#56636b 39%,#f0f3f4 47%,#34434d 58%,#a8b3ba 72%,#111a22 100%)!important;background-size:240% 170%!important;background-position:var(--gx,50%) var(--gy,50%)!important;}
-.identity[data-theme=titanium]>.th-bg::before{background:linear-gradient(104deg,transparent 30%,rgba(255,255,255,.92) 39%,rgba(160,220,255,.2) 43%,transparent 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 1px,transparent 1px 3px);transform:translate3d(calc(var(--px,0)*-22px),calc(var(--py,0)*-10px),28px);mix-blend-mode:screen;}
-/* PLATINUM: high-key mirror with a broad softbox reflection. */
-.identity[data-theme=platinum]>.th-bg{background:linear-gradient(120deg,#4d5863 0%,#f7fafc 14%,#929da8 25%,#fff 39%,#b9c3cb 50%,#596570 62%,#f5f8fa 78%,#64717c 100%)!important;background-size:260% 220%!important;background-position:var(--gx,50%) var(--gy,50%)!important;}
-.identity[data-theme=platinum]>.th-bg::before{background:radial-gradient(ellipse 36% 24% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.98),rgba(255,255,255,.24) 24%,transparent 65%),linear-gradient(112deg,transparent 38%,rgba(255,255,255,.8) 47%,transparent 56%);transform:translate3d(calc(var(--px,0)*-20px),calc(var(--py,0)*-14px),30px);}
-/* IRIDIUM: dark dichroic alloy; color split changes with tilt. */
-.identity[data-theme=iridium]>.th-bg{background:radial-gradient(ellipse 38% 30% at var(--gx,50%) var(--gy,50%),rgba(115,190,255,.5),transparent 70%),linear-gradient(118deg,#070d17,#273c58 16%,#c4d2e1 27%,#35334f 39%,#9b6eb1 49%,#243f50 62%,#b6d6e5 75%,#0a111c)!important;background-size:180% 180%,230% 210%!important;background-position:center,var(--gx,50%) var(--gy,50%)!important;}
-.identity[data-theme=iridium]>.th-bg::before{background:linear-gradient(105deg,transparent 24%,rgba(60,190,255,.65) 35%,rgba(210,110,255,.72) 43%,rgba(255,230,170,.5) 50%,transparent 62%);transform:translate3d(calc(var(--px,0)*-24px),calc(var(--py,0)*-18px),32px);mix-blend-mode:screen;}
-/* OBSIDIAN: black glass, edge caustics and sharp grazing reflection. */
-.identity[data-theme=obsidian]>.th-bg{background:radial-gradient(ellipse at var(--gx,50%) var(--gy,50%),rgba(180,205,235,.22),transparent 24%),linear-gradient(145deg,#010204 0%,#080d15 35%,#26303b 47%,#030509 58%,#111923 82%,#010204)!important;}
-.identity[data-theme=obsidian]>.th-bg::before{background:linear-gradient(118deg,transparent 35%,rgba(235,247,255,.85) 42%,rgba(130,180,235,.22) 46%,transparent 55%);transform:translate3d(calc(var(--px,0)*-28px),calc(var(--py,0)*-20px),36px);filter:blur(.4px);}
-.identity[data-theme=obsidian]>.th-bg::after{inset:1.5%;border:1px solid rgba(180,215,250,.25);border-radius:inherit;box-shadow:inset 0 0 30px rgba(95,150,220,.12),0 0 16px rgba(100,155,230,.1);}
-/* AURORA: layered curtains drift in parallax, not a metal sweep. */
-.identity[data-theme=aurora]>.th-bg{background:radial-gradient(ellipse at 15% 90%,rgba(0,255,195,.16),transparent 42%),radial-gradient(ellipse at 85% 10%,rgba(150,70,255,.2),transparent 45%),linear-gradient(145deg,#020710,#071d2a 48%,#11102c 78%,#02050d)!important;}
-.identity[data-theme=aurora]>.th-bg::before{background:radial-gradient(ellipse 15% 85% at 22% 50%,rgba(30,255,205,.58),transparent 74%),radial-gradient(ellipse 18% 90% at 48% 48%,rgba(65,150,255,.48),transparent 72%),radial-gradient(ellipse 16% 82% at 77% 52%,rgba(205,80,255,.48),transparent 72%);filter:blur(12px);transform:translate3d(calc(var(--px,0)*-24px),calc(var(--py,0)*-18px),32px) skewX(-13deg);animation:nev236Aurora 9s ease-in-out infinite alternate;}
-.identity[data-theme=aurora]>.th-bg::after{background:linear-gradient(105deg,transparent 10%,rgba(80,255,220,.15) 30%,rgba(115,140,255,.22) 52%,rgba(255,100,225,.14) 72%,transparent 90%);mix-blend-mode:screen;filter:blur(7px);}
+.identity>.th-bg:where([data-t=chrome]){isolation:isolate;transform:translateZ(-3px);background-position:var(--gx,50%) var(--gy,50%)!important;transition:background-position .08s linear,filter .18s ease;}
+.identity>.th-bg:where([data-t=chrome])::before,.identity>.th-bg:where([data-t=chrome])::after{inset:-22%;pointer-events:none;will-change:transform,background-position;}
 @keyframes nev236Aurora{from{translate:-4% 2%;scale:1 .88;opacity:.55}to{translate:5% -3%;scale:1.12 1.08;opacity:1}}
-/* SINGULARITY: canvas stage adds true independent projected orbital planes. */
-.identity[data-theme=singularity]>.th-bg{background:radial-gradient(circle at 50% 50%,#02030a 0 8%,#090e20 12%,#273b68 18%,#060914 35%,#010207 70%)!important;overflow:visible!important;}
-.identity[data-theme=singularity]>.th-bg::before{inset:-45%;border-radius:50%;background:radial-gradient(ellipse 44% 10% at 50% 50%,transparent 34%,rgba(255,255,255,.95) 40%,rgba(75,155,255,.7) 46%,transparent 57%);transform:translate3d(calc(var(--px,0)*-26px),calc(var(--py,0)*-20px),44px) rotateX(68deg) rotateZ(-12deg);animation:nev236DiskA 13s linear infinite;filter:drop-shadow(0 0 12px rgba(105,165,255,.65));}
-.identity[data-theme=singularity]>.th-bg::after{inset:-28%;border-radius:50%;background:radial-gradient(circle at 50% 50%,#000 0 9%,transparent 10%),conic-gradient(from 0deg,transparent 0 8%,rgba(130,180,255,.0) 13%,rgba(210,230,255,.9) 16%,rgba(100,150,255,.2) 20%,transparent 27% 58%,rgba(160,210,255,.65) 63%,transparent 69%);transform:translate3d(calc(var(--px,0)*18px),calc(var(--py,0)*14px),-16px) rotateX(73deg) rotateZ(10deg);animation:nev236DiskB 19s linear infinite reverse;mix-blend-mode:screen;}
 @keyframes nev236DiskA{from{rotate:0deg}to{rotate:360deg}}@keyframes nev236DiskB{from{rotate:0deg}to{rotate:360deg}}
-.nev-singularity-stage{position:absolute;inset:-8% -5%;z-index:2;overflow:visible;pointer-events:none;transform-style:preserve-3d;perspective:850px;}
-.nev-singularity-stage canvas{width:100%;height:100%;display:block;overflow:visible;}
-.identity[data-theme=singularity] .nev-singularity-stage{transform:translate3d(calc(var(--px,0)*-9px),calc(var(--py,0)*-7px),34px) rotateX(calc(var(--py,0)*-5deg)) rotateY(calc(var(--px,0)*7deg));}
 .identity[data-theme=singularity] .card-cosmos{opacity:.2!important;}
-@media(prefers-reduced-motion:reduce){.identity[data-theme=aurora]>.th-bg::before{animation:none!important}.nev-singularity-stage{display:none!important}}
+@media(prefers-reduced-motion:reduce){}
 </style>
 
 
 <style id="nev0r-v237-optical-refinement">
-/* HOLOGRAM: spectral phase origin is concealed under the avatar; reflection itself follows live gyro coordinates. */
-.identity[data-theme="hologram"]>.th-bg{background:
- radial-gradient(ellipse 29% 24% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.98) 0%,rgba(255,255,255,.78) 5%,rgba(255,255,255,.20) 17%,transparent 44%),
- radial-gradient(ellipse 70% 58% at calc(100% - var(--gx,50%)) calc(100% - var(--gy,50%)),rgba(255,65,190,.22),transparent 65%),
- conic-gradient(from 0deg at 50% 29%,#f8ffff 0deg,#4deaff 42deg,#4c68ff 88deg,#d94bff 132deg,#ff9a55 178deg,#f5ff75 220deg,#45f5c2 268deg,#657bff 315deg,#f8ffff 360deg)!important;
- background-size:100% 100%,150% 150%,100% 100%!important;background-position:center,calc(100% - var(--gx,50%)) calc(100% - var(--gy,50%)),center!important;filter:saturate(1.55) contrast(1.16);}
-.identity[data-theme="hologram"]>.th-bg::before{background:
- radial-gradient(ellipse 30% 23% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.96),rgba(255,255,255,.25) 22%,transparent 65%),
- linear-gradient(104deg,transparent 25%,rgba(255,255,255,.12) 34%,rgba(255,255,255,.92) 40%,rgba(255,255,255,.14) 45%,transparent 56%),
- linear-gradient(112deg,transparent 22%,rgba(255,40,170,.55) 35%,rgba(35,235,255,.62) 43%,rgba(180,100,255,.58) 51%,transparent 64%),
- repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 1px,transparent 1px 5px);
- background-size:100% 100%,190% 190%,190% 190%,100% 100%;background-position:center,var(--gx,50%) var(--gy,50%),var(--gx,50%) var(--gy,50%),center;
- transform:translate3d(calc(var(--px,0)*-21px),calc(var(--py,0)*-18px),38px) rotateZ(calc(var(--px,0)*-4deg));mix-blend-mode:screen;opacity:calc(.68 + var(--hi,.3)*.32);}
-.identity[data-theme="hologram"]>.th-bg::after{inset:1.5%;border:1px solid rgba(255,255,255,.3);border-radius:inherit;background:radial-gradient(ellipse 34% 28% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.16),transparent 70%);box-shadow:inset 0 0 34px rgba(100,220,255,.18);mix-blend-mode:screen;}
-/* Distinct optical signatures; all use gyro-controlled light coordinates, not only ambient animation. */
-.identity[data-theme="titanium"]>.th-bg::after{background:repeating-linear-gradient(92deg,rgba(255,255,255,.12) 0 1px,transparent 1px 3px);opacity:.28;mix-blend-mode:screen;transform:translate3d(calc(var(--px,0)*-14px),calc(var(--py,0)*-8px),22px)}
-.identity[data-theme="platinum"]>.th-bg::after{background:radial-gradient(ellipse 44% 30% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.68),transparent 72%);mix-blend-mode:screen;opacity:.8}
-.identity[data-theme="iridium"]>.th-bg::after{background:linear-gradient(calc(115deg + var(--px,0)*22deg),transparent 30%,rgba(80,220,255,.25) 42%,rgba(230,90,255,.42) 49%,rgba(255,220,150,.22) 56%,transparent 70%);mix-blend-mode:color-dodge;}
-.identity[data-theme="obsidian"]>.th-bg::after{inset:1%;border:1px solid rgba(190,220,255,.24);border-radius:inherit;box-shadow:inset 0 0 38px rgba(80,140,220,.16);background:radial-gradient(ellipse 28% 18% at var(--gx,50%) var(--gy,50%),rgba(230,245,255,.28),transparent 75%)}
-.identity[data-theme="aurora"]>.th-bg::after{background:linear-gradient(110deg,transparent 8%,rgba(40,255,210,.16) 26%,rgba(80,150,255,.22) 48%,rgba(230,90,255,.18) 68%,transparent 90%);transform:translate3d(calc(var(--px,0)*-30px),calc(var(--py,0)*-20px),42px);mix-blend-mode:screen;filter:blur(5px)}
-.identity[data-theme="singularity"]>.th-bg{overflow:visible!important;isolation:isolate;background:radial-gradient(ellipse at 50% 49%,#000 0 8%,#071024 12%,#111b36 24%,#030611 48%,#010207 78%)!important;}
-.nev-singularity-stage{position:absolute;inset:-22% -18%;z-index:8;overflow:visible;pointer-events:none;transform-style:preserve-3d;perspective:420px;filter:drop-shadow(0 10px 24px rgba(40,100,255,.25));}
-.nev-singularity-stage canvas{width:100%;height:100%;display:block;overflow:visible;}
-.identity[data-theme="singularity"] .nev-singularity-stage{transform:translate3d(calc(var(--px,0)*-18px),calc(var(--py,0)*-14px),52px) rotateX(calc(var(--py,0)*-9deg)) rotateY(calc(var(--px,0)*12deg));}
 </style>
 
 </head>
@@ -1746,7 +1499,7 @@ if (tg) {
 
 /* ===== version: single source of truth (edit via bump_version.py) ===== */
 const APP_VERSION = '23.0.0';
-const APP_CODENAME = 'OPTICAL MATERIALS';
+const APP_CODENAME = 'IMMERSIVE 3D';
 (function () { const el = document.getElementById('ver-label'); if (el) el.textContent = 'v' + APP_VERSION + ' · ' + APP_CODENAME; })();
 
 function haptic(kind) {
@@ -3708,26 +3461,9 @@ console.log('NEV0R miniapp');
       .identity.nev-is-owner .bf-lvl,.identity.nev-is-owner .bf-bar,.identity.nev-is-owner .bf-xpt{display:none!important}
       .identity.nev-is-owner .nev-owner-mark{display:inline-flex;align-items:center;justify-content:center;min-height:27px}
       /* Animated, physically layered materials. The motion follows card tilt variables. */
-      .identity>.th-bg{transform:translateZ(-2px);transform-style:preserve-3d;overflow:hidden;will-change:background-position,filter}
-      .identity>.th-bg::before,.identity>.th-bg::after{content:"";position:absolute;inset:-35%;pointer-events:none;transform:translate3d(calc(var(--px,0)*-10px),calc(var(--py,0)*-8px),18px);mix-blend-mode:screen}
-      .identity>.th-bg::after{inset:-15%;opacity:.48;mix-blend-mode:overlay}
-      .identity[data-theme=titanium]>.th-bg{background:linear-gradient(112deg,#111820 0%,#8795a1 12%,#293642 25%,#dce4e8 40%,#4c5b66 54%,#b8c5cc 70%,#17212b 100%);background-size:230% 230%;animation:nevTitanium 11s ease-in-out infinite alternate}
-      .identity[data-theme=titanium]>.th-bg::before{background:linear-gradient(118deg,transparent 25%,rgba(255,255,255,.62) 43%,rgba(160,205,225,.12) 48%,transparent 62%);background-size:220% 100%;animation:nevSweep 7s ease-in-out infinite}
-      .identity[data-theme=titanium]>.th-bg::after{background:repeating-linear-gradient(105deg,rgba(255,255,255,.10) 0 1px,transparent 1px 5px);opacity:.28}
-      .identity[data-theme=platinum]>.th-bg{background:linear-gradient(125deg,#5b626c,#f4f6f8 18%,#9ba4ad 32%,#fff 48%,#89939d 64%,#e8edf1 80%,#505862);background-size:250% 250%;animation:nevPlatinum 9s ease-in-out infinite alternate}
-      .identity[data-theme=platinum]>.th-bg::before{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.85) 48%,transparent 59%);animation:nevSweep 5.5s ease-in-out infinite}
-      .identity[data-theme=iridium]>.th-bg{background:linear-gradient(130deg,#10151e,#596779 18%,#c6d0dc 31%,#303b4b 46%,#aebaca 61%,#222c39 76%,#0b1119);background-size:260% 260%;animation:nevIridium 13s ease-in-out infinite alternate}
-      .identity[data-theme=iridium]>.th-bg::before{background:radial-gradient(ellipse at 30% 35%,rgba(160,205,255,.42),transparent 38%),linear-gradient(70deg,transparent 35%,rgba(255,255,255,.55) 49%,transparent 61%);animation:nevIridGlow 8s ease-in-out infinite alternate}
-      .identity[data-theme=hologram]>.th-bg{background:conic-gradient(from var(--holo-angle,0deg) at 50% 50%,#e8e8ed,#8b9bb4,#d6a8d7,#7bb9c2,#f4e3bf,#7887a5,#e8e8ed);background-size:180% 180%;animation:nevHolo 12s linear infinite}
-      .identity[data-theme=hologram]>.th-bg::before{background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.65) 43%,rgba(255,255,255,.08) 52%,transparent 70%);animation:nevSweep 4.8s ease-in-out infinite}
-      .identity[data-theme=hologram]>.th-bg::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.13) 0 1px,transparent 1px 4px);opacity:.18}
-      .identity[data-theme=obsidian]>.th-bg{background:radial-gradient(ellipse at 28% 22%,#50545d 0,transparent 38%),linear-gradient(145deg,#020304,#20242b 42%,#08090c 68%,#343941);background-size:180% 180%;animation:nevObsidian 10s ease-in-out infinite alternate}
-      .identity[data-theme=obsidian]>.th-bg::before{background:radial-gradient(ellipse at 70% 65%,rgba(180,195,220,.25),transparent 30%),linear-gradient(125deg,transparent 38%,rgba(255,255,255,.23) 49%,transparent 58%);animation:nevSweep 8s ease-in-out infinite}
-      .identity[data-theme=aurora]>.th-bg{background:radial-gradient(ellipse at 22% 78%,rgba(34,220,190,.48),transparent 38%),radial-gradient(ellipse at 80% 18%,rgba(112,125,255,.42),transparent 42%),linear-gradient(130deg,#030b12,#123a42 42%,#171c3a 75%,#05070e);background-size:180% 180%;animation:nevAurora 12s ease-in-out infinite alternate}
-      .identity[data-theme=aurora]>.th-bg::before{background:linear-gradient(118deg,transparent 20%,rgba(75,255,220,.18) 35%,rgba(155,130,255,.28) 49%,rgba(255,255,255,.12) 54%,transparent 72%);filter:blur(9px);animation:nevAuroraVeil 8s ease-in-out infinite alternate}
-      .identity[data-theme=singularity]>.th-bg{background:radial-gradient(circle at 50% 50%,#f4f5ff 0 1.2%,#9da6c4 2.2%,rgba(96,110,155,.45) 7%,transparent 24%),radial-gradient(circle at 50% 50%,#29334d 0,transparent 43%),linear-gradient(145deg,#03040a,#0c1020 48%,#020308);background-size:100% 100%;animation:nevSingularity 8s ease-in-out infinite}
-      .identity[data-theme=singularity]>.th-bg::before{inset:-60%;border:1px solid rgba(205,220,255,.22);border-radius:50%;background:repeating-radial-gradient(ellipse at center,transparent 0 24px,rgba(170,195,255,.12) 25px 26px,transparent 27px 48px);transform:translate3d(calc(var(--px,0)*-12px),calc(var(--py,0)*-10px),22px) rotateX(68deg);animation:nevSingRing 18s linear infinite}
-      .identity[data-theme=singularity]>.th-bg::after{background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.35),transparent 15%);filter:blur(12px);animation:nevCorePulse 3.8s ease-in-out infinite}
+      .identity>.th-bg:where([data-t=chrome]){transform:translateZ(-2px);transform-style:preserve-3d;overflow:hidden;will-change:background-position,filter}
+      .identity>.th-bg:where([data-t=chrome])::before,.identity>.th-bg:where([data-t=chrome])::after{content:"";position:absolute;inset:-35%;pointer-events:none;transform:translate3d(calc(var(--px,0)*-10px),calc(var(--py,0)*-8px),18px);mix-blend-mode:screen}
+      .identity>.th-bg:where([data-t=chrome])::after{inset:-15%;opacity:.48;mix-blend-mode:overlay}
       @keyframes nevSweep{0%,100%{transform:translate3d(-12%,0,18px) rotate(-8deg);opacity:0}25%,65%{opacity:.9}50%{transform:translate3d(12%,0,18px) rotate(8deg);opacity:.7}}
       @keyframes nevTitanium{from{background-position:0% 50%}to{background-position:100% 50%}}
       @keyframes nevPlatinum{from{background-position:0% 30%}to{background-position:100% 70%}}
@@ -3740,7 +3476,7 @@ console.log('NEV0R miniapp');
       @keyframes nevSingularity{0%,100%{filter:brightness(.85) saturate(.9)}50%{filter:brightness(1.25) saturate(1.3)}}
       @keyframes nevSingRing{from{rotate:0deg}to{rotate:360deg}}
       @keyframes nevCorePulse{0%,100%{opacity:.28;transform:scale(.86)}50%{opacity:.8;transform:scale(1.08)}}
-      @media(prefers-reduced-motion:reduce){.identity>.th-bg,.identity>.th-bg::before,.identity>.th-bg::after{animation:none!important}}
+      @media(prefers-reduced-motion:reduce){.identity>.th-bg:where([data-t=chrome]),.identity>.th-bg:where([data-t=chrome])::before,.identity>.th-bg:where([data-t=chrome])::after{animation:none!important}}
     `;
     document.head.appendChild(ownerStyle);
     const trigger = document.createElement('button'); trigger.id='nev-owner-trigger'; trigger.type='button'; trigger.textContent='✦ OWNER';
@@ -5600,58 +5336,11 @@ window.addEventListener('pagehide', function () { nevLife.destroy(); });
 
 <style id="nev0r-v238-signature-system">
 /* Each finish has its own material response. The live gyro vector drives the optical field. */
-.identity>.th-bg{transform:translateZ(0);backface-visibility:hidden}
-.identity>.th-bg::before,.identity>.th-bg::after{will-change:transform,background-position,opacity}
-/* ONYX — light is swallowed; only a restrained mineral edge reveals curvature. */
-.identity[data-theme="void"]>.th-bg{background:radial-gradient(ellipse 52% 38% at var(--gx,50%) var(--gy,50%),rgba(125,145,180,.19),transparent 72%),radial-gradient(ellipse at 12% 8%,#242833 0,transparent 42%),linear-gradient(145deg,#171a21 0%,#050609 52%,#11141a 100%)!important;background-size:100% 100%,150% 150%,100% 100%!important;background-position:center,calc(50% + var(--px,0)*-22px) calc(50% + var(--py,0)*-18px),center!important}
-.identity[data-theme="void"]>.th-bg::before{background:radial-gradient(ellipse 42% 28% at var(--gx,50%) var(--gy,50%),rgba(205,220,245,.25),transparent 72%),linear-gradient(125deg,transparent 42%,rgba(190,205,230,.12) 49%,transparent 56%);mix-blend-mode:screen;opacity:.5}
-.identity[data-theme="void"]>.th-bg::after{inset:1.2%;border:1px solid rgba(190,205,230,.1);border-radius:inherit;box-shadow:inset 0 0 42px rgba(0,0,0,.5);background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.035) 50%,transparent 80%)}
-/* MATTE — light is broad and diffuse, like bead-blasted ceramic. */
-.identity[data-theme="matte"]>.th-bg{background:radial-gradient(ellipse 64% 48% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.23),transparent 76%),linear-gradient(132deg,#45484c 0%,#292c30 34%,#17191c 68%,#303338 100%)!important;background-size:100% 100%,100% 100%!important}
-.identity[data-theme="matte"]>.th-bg::before{background:radial-gradient(ellipse 42% 30% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.38),transparent 76%);filter:blur(19px);mix-blend-mode:screen;transform:translate3d(calc(var(--px,0)*-13px),calc(var(--py,0)*-10px),24px)}
-.identity[data-theme="matte"]>.th-bg::after{inset:1.5%;border:1px solid rgba(255,255,255,.075);border-radius:inherit;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px);opacity:.5}
-/* GLASS — smoked optical glass, double reflections and bright refractive perimeter. */
-.identity[data-theme="glass"]>.th-bg{background:radial-gradient(ellipse 48% 34% at var(--gx,50%) var(--gy,50%),rgba(190,225,255,.26),transparent 75%),linear-gradient(132deg,rgba(190,220,245,.26),rgba(22,34,48,.84) 36%,rgba(100,135,165,.26) 58%,rgba(8,15,24,.92)),linear-gradient(145deg,#111b27,#34485a 48%,#0b111a)!important;background-blend-mode:screen,normal,normal}
-.identity[data-theme="glass"]>.th-bg::before{inset:-18%;background:linear-gradient(108deg,transparent 20%,rgba(220,245,255,.05) 32%,rgba(225,245,255,.7) 39%,rgba(255,255,255,.12) 42%,transparent 54%),linear-gradient(112deg,transparent 52%,rgba(120,190,255,.24) 60%,transparent 69%);transform:translate3d(calc(var(--px,0)*-30px),calc(var(--py,0)*-22px),38px) rotateZ(calc(var(--px,0)*-3deg));mix-blend-mode:screen}
-.identity[data-theme="glass"]>.th-bg::after{inset:1%;border:1px solid rgba(220,240,255,.34);border-radius:inherit;box-shadow:inset 0 0 22px rgba(190,225,255,.14),inset 0 0 2px rgba(255,255,255,.8),0 0 16px rgba(110,170,220,.1);background:linear-gradient(145deg,rgba(255,255,255,.12),transparent 18% 78%,rgba(180,220,255,.08))}
-/* CARBON — visible twill weave with a directional satin reflection. */
-.identity[data-theme="carbon"]>.th-bg{background:repeating-linear-gradient(34deg,rgba(255,255,255,.11) 0 1px,rgba(0,0,0,.26) 1px 3px,transparent 3px 7px),repeating-linear-gradient(146deg,rgba(255,255,255,.065) 0 1px,rgba(0,0,0,.22) 1px 3px,transparent 3px 7px),linear-gradient(135deg,#30353a,#090b0e 52%,#262b31)!important;background-size:14px 14px,14px 14px,100% 100%!important}
-.identity[data-theme="carbon"]>.th-bg::before{background:linear-gradient(108deg,transparent 26%,rgba(220,240,255,.02) 36%,rgba(220,240,255,.46) 43%,rgba(255,255,255,.08) 47%,transparent 57%);transform:translate3d(calc(var(--px,0)*-34px),calc(var(--py,0)*-18px),30px);mix-blend-mode:screen}
-.identity[data-theme="carbon"]>.th-bg::after{inset:1.2%;border:1px solid rgba(210,225,240,.15);border-radius:inherit;background:radial-gradient(ellipse 42% 28% at var(--gx,50%) var(--gy,50%),rgba(220,240,255,.2),transparent 75%);box-shadow:inset 0 0 24px rgba(0,0,0,.45)}
-/* CHROME — intentionally untouched: the reference liquid mirror. */
-/* TITANIUM — directional brushed aerospace alloy; anisotropic grain follows tilt. */
-.identity[data-theme="titanium"]>.th-bg{background:linear-gradient(105deg,#0d151d 0%,#53616c 8%,#aebbc3 16%,#303c46 25%,#dce4e8 36%,#687781 47%,#f0f3f4 54%,#35434e 66%,#a8b5bd 80%,#101820 100%)!important;background-size:260% 180%!important;background-position:calc(50% + var(--px,0)*-38%) calc(50% + var(--py,0)*-24%)!important}
-.identity[data-theme="titanium"]>.th-bg::before{background:repeating-linear-gradient(92deg,rgba(255,255,255,.13) 0 1px,rgba(0,0,0,.08) 1px 2px,transparent 2px 4px),linear-gradient(110deg,transparent 28%,rgba(255,255,255,.72) 39%,rgba(180,220,245,.2) 44%,transparent 54%);transform:translate3d(calc(var(--px,0)*-23px),calc(var(--py,0)*-13px),34px);mix-blend-mode:screen}
-.identity[data-theme="titanium"]>.th-bg::after{inset:1.3%;border:1px solid rgba(225,240,250,.22);border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 18% 82%,rgba(0,0,0,.22));box-shadow:inset 0 0 20px rgba(210,230,245,.08)}
-/* PLATINUM — high-value bright mirror with broad white reflection and clean falloff. */
-.identity[data-theme="platinum"]>.th-bg{background:linear-gradient(118deg,#454e58 0%,#e8edf1 12%,#929da7 23%,#fbfdff 37%,#b4bec7 48%,#596570 61%,#f8fafc 76%,#78838d 88%,#3d4650 100%)!important;background-size:280% 220%!important;background-position:calc(50% + var(--px,0)*-42%) calc(50% + var(--py,0)*-30%)!important}
-.identity[data-theme="platinum"]>.th-bg::before{background:radial-gradient(ellipse 44% 34% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.92),rgba(255,255,255,.24) 22%,transparent 70%),linear-gradient(112deg,transparent 34%,rgba(255,255,255,.86) 45%,rgba(255,255,255,.12) 49%,transparent 60%);transform:translate3d(calc(var(--px,0)*-20px),calc(var(--py,0)*-14px),32px);mix-blend-mode:screen}
-.identity[data-theme="platinum"]>.th-bg::after{inset:1%;border:1px solid rgba(255,255,255,.42);border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.18),transparent 25% 72%,rgba(20,30,40,.16));box-shadow:inset 0 0 28px rgba(255,255,255,.14)}
-/* IRIDIUM — dark interference alloy with angle-dependent spectral splitting. */
-.identity[data-theme="iridium"]>.th-bg{background:radial-gradient(ellipse 46% 35% at var(--gx,50%) var(--gy,50%),rgba(130,190,255,.24),transparent 72%),linear-gradient(122deg,#080d16 0%,#27374b 13%,#aab8ca 23%,#34364d 35%,#7e6394 47%,#263d4b 59%,#bdc9d5 72%,#151d2b 86%,#070b13 100%)!important;background-size:100% 100%,250% 220%!important;background-position:center,calc(50% + var(--px,0)*-40%) calc(50% + var(--py,0)*-30%)!important}
-.identity[data-theme="iridium"]>.th-bg::before{background:linear-gradient(108deg,transparent 19%,rgba(60,220,255,.0) 30%,rgba(80,210,255,.68) 37%,rgba(220,115,255,.68) 44%,rgba(255,220,155,.44) 50%,transparent 62%),radial-gradient(ellipse 34% 26% at var(--gx,50%) var(--gy,50%),rgba(220,230,255,.32),transparent 72%);transform:translate3d(calc(var(--px,0)*-31px),calc(var(--py,0)*-24px),36px) rotateZ(calc(var(--px,0)*-5deg));mix-blend-mode:screen}
-.identity[data-theme="iridium"]>.th-bg::after{inset:1.2%;border:1px solid rgba(175,195,225,.2);border-radius:inherit;background:repeating-linear-gradient(135deg,rgba(255,255,255,.055) 0 1px,transparent 1px 8px);mix-blend-mode:overlay}
-/* HOLOGRAM — thin-film rainbow; the chromatic phase origin stays hidden behind avatar. */
-.identity[data-theme="hologram"]>.th-bg{background:radial-gradient(ellipse 29% 24% at 50% 29%,rgba(255,255,255,.98),rgba(255,255,255,.3) 18%,transparent 50%),conic-gradient(from 0deg at 50% 29%,#faffff 0deg,#43eaff 42deg,#4c68ff 88deg,#d94bff 132deg,#ff9b55 178deg,#f6ff72 220deg,#45f5c2 268deg,#657bff 315deg,#faffff 360deg)!important;background-size:100% 100%,100% 100%!important;background-position:center!important;filter:saturate(1.62) contrast(1.13)}
-.identity[data-theme="hologram"]>.th-bg::before{background:radial-gradient(ellipse 30% 23% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.98),rgba(255,255,255,.18) 24%,transparent 68%),linear-gradient(105deg,transparent 23%,rgba(255,255,255,.08) 34%,rgba(255,255,255,.96) 40%,rgba(255,255,255,.13) 46%,transparent 57%),linear-gradient(112deg,transparent 22%,rgba(255,35,170,.58) 35%,rgba(35,235,255,.66) 43%,rgba(180,100,255,.6) 51%,transparent 65%);background-size:100% 100%,190% 190%,190% 190%;background-position:center,var(--gx,50%) var(--gy,50%),var(--gx,50%) var(--gy,50%);transform:translate3d(calc(var(--px,0)*-25px),calc(var(--py,0)*-22px),40px) rotateZ(calc(var(--px,0)*-4deg));mix-blend-mode:screen;opacity:.92}
-.identity[data-theme="hologram"]>.th-bg::after{inset:1.5%;border:1px solid rgba(255,255,255,.34);border-radius:inherit;background:radial-gradient(ellipse 34% 28% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.2),transparent 72%);box-shadow:inset 0 0 38px rgba(100,220,255,.2),0 0 18px rgba(170,110,255,.14);mix-blend-mode:screen}
-/* OBSIDIAN — black volcanic glass, sharp specular fracture and deep polished body. */
-.identity[data-theme="obsidian"]>.th-bg{background:radial-gradient(ellipse 38% 30% at var(--gx,50%) var(--gy,50%),rgba(175,205,245,.27),transparent 72%),linear-gradient(142deg,#010203 0%,#10151d 25%,#343b47 38%,#05070b 48%,#171e29 67%,#020304 100%)!important;background-size:100% 100%,180% 180%!important;background-position:center,calc(50% + var(--px,0)*-31%) calc(50% + var(--py,0)*-25%)!important}
-.identity[data-theme="obsidian"]>.th-bg::before{background:linear-gradient(118deg,transparent 31%,rgba(235,247,255,.04) 37%,rgba(235,247,255,.9) 42%,rgba(130,180,235,.22) 47%,transparent 56%),radial-gradient(ellipse 25% 18% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.24),transparent 75%);transform:translate3d(calc(var(--px,0)*-30px),calc(var(--py,0)*-24px),38px);mix-blend-mode:screen}
-.identity[data-theme="obsidian"]>.th-bg::after{inset:1%;border:1px solid rgba(190,215,245,.27);border-radius:inherit;box-shadow:inset 0 0 40px rgba(50,95,160,.17),0 0 14px rgba(80,140,220,.1);background:linear-gradient(145deg,rgba(255,255,255,.1),transparent 18% 76%,rgba(0,0,0,.24))}
-/* AURORA — moving curtains, volumetric glow and slow chromatic parallax. */
-.identity[data-theme="aurora"]>.th-bg{background:radial-gradient(ellipse 58% 40% at 15% 88%,rgba(0,255,190,.25),transparent 75%),radial-gradient(ellipse 55% 45% at 88% 12%,rgba(145,85,255,.3),transparent 75%),radial-gradient(ellipse 40% 32% at 55% 62%,rgba(45,130,255,.15),transparent 78%),linear-gradient(145deg,#020710,#09202d 48%,#11102b 78%,#02050d)!important}
-.identity[data-theme="aurora"]>.th-bg::before{inset:-22%;background:radial-gradient(ellipse 14% 82% at 20% 54%,rgba(30,255,205,.7),transparent 74%),radial-gradient(ellipse 18% 88% at 48% 48%,rgba(65,150,255,.56),transparent 72%),radial-gradient(ellipse 15% 84% at 78% 50%,rgba(205,80,255,.55),transparent 72%),linear-gradient(105deg,transparent 15%,rgba(80,255,220,.12) 34%,rgba(115,140,255,.2) 52%,rgba(255,100,225,.12) 72%,transparent 90%);filter:blur(13px);transform:translate3d(calc(var(--px,0)*-34px),calc(var(--py,0)*-27px),42px) skewX(calc(-12deg + var(--px,0)*3deg));mix-blend-mode:screen;animation:nev238Curtains 12s ease-in-out infinite alternate}
-.identity[data-theme="aurora"]>.th-bg::after{background:linear-gradient(110deg,transparent 8%,rgba(40,255,210,.16) 26%,rgba(80,150,255,.24) 48%,rgba(230,90,255,.18) 68%,transparent 90%);transform:translate3d(calc(var(--px,0)*-25px),calc(var(--py,0)*-18px),34px);mix-blend-mode:screen;filter:blur(5px)}
+.identity>.th-bg:where([data-t=chrome]){transform:translateZ(0);backface-visibility:hidden}
+.identity>.th-bg:where([data-t=chrome])::before,.identity>.th-bg:where([data-t=chrome])::after{will-change:transform,background-position,opacity}
 @keyframes nev238Curtains{0%{translate:-4% 2%;scale:1 .9;opacity:.55}50%{opacity:.9}100%{translate:5% -3%;scale:1.12 1.08;opacity:1}}
-/* SINGULARITY — event horizon and independent orbital scene. Canvas supplies parallax depth. */
-.identity[data-theme="singularity"]>.th-bg{background:radial-gradient(ellipse 35% 22% at 50% 49%,rgba(105,155,255,.28),transparent 78%),radial-gradient(circle at 50% 49%,#000 0 9%,#050b1a 13%,#101d3c 24%,#030611 48%,#010207 78%)!important;overflow:visible!important;isolation:isolate}
-.identity[data-theme="singularity"]>.th-bg::before{inset:-38%;border-radius:50%;background:radial-gradient(ellipse 46% 12% at 50% 50%,transparent 32%,rgba(255,255,255,.92) 39%,rgba(100,165,255,.64) 45%,transparent 57%),repeating-radial-gradient(ellipse at 50% 50%,transparent 0 38px,rgba(135,175,255,.11) 39px 40px,transparent 41px 68px);transform:translate3d(calc(var(--px,0)*-18px),calc(var(--py,0)*-14px),38px) rotateX(68deg) rotateZ(-14deg);animation:nev238OuterDisk 24s linear infinite;filter:drop-shadow(0 0 13px rgba(105,165,255,.55));mix-blend-mode:screen}
-.identity[data-theme="singularity"]>.th-bg::after{inset:-25%;border-radius:50%;background:conic-gradient(from 0deg at 50% 50%,transparent 0 11%,rgba(140,185,255,.08) 16%,rgba(220,238,255,.42) 19%,transparent 26% 58%,rgba(160,205,255,.32) 64%,transparent 72%);transform:translate3d(calc(var(--px,0)*19px),calc(var(--py,0)*14px),-18px) rotateX(74deg) rotateZ(9deg);animation:nev238InnerDisk 17s linear infinite reverse;mix-blend-mode:screen}
-.nev-singularity-stage{inset:-30% -24%!important;z-index:8;perspective:620px;filter:drop-shadow(0 12px 28px rgba(40,100,255,.32));transform-style:preserve-3d}
-.identity[data-theme="singularity"] .nev-singularity-stage{transform:translate3d(calc(var(--px,0)*-23px),calc(var(--py,0)*-19px),66px) rotateX(calc(var(--py,0)*-13deg)) rotateY(calc(var(--px,0)*16deg))}
 @keyframes nev238OuterDisk{to{rotate:360deg}}@keyframes nev238InnerDisk{to{rotate:360deg}}
-@media(prefers-reduced-motion:reduce){.identity[data-theme="aurora"]>.th-bg::before,.identity[data-theme="singularity"]>.th-bg::before,.identity[data-theme="singularity"]>.th-bg::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){}
 </style>
 
 
@@ -5659,75 +5348,150 @@ window.addEventListener('pagehide', function () { nevLife.destroy(); });
 #panel-profile .identity>.th-bg:not([data-t=chrome]){overflow:hidden!important;contain:paint;border-radius:inherit!important;inset:0!important}
 #panel-profile .identity>.th-bg[data-t=chrome]{overflow:hidden!important;border-radius:inherit!important}
 #panel-profile .identity>.th-bg:not([data-t=chrome])::before,#panel-profile .identity>.th-bg:not([data-t=chrome])::after{content:""!important;position:absolute!important;inset:0!important;transform:none!important;animation:none!important;filter:none!important;opacity:1!important;mix-blend-mode:screen!important;border:0!important;box-shadow:none!important;border-radius:inherit!important}
-#panel-profile .identity>.th-bg[data-t=void]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E"),#020203!important}#panel-profile .identity>.th-bg[data-t=void]::before{background:linear-gradient(128deg,rgba(150,165,190,0.000) calc(50% + -2.88% + var(--mx)*30% + var(--my)*18%),rgba(150,165,190,0.027) calc(50% + -1.92% + var(--mx)*30% + var(--my)*18%),rgba(150,165,190,0.122) calc(50% + -1.08% + var(--mx)*30% + var(--my)*18%),rgba(150,165,190,0.265) calc(50% + -0.48% + var(--mx)*30% + var(--my)*18%),rgba(150,165,190,0.340) calc(50% + 0% + var(--mx)*30% + var(--my)*18%),rgba(150,165,190,0.265) calc(50% + 0.48% + var(--mx)*30% + var(--my)*18%),rgba(150,165,190,0.122) calc(50% + 1.08% + var(--mx)*30% + var(--my)*18%),rgba(150,165,190,0.027) calc(50% + 1.92% + var(--mx)*30% + var(--my)*18%),rgba(150,165,190,0.000) calc(50% + 2.88% + var(--mx)*30% + var(--my)*18%))!important}#panel-profile .identity>.th-bg[data-t=void]::after{background:radial-gradient(ellipse 18% 10% at calc(50% + var(--mx)*40%) calc(50% + var(--my)*40%),rgba(120,130,150,.16) 0,rgba(120,130,150,0.118) 18%,rgba(120,130,150,0.067) 36%,rgba(120,130,150,0.024) 54%,rgba(120,130,150,0.000) 74%)!important}
-#panel-profile .identity>.th-bg[data-t=matte]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E"),#25262a!important}#panel-profile .identity>.th-bg[data-t=matte]::before{background:radial-gradient(ellipse 120% 90% at calc(50% + var(--mx)*25%) calc(50% + var(--my)*25%),rgba(235,225,212,.24) 0,rgba(235,225,212,0.178) 18%,rgba(235,225,212,0.101) 36%,rgba(235,225,212,0.036) 54%,rgba(235,225,212,0.000) 74%)!important}#panel-profile .identity>.th-bg[data-t=matte]::after{background:none!important}
-#panel-profile .identity>.th-bg[data-t=glass]{background:linear-gradient(160deg,#1b2b3a,#08121c)!important}#panel-profile .identity>.th-bg[data-t=glass]::before{background:linear-gradient(115deg,rgba(235,250,255,0.000) calc(50% + -16.8% + var(--mx)*30% + var(--my)*18%),rgba(235,250,255,0.024) calc(50% + -11.2% + var(--mx)*30% + var(--my)*18%),rgba(235,250,255,0.108) calc(50% + -6.3% + var(--mx)*30% + var(--my)*18%),rgba(235,250,255,0.234) calc(50% + -2.8% + var(--mx)*30% + var(--my)*18%),rgba(235,250,255,0.300) calc(50% + 0% + var(--mx)*30% + var(--my)*18%),rgba(235,250,255,0.234) calc(50% + 2.8% + var(--mx)*30% + var(--my)*18%),rgba(235,250,255,0.108) calc(50% + 6.3% + var(--mx)*30% + var(--my)*18%),rgba(235,250,255,0.024) calc(50% + 11.2% + var(--mx)*30% + var(--my)*18%),rgba(235,250,255,0.000) calc(50% + 16.8% + var(--mx)*30% + var(--my)*18%)),linear-gradient(rgba(255,255,255,.2),transparent 1.5%)!important}#panel-profile .identity>.th-bg[data-t=glass]::after{background:radial-gradient(ellipse 55% 32% at calc(50% + var(--mx)*-22%) calc(50% + var(--my)*-22%),rgba(80,190,230,.3) 0,rgba(80,190,230,0.222) 18%,rgba(80,190,230,0.126) 36%,rgba(80,190,230,0.045) 54%,rgba(80,190,230,0.000) 74%),linear-gradient(70deg,rgba(150,200,255,0.000) calc(50% + -28.8% + var(--mx)*-18% - var(--my)*12%),rgba(150,200,255,0.011) calc(50% + -19.2% + var(--mx)*-18% - var(--my)*12%),rgba(150,200,255,0.050) calc(50% + -10.8% + var(--mx)*-18% - var(--my)*12%),rgba(150,200,255,0.109) calc(50% + -4.8% + var(--mx)*-18% - var(--my)*12%),rgba(150,200,255,0.140) calc(50% + 0% + var(--mx)*-18% - var(--my)*12%),rgba(150,200,255,0.109) calc(50% + 4.8% + var(--mx)*-18% - var(--my)*12%),rgba(150,200,255,0.050) calc(50% + 10.8% + var(--mx)*-18% - var(--my)*12%),rgba(150,200,255,0.011) calc(50% + 19.2% + var(--mx)*-18% - var(--my)*12%),rgba(150,200,255,0.000) calc(50% + 28.8% + var(--mx)*-18% - var(--my)*12%))!important}
-#panel-profile .identity>.th-bg[data-t=carbon]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.05 .02' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E"),#0b0d10!important}#panel-profile .identity>.th-bg[data-t=carbon]::before{background:repeating-linear-gradient(45deg,rgba(190,205,225,0) 0,rgba(190,205,225,calc(.06 + var(--mx)*.11)) 2.5px,rgba(190,205,225,calc(.06 + var(--mx)*.11)) 3.5px,rgba(190,205,225,0) 6px,rgba(190,205,225,0) 9px),repeating-linear-gradient(-45deg,rgba(190,205,225,0) 0,rgba(190,205,225,calc(.06 + var(--my)*.11)) 2.5px,rgba(190,205,225,calc(.06 + var(--my)*.11)) 3.5px,rgba(190,205,225,0) 6px,rgba(190,205,225,0) 9px)!important}#panel-profile .identity>.th-bg[data-t=carbon]::after{background:linear-gradient(45deg,rgba(210,230,255,0.000) calc(50% + -38.4% + var(--mx)*30% + var(--my)*18%),rgba(210,230,255,0.016) calc(50% + -25.6% + var(--mx)*30% + var(--my)*18%),rgba(210,230,255,0.072) calc(50% + -14.4% + var(--mx)*30% + var(--my)*18%),rgba(210,230,255,0.156) calc(50% + -6.4% + var(--mx)*30% + var(--my)*18%),rgba(210,230,255,0.200) calc(50% + 0% + var(--mx)*30% + var(--my)*18%),rgba(210,230,255,0.156) calc(50% + 6.4% + var(--mx)*30% + var(--my)*18%),rgba(210,230,255,0.072) calc(50% + 14.4% + var(--mx)*30% + var(--my)*18%),rgba(210,230,255,0.016) calc(50% + 25.6% + var(--mx)*30% + var(--my)*18%),rgba(210,230,255,0.000) calc(50% + 38.4% + var(--mx)*30% + var(--my)*18%))!important}
-#panel-profile .identity>.th-bg[data-t=titanium]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.008 .7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E"),#3d464e!important}#panel-profile .identity>.th-bg[data-t=titanium]::before{background:linear-gradient(100deg,rgba(205,225,240,0.000) calc(50% + -36% + var(--mx)*38%),rgba(205,225,240,0.036) calc(50% + -24% + var(--mx)*38%),rgba(205,225,240,0.162) calc(50% + -13.5% + var(--mx)*38%),rgba(205,225,240,0.351) calc(50% + -6% + var(--mx)*38%),rgba(205,225,240,0.450) calc(50% + 0% + var(--mx)*38%),rgba(205,225,240,0.351) calc(50% + 6% + var(--mx)*38%),rgba(205,225,240,0.162) calc(50% + 13.5% + var(--mx)*38%),rgba(205,225,240,0.036) calc(50% + 24% + var(--mx)*38%),rgba(205,225,240,0.000) calc(50% + 36% + var(--mx)*38%))!important}#panel-profile .identity>.th-bg[data-t=titanium]::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,0) 0,rgba(255,255,255,.07) 1px,rgba(255,255,255,0) 3px)!important}
-#panel-profile .identity>.th-bg[data-t=platinum]{background:linear-gradient(160deg,#7d8791,#3f4852 55%,#8d98a3)!important}#panel-profile .identity>.th-bg[data-t=platinum]::before{background:radial-gradient(ellipse 90% 55% at calc(50% + var(--mx)*34%) calc(50% + var(--my)*34%),rgba(255,255,255,.62) 0,rgba(255,255,255,0.459) 18%,rgba(255,255,255,0.260) 36%,rgba(255,255,255,0.093) 54%,rgba(255,255,255,0.000) 74%)!important}#panel-profile .identity>.th-bg[data-t=platinum]::after{background:linear-gradient(135deg,rgba(215,232,255,0.000) calc(50% + -57.6% + var(--mx)*-25% + var(--my)*30%),rgba(215,232,255,0.032) calc(50% + -38.4% + var(--mx)*-25% + var(--my)*30%),rgba(215,232,255,0.144) calc(50% + -21.6% + var(--mx)*-25% + var(--my)*30%),rgba(215,232,255,0.312) calc(50% + -9.6% + var(--mx)*-25% + var(--my)*30%),rgba(215,232,255,0.400) calc(50% + 0% + var(--mx)*-25% + var(--my)*30%),rgba(215,232,255,0.312) calc(50% + 9.6% + var(--mx)*-25% + var(--my)*30%),rgba(215,232,255,0.144) calc(50% + 21.6% + var(--mx)*-25% + var(--my)*30%),rgba(215,232,255,0.032) calc(50% + 38.4% + var(--mx)*-25% + var(--my)*30%),rgba(215,232,255,0.000) calc(50% + 57.6% + var(--mx)*-25% + var(--my)*30%))!important}
-#panel-profile .identity>.th-bg[data-t=iridium]{background:linear-gradient(145deg,#1b1a22,#08080c)!important}#panel-profile .identity>.th-bg[data-t=iridium]::before{background:radial-gradient(ellipse 48% 30% at calc(50% + var(--mx)*40%) calc(50% + var(--my)*40%),rgba(130,80,255,.55) 0,rgba(130,80,255,0.407) 18%,rgba(130,80,255,0.231) 36%,rgba(130,80,255,0.083) 54%,rgba(130,80,255,0.000) 74%),radial-gradient(ellipse 40% 26% at calc(50% + var(--mx)*-35%) calc(50% + var(--my)*-35%),rgba(40,130,255,.4) 0,rgba(40,130,255,0.296) 18%,rgba(40,130,255,0.168) 36%,rgba(40,130,255,0.060) 54%,rgba(40,130,255,0.000) 74%)!important}#panel-profile .identity>.th-bg[data-t=iridium]::after{background:linear-gradient(120deg,rgba(205,140,70,0.000) calc(50% + -24% + var(--my)*35% - var(--mx)*15%),rgba(205,140,70,0.034) calc(50% + -16% + var(--my)*35% - var(--mx)*15%),rgba(205,140,70,0.151) calc(50% + -9% + var(--my)*35% - var(--mx)*15%),rgba(205,140,70,0.328) calc(50% + -4% + var(--my)*35% - var(--mx)*15%),rgba(205,140,70,0.420) calc(50% + 0% + var(--my)*35% - var(--mx)*15%),rgba(205,140,70,0.328) calc(50% + 4% + var(--my)*35% - var(--mx)*15%),rgba(205,140,70,0.151) calc(50% + 9% + var(--my)*35% - var(--mx)*15%),rgba(205,140,70,0.034) calc(50% + 16% + var(--my)*35% - var(--mx)*15%),rgba(205,140,70,0.000) calc(50% + 24% + var(--my)*35% - var(--mx)*15%))!important}
-#panel-profile .identity>.th-bg[data-t=obsidian]{background:radial-gradient(ellipse at 50% 120%,#15101f,#010102 60%)!important}#panel-profile .identity>.th-bg[data-t=obsidian]::before{background:linear-gradient(118deg,rgba(235,245,255,0.000) calc(50% + -4.8% + var(--mx)*30% + var(--my)*18%),rgba(235,245,255,0.056) calc(50% + -3.2% + var(--mx)*30% + var(--my)*18%),rgba(235,245,255,0.252) calc(50% + -1.8% + var(--mx)*30% + var(--my)*18%),rgba(235,245,255,0.546) calc(50% + -0.8% + var(--mx)*30% + var(--my)*18%),rgba(235,245,255,0.700) calc(50% + 0% + var(--mx)*30% + var(--my)*18%),rgba(235,245,255,0.546) calc(50% + 0.8% + var(--mx)*30% + var(--my)*18%),rgba(235,245,255,0.252) calc(50% + 1.8% + var(--mx)*30% + var(--my)*18%),rgba(235,245,255,0.056) calc(50% + 3.2% + var(--mx)*30% + var(--my)*18%),rgba(235,245,255,0.000) calc(50% + 4.8% + var(--mx)*30% + var(--my)*18%)),radial-gradient(ellipse 14% 8% at calc(50% + var(--mx)*44%) calc(50% + var(--my)*44%),rgba(255,255,255,.75) 0,rgba(255,255,255,0.555) 18%,rgba(255,255,255,0.315) 36%,rgba(255,255,255,0.112) 54%,rgba(255,255,255,0.000) 74%)!important}#panel-profile .identity>.th-bg[data-t=obsidian]::after{background:radial-gradient(ellipse 70% 40% at calc(50% + var(--mx)*-18%) calc(50% + var(--my)*-18%),rgba(70,40,120,.34) 0,rgba(70,40,120,0.252) 18%,rgba(70,40,120,0.143) 36%,rgba(70,40,120,0.051) 54%,rgba(70,40,120,0.000) 74%),linear-gradient(105deg,rgba(90,190,180,calc(.04 + var(--mx)*.14)),transparent 18% 82%,rgba(150,110,220,calc(.04 - var(--mx)*.14)))!important}
-#panel-profile .identity>.th-bg[data-t=hologram]{background:repeating-radial-gradient(circle at var(--ax,50%) var(--ay,28%),rgba(255,255,255,0) 0,rgba(255,255,255,.07) 2px,rgba(255,255,255,0) 4px),linear-gradient(150deg,#59636f,#1c2330 55%,#48505e)!important}#panel-profile .identity>.th-bg[data-t=hologram]::before{background:repeating-conic-gradient(from calc(var(--mx)*75deg + var(--my)*30deg) at var(--ax,50%) var(--ay,28%),hsla(0,95%,65%,.5) 0deg,hsla(45,95%,65%,.5) 30deg,hsla(110,95%,65%,.5) 60deg,hsla(180,95%,65%,.5) 90deg,hsla(225,95%,65%,.5) 120deg,hsla(285,95%,65%,.5) 150deg,hsla(360,95%,65%,.5) 180deg)!important}#panel-profile .identity>.th-bg[data-t=hologram]::after{background:repeating-radial-gradient(circle at var(--ax,50%) var(--ay,28%),rgba(80,255,230,0) 0,rgba(80,255,230,.2) calc(9px + var(--my)*4px),rgba(255,70,200,.2) calc(18px + var(--my)*8px),transparent calc(30px + var(--my)*13px)),conic-gradient(from calc(var(--mx)*-110deg) at var(--ax,50%) var(--ay,28%),transparent,rgba(255,255,255,.45) 35deg,transparent 80deg 180deg,rgba(255,255,255,.3) 215deg,transparent 260deg)!important}
-#panel-profile .identity>.th-bg[data-t=aurora]{background:linear-gradient(#030817,#06151c)!important}#panel-profile .identity>.th-bg[data-t=aurora]::before{background:radial-gradient(ellipse 16% 75% at calc(20% + var(--mx)*10% + var(--w1)*9%) calc(45% + var(--my)*5%),rgba(30,255,170,.48) 0,rgba(30,255,170,0.355) 18%,rgba(30,255,170,0.202) 36%,rgba(30,255,170,0.072) 54%,rgba(30,255,170,0.000) 74%),radial-gradient(ellipse 16% 75% at calc(52% + var(--mx)*20% + var(--w2)*9%) calc(45% + var(--my)*10%),rgba(40,190,255,.36) 0,rgba(40,190,255,0.266) 18%,rgba(40,190,255,0.151) 36%,rgba(40,190,255,0.054) 54%,rgba(40,190,255,0.000) 74%)!important}#panel-profile .identity>.th-bg[data-t=aurora]::after{background:radial-gradient(ellipse 16% 75% at calc(76% + var(--mx)*-15% + var(--w0)*9%) calc(45% + var(--my)*-8%),rgba(150,80,255,.42) 0,rgba(150,80,255,0.311) 18%,rgba(150,80,255,0.176) 36%,rgba(150,80,255,0.063) 54%,rgba(150,80,255,0.000) 74%),radial-gradient(ellipse 16% 75% at calc(38% + var(--mx)*-25% + var(--w2)*9%) calc(45% + var(--my)*-13%),rgba(30,255,225,.25) 0,rgba(30,255,225,0.185) 18%,rgba(30,255,225,0.105) 36%,rgba(30,255,225,0.037) 54%,rgba(30,255,225,0.000) 74%)!important}
-#panel-profile .identity>.th-bg[data-t=singularity]{background:radial-gradient(ellipse at 50% 30%,#0c1530,#010207 70%)!important}#panel-profile .identity>.th-bg[data-t=singularity]::before{background:none!important}#panel-profile .identity>.th-bg[data-t=singularity]::after{background:none!important}
-.th-bg[data-t=singularity]::before,.th-bg[data-t=singularity]::after{display:none}.th-bg>canvas.sg{position:absolute;inset:0;width:100%;height:100%}.nev-singularity-stage{display:none!important}
-.th-bg[data-t=hologram]::before{-webkit-mask-image:linear-gradient(#000 40%,rgba(0,0,0,.4) 75%);mask-image:linear-gradient(#000 40%,rgba(0,0,0,.4) 75%)}
-.th-bg>canvas.sg{-webkit-mask-image:radial-gradient(ellipse 72% 68% at 50% 38%,#000 52%,transparent 98%);mask-image:radial-gradient(ellipse 72% 68% at 50% 38%,#000 52%,transparent 98%)}
 :where(button){transition:scale .18s cubic-bezier(.2,.8,.2,1)}button:active{scale:.97}
 @media(prefers-reduced-motion:reduce){button:active{scale:1}}
-#panel-profile .identity>.th-bg[data-t=hologram],#panel-profile .identity>.th-bg[data-t=platinum],#panel-profile .identity>.th-bg[data-t=titanium]{-webkit-mask-image:linear-gradient(#000 30%,rgba(0,0,0,.3) 60%);mask-image:linear-gradient(#000 30%,rgba(0,0,0,.3) 60%)}
 #panel-profile .identity{text-shadow:0 1px 3px rgba(0,0,0,.95)}
 </style>
-<script id="nev-material-3-js">
+<style id="nev-material-engine-v231">
+.identity>.th-bg:not([data-t=chrome]){overflow:hidden;border-radius:inherit;-webkit-backdrop-filter:none;backdrop-filter:none}
+.identity>.th-bg:not([data-t=chrome])::before,.identity>.th-bg:not([data-t=chrome])::after{content:none}
+.th-bg>canvas.mat{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit}
+</style>
+<script id="nev-material-engine-js">
 (function(){
 var card=document.querySelector('#panel-profile .identity');if(!card)return;
-var X=0,Y=0,last=0,cv=null,W=0,H=0,CX=0,CY=0;
-function fit(){var a=card.querySelector('.avatar-wrap');W=card.clientWidth;H=card.clientHeight;if(!a||!W)return;
+var IDS={},MaterialEngine={register:function(n,glsl){IDS[n]={i:Object.keys(IDS).length,glsl:glsl}}};
+var R=function(n,g){MaterialEngine.register(n,g)};
+/* p: от центра аватара (в ширинах карточки), v: 0..1 по высоте, m: наклон, q: точка блика */
+R('void','float n=fbm(p*5.);c=vec3(.012,.014,.019)+vec3(.022,.025,.033)*n;c+=vec3(.10,.12,.17)*G(length((p-q)*vec2(1.,1.4)),.34)*(.55+n*.6);c+=vec3(.09,.11,.15)*pow(E,3.)*sat(.5+dot(N,-m));for(int k=0;k<3;k++){float f=float(k)+1.;vec2 a=p+m*f*.07+vec2(uT*.004*f,0.);c+=vec3(.35,.45,.7)*star(a,22.+f*17.)*(.22/f);c+=vec3(.012,.018,.045)*G(fbm(a*(1.5+f))-.55,.07);}');
+R('matte','float n=noise(gl_FragCoord.xy*.7)-.5;c=vec3(.105,.108,.116)+vec3(.15,.148,.143)*G(length(p-q*.7),.62)+n*.022;c*=1.-.3*E*E;');
+R('glass','vec2 r=p+N*E*E*.12-m*.05;c=mix(vec3(.025,.055,.09),vec3(.09,.17,.24),fbm(r*2.2+m*.35));c+=vec3(.12,.25,.34)*G(length(r+m*.22-vec2(.12,.5)),.3);float d=r.x*.82+r.y*.57-m.x*.65-m.y*.45;c+=vec3(.55,.72,.86)*(G(d+.1,.045)*.45+G(d-.2,.014)*.35);c+=vec3(.45,.68,.9)*pow(E,5.)*(.45+.4*dot(N,-m));');
+R('carbon','vec2 g=p*46.;vec2 id=floor(g),f=fract(g);float w=step(2.,mod(id.x+id.y,4.));float a=mix(f.x,f.y,w);float thr=sin(a*3.14159);float light=G(dot(p-q,mix(vec2(.9,.35),vec2(-.35,.9),w)),.28);c=vec3(.018,.021,.026)+thr*(vec3(.035,.040,.047)+vec3(.19,.22,.26)*light);c*=.93+.07*sin(mix(f.y,f.x,w)*25.);');
+R('titanium','float g=noise(vec2(p.x*330.,p.y*5.))*.6+noise(vec2(p.x*95.,p.y*2.))*.4;float d=p.x+p.y*.12-m.x*.55-m.y*.18;c=vec3(.19,.23,.27)+(g-.5)*.11;c+=vec3(.42,.47,.52)*G(d,.17)+vec3(.20,.24,.28)*G(d-.52,.11)+vec3(.16,.19,.22)*G(d+.55,.13);c*=1.+(g-.5)*.22-m.y*p.y*.2;');
+R('platinum','float d=p.x*.75+p.y*.5-m.x*.6-m.y*.5;c=mix(vec3(.36,.39,.43),vec3(.58,.61,.65),sat(.5-p.y+m.y*.3));c+=vec3(.40,.40,.39)*G(d,.19)+vec3(.20,.21,.23)*G(d-.6,.14)-vec3(.10)*G(d+.38,.16);');
+R('iridium','float n=fbm(p*2.4);float ph=dot(p,m)*2.6+length(p-q)*1.7+n*1.3+m.x*.9-m.y*.6;vec3 a=mix(vec3(.10,.16,.48),vec3(.36,.14,.52),.5+.5*sin(ph*3.));a=mix(a,vec3(.52,.31,.13),smoothstep(.35,.95,sin(ph*2.1+2.)));c=vec3(.022,.025,.038)+a*(G(length((p-q)*vec2(.8,1.2)),.42)*.85+.13)+vec3(.45,.5,.65)*G(p.x+p.y*.7-m.x*.7-m.y*.4,.05)*.35;');
+R('hologram','float r=length(p);vec2 u=p/max(r,.001);vec2 l=normalize(vec2(.55,-.83)+m*1.5+.22*vec2(sin(uT*.31),cos(uT*.23)));float along=dot(u,l);float side=u.x*l.y-u.y*l.x;float fan=pow(abs(along),10.);float ph=r*5.2-side*2.4+dot(m,vec2(1.7,1.3))+uT*.07+fbm(u*2.+uT*.05)*.55;vec3 sp=.5+.5*cos(6.2832*(ph+vec3(0.,.33,.67)));float gr=.5+.5*sin(r*620.);gr=mix(.5,gr,sat(uW/900.));c=vec3(.14,.16,.20)+vec3(.07,.08,.10)*(.5+.5*side);c+=sp*(fan*.72+.16)*(.88+.24*gr);c+=vec3(.9,.95,1.)*pow(abs(along),90.)*.3;c+=sp.zxy*pow(abs(side),14.)*.22;float rim=G(r-uR*1.25,.008)+G(r-.62,.004)*.5;c+=vec3(.55,.6,.68)*rim*.5;');
+R('obsidian','float n=fbm(p*3.2+vec2(fbm(p*2.)));c=vec3(.004,.004,.008)+vec3(.045,.018,.07)*smoothstep(.45,.8,n)*(.5+dot(m,p)+.5);float d=p.x*.86+p.y*.5-m.x*.7-m.y*.5+(n-.5)*.07;c+=vec3(.62,.72,.86)*(G(d,.018)*.75+G(d,.11)*.12)+vec3(.20,.26,.42)*G(d-.45,.05)*.5;c+=vec3(.5,.62,.85)*pow(E,6.)*sat(.55+dot(N,-m))*.55;');
+R('aurora','c=mix(vec3(.008,.02,.055),vec3(.015,.065,.085),sat(v));for(int k=0;k<4;k++){float f=float(k);float depth=.35+f*.22;vec2 a=p+m*depth*.22;float x=a.x+sin(a.y*(2.6+f*.7)+uT*(.19+f*.05)+f*2.)*.11+(fbm(vec2(a.y*2.+f*7.,uT*.08))-.5)*.3;float band=G(x-(-.42+f*.28),.055+f*.012);float tall=smoothstep(-.42,.05,a.y)*(1.-smoothstep(.15,.9,a.y));float rays=.55+.75*noise(vec2(x*55.+f*9.,a.y*1.5-uT*.12));vec3 col=mix(vec3(.05,.95,.58),mix(vec3(.18,.48,1.),vec3(.72,.22,.95),sat(f/3.)),sat(f/2.+.3-a.y));c+=col*band*tall*rays*(.55-f*.06);}c+=vec3(.7,.8,1.)*star(p+m*.03,70.);');
+R('singularity','c=space(p,m);');
+var cv=document.createElement('canvas');cv.className='mat';
+var gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
+if(!gl)return; /* без WebGL остаются статичные CSS-фоны тем */
+var VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+var HEAD=[
+'#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','precision mediump float;','#endif',
+'uniform vec2 uS,uC,uM;uniform float uT,uR,uW,uId;',
+'float sat(float x){return clamp(x,0.,1.);}float G(float d,float w){return exp(-d*d/(w*w));}',
+'float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
+'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}',
+'float fbm(vec2 p){return noise(p)*.55+noise(p*2.03+7.1)*.3+noise(p*4.01+3.7)*.15;}',
+'float star(vec2 p,float s){vec2 g=p*s,i=floor(g);float h=hash(i);vec2 o=vec2(hash(i+3.1),hash(i+9.7))*.6+.2;return step(.93,h)*G(length(fract(g)-o),.09)*(.6+.4*sin(uT*1.3+h*90.));}',
+/* SINGULARITY: перспективная камера, сфера-горизонт, 3 орбитальные плоскости, планеты */
+'float ball(vec3 o,vec3 d,vec3 s,float r){vec3 k=o-s;float b=dot(k,d),h=b*b-dot(k,k)+r*r;if(h<0.)return 1e5;float t=-b-sqrt(h);return t>0.?t:1e5;}',
+'vec3 space(vec2 p,vec2 m){',
+' float yw=m.x*.55,pt=.34+m.y*.36;vec3 f=-vec3(sin(yw)*cos(pt),sin(pt),cos(yw)*cos(pt)),ro=-f*6.,rt=normalize(cross(f,vec3(0,1,0))),up=cross(rt,f);',
+' vec2 s=vec2(p.x,-p.y)/(uR*1.18*6.);vec3 rd=normalize(f+rt*s.x+up*s.y);',
+' float b=length(cross(ro,rd));vec3 col=vec3(.004,.007,.022)+vec3(.035,.06,.16)*G(b-1.6,1.4);',
+' vec2 ld=rd.xy-s*.09/max(dot(s,s)*9.,.35);col+=vec3(.75,.83,1.)*(star(ld+rd.z*.3,55.)+star(ld*1.7+4.,70.)*.5);',
+' float hit=ball(ro,rd,vec3(0),1.);',
+' if(hit<1e4)col=vec3(0);',
+' col+=(vec3(1.,.82,.55)*G(b-1.06,.035)*1.1+vec3(.35,.5,1.)*G(b-1.1,.28)*.35)*step(1.,b);',
+' float wall=hit;vec3 pc=vec3(0);float pt_=1e5;',
+' for(int i=0;i<3;i++){float fi=float(i);vec3 n=normalize(vec3(sin(fi*2.4)*.42,1.,cos(fi*1.7)*.3));vec3 e1=normalize(cross(n,vec3(0,0,1))),e2=cross(n,e1);',
+'  float rad=1.75+fi*.62,dir=mod(fi,2.)<.5?1.:-1.,a=uT*dir*(.34-fi*.07)+fi*2.2;vec3 pos=(e1*cos(a)+e2*sin(a))*rad;float pr=.19-fi*.028;float t=ball(ro,rd,pos,pr);',
+'  if(t<pt_&&t<wall){pt_=t;vec3 nn=normalize(ro+rd*t-pos);vec3 base=i==0?vec3(.35,.65,1.):i==1?vec3(.95,.55,.3):vec3(.55,.45,.95);pc=base*(.28+sat(dot(nn,normalize(-pos)))*.95)+base*pow(1.-sat(dot(nn,-rd)),3.)*.5;}}',
+' for(int i=0;i<3;i++){float fi=float(i);vec3 n=normalize(vec3(sin(fi*2.4)*.42,1.,cos(fi*1.7)*.3));vec3 e1=normalize(cross(n,vec3(0,0,1))),e2=cross(n,e1);float a=uT*(mod(fi,2.)<.5?1.:-1.)*(.34-fi*.07)+fi*2.2;vec3 pos=(e1*cos(a)+e2*sin(a))*(1.75+fi*.62)+(e1*cos(uT*1.6+fi)+n*sin(uT*1.6+fi))*.34;float t=ball(ro,rd,pos,.05);if(t<pt_&&t<wall){pt_=t;pc=vec3(.75,.8,.9)*(.3+sat(dot(normalize(ro+rd*t-pos),normalize(-pos))));}}',
+' if(pt_<wall){wall=pt_;col=pc;}',
+' for(int i=0;i<3;i++){float fi=float(i);vec3 n=normalize(vec3(sin(fi*2.4)*.42,1.,cos(fi*1.7)*.3));vec3 e1=normalize(cross(n,vec3(0,0,1))),e2=cross(n,e1);',
+'  float den=dot(rd,n);if(abs(den)<.002)continue;float t=-dot(ro,n)/den;if(t<0.||t>wall)continue;vec3 x=ro+rd*t;float r=length(x),rad=1.75+fi*.62;',
+'  float dir=mod(fi,2.)<.5?1.:-1.;float a=atan(dot(x,e2),dot(x,e1))-uT*dir*(.34-fi*.07)-fi*2.2;',
+'  float line=G(r-rad,.022);float dust=G(r-rad,.17-fi*.02);vec2 cell=vec2(a*22.,r*13.);float grain=step(.82,hash(floor(vec2(mod(cell.x,138.23),cell.y))))*G(length(fract(cell)-.5),.24);',
+'  float trail=.25+.75*pow(.5+.5*cos(a),3.);vec3 tint=i==0?vec3(1.,.78,.52):i==1?vec3(.42,.66,1.):vec3(.7,.48,1.);',
+'  col+=tint*(line*trail*.75+dust*(.07+grain*.9))*(1.+.35*sat((6.-t)*.5));}',
+' return col;}'].join('\n');
+var keys=Object.keys(IDS);
+var FS=HEAD+'\nvoid main(){vec2 px=vec2(gl_FragCoord.x,uS.y-gl_FragCoord.y);float v=px.y/uS.y;vec2 p=(px-uC)/uS.x,m=uM;vec2 q=m*vec2(.42,.55)+vec2(0.,.06);'+
+ 'vec2 N=(px/uS-.5)*2.;float E=max(abs(N.x),abs(N.y));vec3 c=vec3(0.);\n'+
+ keys.map(function(k){var o=IDS[k];return 'if(uId>'+o.i+'.-.5&&uId<'+o.i+'.+.5){'+o.glsl+'}'}).join('\n')+
+ /* затемнение под текстом для светлых материалов + дизеринг против полос */
+ '\nif(uId>3.5&&uId<7.5)c*=1.-.66*smoothstep(.28,.66,v);c+=(hash(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(c,1.);}';
+var U={},ok=false;
+function sh(t,src){var o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(o));return o}
+function init(){var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+ ok=gl.getProgramParameter(pr,gl.LINK_STATUS);if(!ok)return;gl.useProgram(pr);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ var a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ ['uS','uC','uM','uT','uR','uW','uId'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n)})}
+init();if(!ok)return;
+var W=0,H=0,CX=0,CY=0,AR=.2,tx=0,ty=0,x=0,y=0,last=0,time=0,cur=null,host=null;
+var state=MaterialEngine.state={x:0,y:0,intensity:0,speed:0,direction:0,neutral:true};
+function fit(){var a=card.querySelector('.avatar-wrap');W=card.clientWidth;H=card.clientHeight;if(!W||!a)return;
  CX=W/2;CY=a.offsetHeight/2;for(var e=a;e&&e!==card;e=e.offsetParent)CY+=e.offsetTop;
- card.style.setProperty('--ax',CX+'px');card.style.setProperty('--ay',CY+'px');}
-function draw(t){
- var bg=card.querySelector(':scope>.th-bg[data-t=singularity]:last-of-type')||card.querySelector(':scope>.th-bg[data-t=singularity]');
- if(!bg){if(cv){cv.remove();cv=null}return}
- if(!cv||cv.parentNode!==bg){if(cv)cv.remove();cv=document.createElement('canvas');cv.className='sg';bg.appendChild(cv);fit()}
- if(!W)fit();if(!W)return;var d=Math.min(devicePixelRatio||1,2);
- if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
- var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
- var R=W*.27,yaw=X*.55,pit=Y*.45,items=[],s=t/1000;
- function P(r,a,inc,node){var x=Math.cos(a)*r,y=0,z=Math.sin(a)*r,q;
-  q=y*Math.cos(inc)-z*Math.sin(inc);z=y*Math.sin(inc)+z*Math.cos(inc);y=q;
-  q=x*Math.cos(node)-y*Math.sin(node);y=x*Math.sin(node)+y*Math.cos(node);x=q;
-  q=x*Math.cos(yaw)+z*Math.sin(yaw);z=z*Math.cos(yaw)-x*Math.sin(yaw);x=q;
-  q=y*Math.cos(pit)-z*Math.sin(pit);z=y*Math.sin(pit)+z*Math.cos(pit);y=q;
-  var k=3.5*R/(3.5*R+z);return{x:CX+x*k,y:CY+y*k,z:z,k:k}}
- [[1.15,1.35,.25,.5,'150,210,255'],[1.5,1.12,-.55,-.3,'190,150,255'],[1.7,1.75,.8,.18,'110,235,230'],[1.95,1.3,-.15,-.11,'255,190,130']].forEach(function(o,i){
-  var r=o[0]*R,p=P(r,0,o[1],o[2]);
-  for(var j=1;j<=120;j++){var a=j/120*6.2832,n=P(r,a,o[1],o[2]),g=Math.pow(((a/6.2832-s*o[3]*.4)%1+1)%1,3);
-   items.push({z:(p.z+n.z)/2,l:[p,n],c:'rgba('+o[4]+','+(.14+g*.75)+')',w:(.6+g*1.8)*n.k});p=n}
-  var m=P(r,s*o[3]+i*1.9,o[1],o[2]);items.push({z:m.z,p:m,r:(6-i)*m.k,c:o[4]})});
- for(var i=0;i<70;i++){var q=P(R*(1.05+(i*37%70)/40),i*2.4+s*(.05+(i%5)*.03)*(i%2?1:-1),1.1+(i%7)*.12,(i%3)*.35);
-  items.push({z:q.z,p:q,r:(.4+(i%4)*.3)*q.k,c:'215,230,255',dot:1})}
- function hole(){var g=c.createRadialGradient(CX,CY,R*.8,CX,CY,R*1.6);g.addColorStop(0,'rgba(255,215,160,.9)');g.addColorStop(.25,'rgba(120,150,255,.35)');g.addColorStop(1,'rgba(0,0,0,0)');
-  c.fillStyle=g;c.beginPath();c.arc(CX,CY,R*1.6,0,7);c.fill();c.fillStyle='#000';c.beginPath();c.arc(CX,CY,R*.88,0,7);c.fill();
-  c.strokeStyle='#ffe9c8';c.lineWidth=1.6;c.stroke()}
- var done=false;items.sort(function(a,b){return b.z-a.z}).forEach(function(o){
-  if(!done&&o.z<0){hole();done=true}
-  c.globalCompositeOperation=o.l?'lighter':'source-over';if(o.l){c.strokeStyle=o.c;c.lineWidth=o.w;c.beginPath();c.moveTo(o.l[0].x,o.l[0].y);c.lineTo(o.l[1].x,o.l[1].y);c.stroke();return}
-  if(o.dot)c.fillStyle='rgba('+o.c+',.7)';else{var g=c.createRadialGradient(o.p.x-o.r*.4,o.p.y-o.r*.4,0,o.p.x,o.p.y,o.r);g.addColorStop(0,'#fff');g.addColorStop(.4,'rgb('+o.c+')');g.addColorStop(1,'#080a18');c.fillStyle=g}
-  c.beginPath();c.arc(o.p.x,o.p.y,o.r,0,7);c.fill()});
- if(!done)hole();
-}
-window.nevMat=function(x,y,t){
- X=x;Y=y;if(t-last<15)return;last=t;var st=card.style;
- st.setProperty('--mx',x.toFixed(3));st.setProperty('--my',y.toFixed(3));
- for(var i=0;i<3;i++)st.setProperty('--w'+i,Math.sin(t/(2100+i*900)+i*2).toFixed(3));
- draw(t)};
-function refresh(){fit();last=0;nevMat(X,Y,performance.now())}
-new MutationObserver(function(){setTimeout(refresh,0)}).observe(card,{attributes:true,attributeFilter:['data-theme']});
+ var av=a.querySelector('.avatar');AR=((av||a).offsetWidth/2)/W;
+ var d=Math.min(devicePixelRatio||1,cur==='singularity'?1.5:2),w=Math.round(W*d),h=Math.round(H*d);
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
+function draw(){if(!ok||!host||!IDS[cur]||gl.isContextLost())return;if(!W)fit();if(!W)return;var k=cv.width/W;
+ gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.uS,cv.width,cv.height);gl.uniform2f(U.uC,CX*k,CY*k);gl.uniform2f(U.uM,x,y);
+ gl.uniform1f(U.uT,time%3600);gl.uniform1f(U.uR,AR);gl.uniform1f(U.uW,cv.width);gl.uniform1f(U.uId,IDS[cur].i);gl.drawArrays(gl.TRIANGLES,0,3)}
+function activate(){
+ var all=card.querySelectorAll(':scope>.th-bg'),bg=all[all.length-1];if(!bg)return;
+ if(bg===host)return;
+ /* старый слой получает неподвижный кадр, чтобы переход был без провала */
+ if(host&&host.isConnected&&IDS[cur]){draw();var snap=document.createElement('canvas');snap.className='mat';snap.width=cv.width;snap.height=cv.height;snap.getContext('2d').drawImage(cv,0,0);host.appendChild(snap)}
+ host=bg;cur=bg.dataset.t;
+ if(!IDS[cur]){cv.remove();return} /* chrome рисуется прежним CSS */
+ bg.appendChild(cv);fit();draw()}
+window.nevMat=function(nx,ny,t){
+ tx=Math.max(-1.2,Math.min(1.2,nx||0));ty=Math.max(-1.2,Math.min(1.2,ny||0));
+ var dt=last?(t-last)/1000:.033;if(dt<.015)return;dt=Math.min(dt,.05);last=t;
+ var ox=x,oy=y,k=1-Math.exp(-dt*14);x+=(tx-x)*k;y+=(ty-y)*k;
+ state.x=x;state.y=y;state.intensity=Math.min(1,Math.hypot(x,y));state.speed=Math.hypot(x-ox,y-oy)/dt;state.direction=Math.atan2(y,x);state.neutral=state.intensity<.04;
+ var still=document.documentElement.classList.contains('lite')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!still)time+=dt;draw()};
+function refresh(){fit();draw()}
+new MutationObserver(activate).observe(card,{childList:true});
 window.addEventListener('resize',refresh);
 if(window.ResizeObserver)new ResizeObserver(refresh).observe(card);
-card.style.setProperty('--mx',0);card.style.setProperty('--my',0);for(var i=0;i<3;i++)card.style.setProperty('--w'+i,0);
-refresh();
+document.addEventListener('visibilitychange',function(){last=0;if(!document.hidden)refresh()});
+cv.addEventListener('webglcontextlost',function(e){e.preventDefault();ok=false;cv.style.display='none'});
+cv.addEventListener('webglcontextrestored',function(){init();cv.style.display='';refresh()});
+window.MaterialEngine=MaterialEngine;activate();
 })();
+</script>
+
+
+<style id="nev-immersive-v24">
+#panel-profile .identity{overflow:visible;isolation:auto;transform-style:preserve-3d;background:transparent}
+#panel-profile .identity>.web-canvas,#panel-profile .identity>.card-cosmos,#panel-profile .identity>.holo{border-radius:inherit;overflow:hidden}
+#panel-profile .identity>.th-bg{transform:translateZ(0)}
+#panel-profile .identity>.nev-slab{position:absolute;inset:0;z-index:-2;margin:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,#5a5f68,#14161a 30%,#08090b 70%,#383c44);transform:translateZ(calc(var(--d)*-1px))}
+#panel-profile .identity>.nev-light{position:absolute;inset:0;z-index:0;margin:0;border-radius:inherit;pointer-events:none;translate:0 0 3px;
+ background:radial-gradient(60% 42% at var(--gx,50%) var(--gy,30%),rgba(235,242,255,.11),transparent 70%),radial-gradient(70% 50% at calc(100% - var(--gx,50%)) 105%,rgba(110,140,255,.10),transparent 70%);
+ box-shadow:inset calc(var(--px,0)*5px + 1px) calc(var(--py,0)*5px + 1px) 2px rgba(255,255,255,.22),inset calc(var(--px,0)*-7px - 1px) calc(var(--py,0)*-7px - 1px) 12px rgba(0,0,0,.35)}
+#panel-profile .identity[data-theme=chrome]>.nev-light{display:none}
+#panel-profile .identity>.avatar-wrap{translate:0 0 46px;transform-style:preserve-3d;filter:none}
+#panel-profile .identity>h2{translate:0 0 32px}
+#panel-profile .identity>.uname{translate:0 0 24px}
+#panel-profile .identity>:not(.avatar-wrap,h2,.uname,.th-bg,.nev-slab,.nev-light,.st-layer,.card-cosmos,.web-canvas,.holo){translate:0 0 16px}
+#panel-profile .identity>.st-layer{translate:calc(var(--px)*12px) calc(var(--py)*9px) 54px;transform-style:preserve-3d}
+#panel-profile .identity .st-el{transform-style:preserve-3d}
+#panel-profile .identity .st-el .st-rot{translate:calc(var(--px)*4px) calc(var(--py)*3px) 4px}
+#panel-profile .identity .st-el:nth-child(3n+2) .st-rot{translate:calc(var(--px)*9px) calc(var(--py)*7px) 16px}
+#panel-profile .identity .st-el:nth-child(3n) .st-rot{translate:calc(var(--px)*-5px) calc(var(--py)*-4px) 9px}
+#panel-profile .identity:has(.st-el.editing)>.st-layer,#panel-profile .identity:has(.st-el.editing) .st-rot{translate:0 0 0}
+.panel .card:not(.identity){box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.6),0 2px 0 #060607,0 5px 8px rgba(0,0,0,.45),0 18px 34px -12px rgba(0,0,0,.7)}
+:is(.btn,.mini-btn,.sh-btn,.back-btn,.send-btn,.st-add,.secondary,.reset-btn){box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 rgba(0,0,0,.65),0 8px 16px -6px rgba(0,0,0,.65);transition:translate .32s cubic-bezier(.3,1.7,.5,1),scale .32s cubic-bezier(.3,1.7,.5,1),box-shadow .2s}
+:is(.btn,.mini-btn,.sh-btn,.back-btn,.send-btn,.st-add,.secondary,.reset-btn):active:not(:disabled){translate:0 3px;scale:.98;box-shadow:inset 0 3px 7px rgba(0,0,0,.4),0 0 0 transparent;transition-duration:.07s}
+@media(hover:hover){:is(.btn,.mini-btn,.sh-btn,.back-btn):hover:not(:disabled){translate:0 -1px}}
+.nav-inner{filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
+.nav button svg{filter:drop-shadow(0 2px 1px rgba(0,0,0,.8));transition:translate .35s cubic-bezier(.3,1.7,.5,1)}
+.nav button.active svg{translate:0 -2px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.8))}
+@media(prefers-reduced-motion:reduce){.nav button svg,:is(.btn,.mini-btn,.sh-btn){transition:none}}
+</style>
+<script id="nev-immersive-js">
+(function(){var c=document.querySelector('#panel-profile .identity');if(!c)return;
+[4,8,12].forEach(function(d){var e=document.createElement('div');e.className='nev-slab';e.setAttribute('aria-hidden','true');e.style.setProperty('--d',d);c.appendChild(e)});
+var l=document.createElement('div');l.className='nev-light';l.setAttribute('aria-hidden','true');c.appendChild(l)})();
 </script>
 </body>
 </html>
